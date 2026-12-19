@@ -33,3 +33,10 @@ html[data-focus='true'] .alive-main, html[data-theme='minimalist'] .alive-main, 
 .cmp-mouth { transform-box: fill-box; transform-origin: center; animation: cmp-talk .32s ease-in-out infinite; }
 html[data-motion='reduced'] .cmp-body, html[data-motion='reduced'] .cmp-eye, html[data-motion='reduced'] .cmp-mouth,
 html[data-motion='off'] .cmp-body, html[data-motion='off'] .cmp-eye, html[data-motion='off'] .cmp-mouth { animation: none; }
+@keyframes cmp-ring { 0% { transform: scale(.92); opacity: .6; } 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes cmp-bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+.cmp-ring { transform-origin: 50% 50%; animation: cmp-ring 1.4s ease-out infinite; }
+.cmp-celebrating .cmp-body { animation: cmp-bounce .7s ease-in-out infinite; }
+.cmp-resting .cmp-body { animation-duration: 7s; }
+html[data-motion='reduced'] .cmp-ring, html[data-motion='off'] .cmp-ring, html[data-motion='reduced'] .cmp-celebrating .cmp-body, html[data-motion='off'] .cmp-celebrating .cmp-body { animation: none; }
+html[data-motion='off'] .cmp-ring { display: none; }

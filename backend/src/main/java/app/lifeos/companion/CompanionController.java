@@ -45,7 +45,7 @@ public class CompanionController {
 
     private Map<String, Object> row(UUID u) {
         jdbc.sql("insert into companion_profiles(user_id, role) values (?, ?) on conflict do nothing").param(u).param(defaultRole(u)).update();
-        return new LinkedHashMap<>(jdbc.sql("select name, avatar, personality, role, proactivity, greeting_frequency, spoken_greeting, to_char(quiet_start,'HH24:MI') quiet_start, to_char(quiet_end,'HH24:MI') quiet_end from companion_profiles where user_id = ?").param(u).query().singleRow());
+        return new LinkedHashMap<>(jdbc.sql("select name, avatar, personality, role, proactivity, greeting_frequency, spoken_greeting, tts_enabled, tts_voice, tts_rate, tts_pitch, stt_enabled, to_char(quiet_start,'HH24:MI') quiet_start, to_char(quiet_end,'HH24:MI') quiet_end from companion_profiles where user_id = ?").param(u).query().singleRow());
     }
     private String defaultRole(UUID u) {
         String mode = jdbc.sql("select experience_mode from experience_prefs where user_id = ?").param(u).query(String.class).optional().orElse("professional");
@@ -59,6 +59,7 @@ public class CompanionController {
 
     @GetMapping("/me/companion") public Map<String, Object> profile(@AuthenticationPrincipal Jwt j) {
         UUID u = uid(j); var m = row(u); try { m.put("personality", json.readValue(m.get("personality").toString(), List.class)); } catch (Exception e) { m.put("personality", List.of()); }
+        m.put("voice_input_allowed", !ExperienceController.safeMode(jdbc, u));   // microphone needs a guardian for minors (A11)
         m.put("roles", rolesFor(u).stream().map(r -> Map.of("id", r.id(), "label", r.label(), "blurb", r.blurb())).toList()); m.put("traits", TRAITS.stream().sorted().toList()); return m;
     }
 
@@ -68,6 +69,10 @@ public class CompanionController {
         pickInto(u, b, "avatar", Set.of("orb", "star", "leaf", "cloud")); pickInto(u, b, "proactivity", Set.of("off", "gentle", "active")); pickInto(u, b, "greeting_frequency", Set.of("off", "daily", "every_visit"));
         if (b.get("role") != null) { String r = b.get("role").toString(); if (rolesFor(u).stream().noneMatch(x -> x.id().equals(r))) throw new ApiException(HttpStatus.BAD_REQUEST, "That role is not available for your account"); jdbc.sql("update companion_profiles set role = ? where user_id = ?").param(r).param(u).update(); }
         if (b.get("personality") instanceof List<?> l) { List<String> t = l.stream().map(String::valueOf).filter(TRAITS::contains).distinct().limit(4).toList(); try { jdbc.sql("update companion_profiles set personality = ?::jsonb where user_id = ?").param(json.writeValueAsString(t)).param(u).update(); } catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid personality"); } }
+        if (b.containsKey("tts_enabled")) jdbc.sql("update companion_profiles set tts_enabled = ? where user_id = ?").param(Boolean.TRUE.equals(b.get("tts_enabled"))).param(u).update();
+        if (b.containsKey("stt_enabled")) { boolean on = Boolean.TRUE.equals(b.get("stt_enabled")); if (on && ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Voice input stays off for safe-mode accounts until a guardian can approve it."); jdbc.sql("update companion_profiles set stt_enabled = ? where user_id = ?").param(on).param(u).update(); }
+        if (b.containsKey("tts_voice")) { String v = b.get("tts_voice") == null ? null : b.get("tts_voice").toString().trim(); if (v != null && (v.isEmpty() || v.length() > 200)) v = null; jdbc.sql("update companion_profiles set tts_voice = ? where user_id = ?").param(v).param(u).update(); }
+        for (var e : Map.of("tts_rate", new double[] { 0.5, 2.0 }, "tts_pitch", new double[] { 0.0, 2.0 }).entrySet()) if (b.get(e.getKey()) != null) { double v; try { v = Double.parseDouble(b.get(e.getKey()).toString()); } catch (NumberFormatException x) { throw new ApiException(HttpStatus.BAD_REQUEST, e.getKey() + " must be a number"); } if (v < e.getValue()[0] || v > e.getValue()[1]) throw new ApiException(HttpStatus.BAD_REQUEST, e.getKey() + " out of range"); jdbc.sql("update companion_profiles set " + e.getKey() + " = ? where user_id = ?").param((float) v).param(u).update(); }
         if (b.containsKey("spoken_greeting")) jdbc.sql("update companion_profiles set spoken_greeting = ? where user_id = ?").param(Boolean.TRUE.equals(b.get("spoken_greeting"))).param(u).update();
         for (String k : List.of("quiet_start", "quiet_end")) if (b.get(k) != null) { try { LocalTime t = LocalTime.parse(b.get(k).toString()); jdbc.sql("update companion_profiles set " + k + " = ? where user_id = ?").param(java.sql.Time.valueOf(t)).param(u).update(); } catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, k + " must be HH:MM"); } }
         jdbc.sql("update companion_profiles set updated_at = now() where user_id = ?").param(u).update();
