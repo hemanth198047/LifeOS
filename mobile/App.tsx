@@ -27,6 +27,7 @@ import { LearningScreen, PeopleHubScreen, CareerScreen, TravelScreen, DocumentsS
 import { RoutinesScreen } from './src/screens/modules/Routines';
 import { FocusScreen, TimeScreen } from './src/screens/modules/Time';
 import { CalendarScreen } from './src/screens/modules/Calendar';
+import { StudyTodayScreen, InsightsScreen, LibraryMobileScreen, RoomsMobileScreen, RoomMobileScreen, GuardianMobileScreen } from './src/screens/modules/Alive';
 import { JournalScreen, WellbeingScreen, AnalyticsScreen, ProgressScreen, TemplatesScreen, ReviewsScreen } from './src/screens/modules/Insight';
 import { ProjectsScreen, VisionScreen, PlannerScreen } from './src/screens/modules/Plan';
 
@@ -68,6 +69,7 @@ export default function App() {
             <Stack.Screen name="Family" component={FamilyScreen} />
             <Stack.Screen name="Finance" component={FinanceScreen} />
             <Stack.Screen name="Learning" component={LearningScreen} />
+            <Stack.Screen name="StudyToday" component={StudyTodayScreen} /><Stack.Screen name="Insights" component={InsightsScreen} /><Stack.Screen name="LibraryM" component={LibraryMobileScreen} /><Stack.Screen name="Rooms" component={RoomsMobileScreen} /><Stack.Screen name="Room" component={RoomMobileScreen} /><Stack.Screen name="GuardianM" component={GuardianMobileScreen} />
             <Stack.Screen name="PeopleHub" component={PeopleHubScreen} />
             <Stack.Screen name="Career" component={CareerScreen} />
             <Stack.Screen name="Travel" component={TravelScreen} />

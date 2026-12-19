@@ -8,7 +8,7 @@ import { api, ApiError } from '../api';
 import { useWorkspaces } from '../workspace';
 
 type Member = { user_id: string; name: string; role: string; status: string; is_me: boolean };
-type Room = { id: string; name: string; kind: string; topic?: string; objective?: string; silent: boolean; ai_enabled: boolean; status: string; my_role: string; my_status: string; join_code?: string; members: Member[]; timer?: { kind: string; seconds_left: number; running: boolean }; turns_on: boolean; current_speaker?: string; current_speaker_is_me?: boolean; message?: string };
+type Room = { id: string; name: string; kind: string; topic?: string; objective?: string; silent: boolean; ai_enabled: boolean; starts_at?: string; status: string; my_role: string; my_status: string; join_code?: string; members: Member[]; timer?: { kind: string; seconds_left: number; running: boolean }; turns_on: boolean; current_speaker?: string; current_speaker_is_me?: boolean; message?: string };
 type Msg = { id: string; kind: string; body: string; author: string; user_id: string | null; at: string };
 const err = (e: unknown) => notifications.show({ color: 'red', message: (e as ApiError).message ?? 'Something went wrong' });
 const AI = [['introduce', 'Introduce the topic'], ['objectives', 'Suggest goals'], ['discussion_questions', 'Discussion questions'], ['hint', 'Give a hint'], ['explain', 'Explain the hard part'], ['exercise', 'Group exercise'], ['clarify', 'Clear up a disagreement'], ['unresolved', 'Unanswered questions'], ['summarise', 'Summarise the session'], ['followup', 'Follow-up revision']];
@@ -48,6 +48,7 @@ export function RoomPage() {
   const timer = useMutation({ mutationFn: (b: Record<string, unknown>) => api(`/me/rooms/${id}/timer`, 'POST', b), onSuccess: () => inv('room'), onError: err });
   const turns = useMutation({ mutationFn: (action: string) => api(`/me/rooms/${id}/turns`, 'POST', { action }), onSuccess: () => inv('room'), onError: err });
   const patchRoom = useMutation({ mutationFn: (b: Record<string, unknown>) => api(`/me/rooms/${id}`, 'PATCH', b), onSuccess: () => inv('room'), onError: err });
+  const toCal = useMutation({ mutationFn: () => api<{ note: string }>(`/workspaces/${ws}/rooms/${id}/calendar`, 'POST'), onSuccess: (d) => notifications.show({ message: d.note }), onError: err });
   const leave = useMutation({ mutationFn: () => api(`/me/rooms/${id}/leave`, 'POST'), onSuccess: () => { qc.invalidateQueries({ queryKey: ['rooms'] }); nav('/rooms'); }, onError: err });
   const [rep, setRep] = useState<{ uid?: string; mid?: string } | null>(null); const [reason, setReason] = useState<string | null>('bullying');
   const report = useMutation({ mutationFn: () => api<{ message: string }>(`/me/rooms/${id}/reports`, 'POST', { reason, target_user_id: rep?.uid, message_id: rep?.mid }), onSuccess: (d) => { setRep(null); notifications.show({ message: d.message }); inv('room-reports'); }, onError: err });
@@ -61,7 +62,7 @@ export function RoomPage() {
   return (
     <Stack maw={1000}>
       <Group justify="space-between"><div><Title order={2}>{r.name}</Title><Text c="dimmed" size="sm">{[r.topic, r.objective].filter(Boolean).join(' · ')}</Text></div>
-        <Group gap={6}>{r.silent && <Badge variant="default">silent</Badge>}{closed && <Badge variant="default">closed</Badge>}{muted && <Badge variant="default">you are muted</Badge>}<Button size="xs" variant="default" onClick={() => leave.mutate()} disabled={r.my_role === 'owner'}>Leave</Button></Group></Group>
+        <Group gap={6}>{r.silent && <Badge variant="default">silent</Badge>}{closed && <Badge variant="default">closed</Badge>}{muted && <Badge variant="default">you are muted</Badge>}{r.starts_at && <Button size="xs" variant="default" onClick={() => toCal.mutate()}>Add to my calendar</Button>}<Button size="xs" variant="default" onClick={() => leave.mutate()} disabled={r.my_role === 'owner'}>Leave</Button></Group></Group>
       {mod && r.join_code && <Card withBorder><Group justify="space-between"><Text size="sm">Invite code: <b>{r.join_code}</b>. Share it only with people you trust. Link: {window.location.origin}/rooms?code={r.join_code}</Text><Button size="xs" variant="default" onClick={() => patchRoom.mutate({ new_code: true })}>New code</Button></Group></Card>}
       {r.timer && <Card withBorder><Group justify="space-between"><Text>{r.timer.kind === 'focus' ? 'Focus time' : 'Break'}: <b aria-live="off">{r.timer.running ? mmss(Math.max(0, r.timer.seconds_left - 0)) : 'finished'}</b></Text>{mod && <Button size="xs" variant="default" onClick={() => timer.mutate({ stop: true })}>Stop timer</Button>}</Group></Card>}
       {mod && <Group gap="xs">{[['focus', 25, 'Start 25 min focus'], ['break', 5, 'Start 5 min break']].map(([k, m, l]) => <Button key={String(k)} size="xs" variant="light" onClick={() => timer.mutate({ minutes: m, kind: k })}>{String(l)}</Button>)}

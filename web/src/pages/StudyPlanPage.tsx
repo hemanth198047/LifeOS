@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Badge, Button, Card, Checkbox, Chip, Group, List, Modal, NumberInput, Select, SimpleGrid, Stack, Table, Text, TextInput, Title, ActionIcon, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { useWorkspaces } from '../workspace';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
@@ -30,6 +31,9 @@ export function StudyPlanPage() {
   const refresh = () => { qc.invalidateQueries({ queryKey: ['study-plans'] }); qc.invalidateQueries({ queryKey: ['study-plan'] }); qc.invalidateQueries({ queryKey: ['study-today'] }); };
   const create = useMutation({ mutationFn: () => api<{ id: string; warning?: string }>('/me/study-plans', 'POST', { curriculumId: f.curriculumId || curricula.data?.[0]?.id, scenario: f.scenario, horizon: f.horizon, weekdayMinutes: Number(f.weekdayMinutes), weekendMinutes: Number(f.weekendMinutes), restDays: f.restDays.map(Number), examDate: f.examDate || undefined, startDate: f.startDate || undefined, endDate: f.endDate || undefined, customFactor: Number(f.customFactor) / 100 }), onSuccess: (d) => { refresh(); setSel(d.id); setCreating(false); notifications.show({ message: d.warning ?? 'Plan created. You can edit any session.' }); }, onError: err });
   const mark = useMutation({ mutationFn: (b: { id: string; status: string }) => api(`/me/study-plans/items/${b.id}`, 'PATCH', { status: b.status }), onSuccess: refresh, onError: err });
+  const { current } = useWorkspaces(); const wsId = current?.id;
+  const toCal = useMutation({ mutationFn: () => api<{ created: number; skipped: number; note: string }>(`/workspaces/${wsId}/study-plans/${id}/calendar`, 'POST', { days: 14 }), onSuccess: (d) => notifications.show({ message: `${d.created} study sessions added to your Study calendar${d.skipped ? ` (${d.skipped} were already there)` : ''}.` }), onError: err });
+  const logTime = useMutation({ mutationFn: (item: string) => api<{ note: string }>(`/workspaces/${wsId}/study-plans/items/${item}/log-time`, 'POST'), onSuccess: (d) => notifications.show({ message: d.note }), onError: err });
   const del = useMutation({ mutationFn: () => api(`/me/study-plans/${id}`, 'DELETE'), onSuccess: () => { setSel(null); refresh(); }, onError: err });
   const [rp, setRp] = useState(false); const [reason, setReason] = useState<string | null>('missed'); const [blocked, setBlocked] = useState(''); const [newExam, setNewExam] = useState(''); const [prop, setProp] = useState<Proposal | null>(null);
   const replan = useMutation({ mutationFn: (apply: boolean) => api<Proposal>(`/me/study-plans/${id}/replan`, 'POST', { reason, apply, blockedDates: blocked.split(/[ ,]+/).filter(Boolean), examDate: newExam || undefined }), onSuccess: (p) => { setProp(p); if (p.applied) { refresh(); notifications.show({ message: `Plan updated to version ${p.version}` }); setRp(false); setProp(null); } }, onError: err });
@@ -68,7 +72,7 @@ export function StudyPlanPage() {
         <>
           <Group justify="space-between" align="flex-start">
             <Group gap="xs"><Badge variant="default">{scen.data?.find((s) => s.id === d.scenario)?.label ?? d.scenario}</Badge><Badge variant="default">version {d.version}</Badge><Text size="sm">{nice(d.start_date)} to {nice(d.end_date)}{d.exam_date ? `, exam ${nice(d.exam_date)}` : ''}</Text></Group>
-            <Group gap="xs"><Button size="xs" onClick={() => { setProp(null); setRp(true); }}>Things changed</Button>
+            <Group gap="xs"><Button size="xs" onClick={() => { setProp(null); setRp(true); }}>Things changed</Button><Button size="xs" variant="light" loading={toCal.isPending} onClick={() => toCal.mutate()}>Add next 14 days to my calendar</Button>
               <Tooltip label="Delete this plan"><ActionIcon color="red" variant="subtle" aria-label="Delete plan" onClick={() => { if (confirm('Delete this plan?')) del.mutate(); }}><IconTrash size={18} /></ActionIcon></Tooltip></Group>
           </Group>
           {d.coverage !== null && d.coverage < 1 && <Alert color="gray" title="This pace does not fit every topic">About {Math.round(d.coverage * 100)}% of the topics that need learning are scheduled. Raise your daily minutes, move the end date, or use "Things changed". Nothing was squeezed in.</Alert>}
@@ -79,7 +83,7 @@ export function StudyPlanPage() {
               <Card key={day} withBorder padding="sm"><Group align="flex-start" wrap="nowrap">
                 <Text fw={600} w={92} style={{ flexShrink: 0 }}>{nice(day)}</Text>
                 <Stack gap={4} style={{ flex: 1 }}>{its.map((i) => <Group key={i.id} justify="space-between" wrap="nowrap"><Checkbox checked={i.status === 'done'} indeterminate={i.status === 'skipped'} disabled={i.status === 'missed'} onChange={(e) => mark.mutate({ id: i.id, status: e.currentTarget.checked ? 'done' : 'planned' })} label={<Text span>{KIND[i.kind] ?? i.kind}: {i.title} <Text span size="sm" c="dimmed">({i.minutes} min)</Text></Text>} />
-                  {i.status === 'planned' && <Button size="compact-xs" variant="subtle" color="gray" onClick={() => mark.mutate({ id: i.id, status: 'skipped' })}>Skip</Button>}{i.status === 'skipped' && <Badge variant="default">skipped</Badge>}{i.status === 'missed' && <Badge variant="default">missed</Badge>}</Group>)}</Stack>
+                  {i.status === 'planned' && <Button size="compact-xs" variant="subtle" color="gray" onClick={() => mark.mutate({ id: i.id, status: 'skipped' })}>Skip</Button>}{i.status === 'done' && <Button size="compact-xs" variant="subtle" color="gray" onClick={() => logTime.mutate(i.id)} aria-label={`Log time for ${i.title}`}>Log time</Button>}{i.status === 'skipped' && <Badge variant="default">skipped</Badge>}{i.status === 'missed' && <Badge variant="default">missed</Badge>}</Group>)}</Stack>
               </Group></Card>
             ))}
             {byDay.size === 0 && <Text c="dimmed">No sessions in the next two weeks. Rest days and blocked days stay empty on purpose.</Text>}
