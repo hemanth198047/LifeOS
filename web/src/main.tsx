@@ -5,7 +5,7 @@ import { Notifications, notifications } from '@mantine/notifications';
 
 // Every toast gets a labelled close button (accessibility)
 const showToast = notifications.show;
-notifications.show = (n) => showToast({ closeButtonProps: { 'aria-label': 'Close notification' }, ...n });
+(notifications as { show: typeof showToast }).show = (n: Parameters<typeof showToast>[0]) => showToast({ closeButtonProps: { 'aria-label': 'Close notification' }, ...n });
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import '@mantine/core/styles.css';
