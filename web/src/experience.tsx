@@ -41,7 +41,7 @@ const DARKER: Record<string, Ladder> = {
 };
 
 /** Navigation shown per mode (null = everything). Hidden pages stay reachable by URL; this only simplifies the menu. */
-const CHILD_NAV = ['/', '/tasks', '/habits', '/goals', '/learning', '/curriculum', '/study-plan', '/games', '/insights', '/library', '/rooms', '/visuals', '/focus', '/notes', '/progress', '/companion', '/assistant', '/settings/appearance', '/settings/learning-profile'];
+const CHILD_NAV = ['/', '/tasks', '/habits', '/goals', '/learning', '/curriculum', '/study-plan', '/games', '/insights', '/library', '/rooms', '/guardian', '/visuals', '/focus', '/notes', '/progress', '/companion', '/assistant', '/settings/appearance', '/settings/learning-profile'];
 const TEEN_HIDE = ['/finance', '/career', '/documents', '/travel', '/family', '/people', '/automations', '/settings/data', '/templates', '/projects', '/vision'];
 export function navAllowed(mode: Mode, path: string): boolean {
   if (mode === 'child') return CHILD_NAV.includes(path);

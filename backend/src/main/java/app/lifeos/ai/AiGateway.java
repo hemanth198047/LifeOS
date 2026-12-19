@@ -36,8 +36,10 @@ public class AiGateway {
 
     /** Runs a chat completion through the provider chain. Throws 409 when AI is off, 429 over your limits, 503 when nothing is available. */
     public Reply complete(UUID user, UUID ws, String task, String detail, List<LlmClient.Msg> msgs, int maxTokens, double temperature, boolean power) {
+        var gl = app.lifeos.family.Guardian.of(jdbc, user); if (!gl.aiAllowed()) throw app.lifeos.family.Guardian.blocked("the AI helper");
         var s = settings(user); if (!Boolean.TRUE.equals(s.get("enabled"))) throw new ApiException(HttpStatus.CONFLICT, "AI is turned off. Turn it on in Settings > AI if you want to use it.");
         long today = jdbc.sql("select count(*) from ai_usage where user_id = ? and created_at >= date_trunc('day', now())").param(user).query(Long.class).single();
+        if (gl.aiDailyRequests() != null && today >= gl.aiDailyRequests()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "You have used today's AI requests that your guardian allows (" + gl.aiDailyRequests() + "). More tomorrow.");
         if (today >= ((Number) s.get("daily_request_limit")).longValue()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Daily AI request limit reached (" + s.get("daily_request_limit") + "). Raise it in Settings > AI.");
         long cap = ((Number) s.get("monthly_token_limit")).longValue();
         if (cap > 0 && jdbc.sql("select coalesce(sum(prompt_tokens + completion_tokens),0) from ai_usage where user_id = ? and created_at >= date_trunc('month', now())").param(user).query(Long.class).single() >= cap) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Monthly AI token limit reached. Raise it in Settings > AI.");

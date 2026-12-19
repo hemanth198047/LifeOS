@@ -117,3 +117,6 @@ V20, `ResourceSources`/`DiscoveryController` (note: `ResourceController` already
 
 ## 2026-12-20 - ALIVE A10 (study rooms)
 V21, `rooms/RoomController`, `/rooms`, `/rooms/:id`, `/visuals`. Live API checks (membership isolation, child approval rules, scrub and crisis support, note conflicts, mute/promote/permissions, report/block, silent rooms, rate limit, AI with and without model, private AI idea) pass. Two-browser test (owner and member, polling sync, mute, report, block) + axe pass. Found: ApiException cannot carry a body, so the 409 notes reply uses ResponseEntity. CI schemaVersion 21. A9 CI: check `gh run list`.
+
+## 2026-12-20 - ALIVE A11 (guardian controls)
+V22, `Guardian` limits helper wired into AiGateway, games, rooms, resource search; `GuardianController`, `RetentionJob`, `/guardian`, docs/DATA_RETENTION.md. Live API checks (invite/accept rules, role checks, ceilings enforced for AI/games/rooms/links/search, contacts-only joins and approvals, summary respects sharing, under-13 cannot unlink/change sharing, teen can, audit log, revoke removes limits, adults unaffected, retention job deletes old cache) pass; two-user browser + axe pass. CI schemaVersion 22. A10 CI: check `gh run list`.

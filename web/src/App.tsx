@@ -38,6 +38,7 @@ const LibraryPage = lazy(() => import('./pages/LibraryPage').then((m) => ({ defa
 const RoomsPage = lazy(() => import('./pages/RoomsPage').then((m) => ({ default: m.RoomsPage })));
 const RoomPage = lazy(() => import('./pages/RoomPage').then((m) => ({ default: m.RoomPage })));
 const VisualsPage = lazy(() => import('./pages/VisualsPage').then((m) => ({ default: m.VisualsPage })));
+const GuardianPage = lazy(() => import('./pages/GuardianPage').then((m) => ({ default: m.GuardianPage })));
 const InsightsPage = lazy(() => import('./pages/InsightsPage').then((m) => ({ default: m.InsightsPage })));
 const AppearancePage = lazy(() => import('./pages/AppearancePage').then((m) => ({ default: m.AppearancePage })));
 const LearnerProfilePage = lazy(() => import('./pages/LearnerProfilePage').then((m) => ({ default: m.LearnerProfilePage })));
@@ -88,6 +89,7 @@ export function App() {
           <Route path="/games" element={<GamesPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/visuals" element={<VisualsPage />} />
+          <Route path="/guardian" element={<GuardianPage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/rooms/:id" element={<RoomPage />} />
           <Route path="/insights" element={<InsightsPage />} />

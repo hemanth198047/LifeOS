@@ -66,7 +66,7 @@ public class DiscoveryController {
     // ---------- search ----------
     @PostMapping("/me/resources/search")
     public Map<String, Object> search(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
-        UUID u = uid(j); boolean minor = ExperienceController.safeMode(jdbc, u);
+        UUID u = uid(j); boolean minor = ExperienceController.safeMode(jdbc, u); if (!app.lifeos.family.Guardian.of(jdbc, u).resourceSearchAllowed()) throw app.lifeos.family.Guardian.blocked("resource search");
         String query = b.get("query") == null ? "" : b.get("query").toString().trim(); if (query.length() < 2 || query.length() > 200) throw bad("Search needs 2 to 200 characters");
         List<String> q = ResourceSources.tokens(query); if (q.isEmpty()) throw bad("Use at least one word of 3 or more letters");
         String lang = str(b.get("language"), 10), level = str(b.get("level"), 20);
