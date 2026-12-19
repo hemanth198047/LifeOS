@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { MantineProvider, createTheme } from '@mantine/core';
+import { MantineProvider, createTheme, type CSSVariablesResolver } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
@@ -13,6 +13,9 @@ import '@mantine/spotlight/styles.css';
 import { App } from './App';
 
 // Palette from master prompt section 46 (starting palette).
+// Accessibility: Mantine's default 'dimmed' grey fails WCAG AA contrast on white; use a darker grey for secondary text.
+const resolver: CSSVariablesResolver = () => ({ variables: {}, light: { '--mantine-color-dimmed': 'var(--mantine-color-gray-7)' }, dark: {} });
+
 const theme = createTheme({
   primaryColor: 'indigo',
   fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -25,7 +28,7 @@ const theme = createTheme({
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="light">
+    <MantineProvider theme={theme} cssVariablesResolver={resolver} defaultColorScheme="light">
       <Notifications position="top-right" />
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: false } } })}>
         <BrowserRouter><App /></BrowserRouter>

@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { api, ApiError } from '../api';
 import { useWorkspaces } from '../workspace';
 import { REMINDER_OPTIONS, REPEATS, browserTz, fromInstant, toInstant } from '../lib/time';
+import { StoryButton } from './StoryPanel';
 
 export type EventDraft = { id?: string; date?: string; startTime?: string; endTime?: string; allDay?: boolean; occurrenceDate?: string };
 
@@ -90,6 +91,7 @@ export function EventModal({ draft, onClose }: { draft: EventDraft | null; onClo
         <Group justify="space-between">
           <Switch label="Show as busy" checked={f.busy} onChange={(e) => set('busy', e.currentTarget.checked)} />
           <Group>
+            {draft?.id && <StoryButton type="event" id={draft.id} />}
             {draft?.id && recurring && draft.occurrenceDate && <Button color="red" variant="light" onClick={() => remove(true)}>Delete this occurrence</Button>}
             {draft?.id && <Button color="red" variant="subtle" onClick={() => remove(false)}>{recurring ? 'Delete series' : 'Delete'}</Button>}
             <Button onClick={save} disabled={!f.title.trim()}>Save</Button>

@@ -6,7 +6,7 @@ import { IconArrowDown, IconArrowUp, IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
 
 const fail = (e: unknown) => notifications.show({ color: 'red', message: (e as ApiError).message });
-const TIER: Record<string, string> = { free: 'teal', local: 'grape', paid: 'orange' };
+const TIER: Record<string, string> = { free: 'teal.9', local: 'grape.9', paid: 'orange.9' };
 
 function Connect({ preset, onDone }: { preset: any; onDone: () => void }) {
   const [key, setKey] = useState(''); const [url, setUrl] = useState(preset.baseUrl); const [model, setModel] = useState(''); const [busy, setBusy] = useState(false);

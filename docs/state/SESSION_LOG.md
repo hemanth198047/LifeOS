@@ -55,3 +55,8 @@
 **Done:** V10 (automation, admin flags); automation engine/controller; admin controller; workspace export and tasks CSV; sign-in throttle, disabled accounts, closed registration; PWA; nginx security headers/CSP; web pages Automations and Data & admin; DEPLOYMENT.md; smoke extended.
 **Verification:** local real-Postgres smoke passed; web tsc/build OK. CI to confirm.
 **Next:** user declares coding complete, then B10 test phase (manual platform checks, a11y, load, real AI provider, lifeos.ps1). Revoke the pasted GitHub token.
+
+## Session 1 (cont. 10) — B10 test phase and 5W1H audit
+**Done:** audited Who/What/When/Where/Why/How coverage and closed gaps (Story on events, habits, routines, vision, savings goals; quick capture who/where/why; Today why-nudge; review and journal prompts; AI context uses links). Added browser e2e and axe scripts. Fixed five defects (see docs/TESTING.md).
+**Verification:** smoke, e2e (all pages, 0 console errors) and axe (0 serious/critical) passed locally.
+**Next:** CI confirmation; Windows/macOS checks and a real AI provider run need the user's machine and key; load/backup drills.

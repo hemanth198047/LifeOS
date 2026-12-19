@@ -1,6 +1,7 @@
 package app.lifeos.ai;
 
 import app.lifeos.common.*;
+import app.lifeos.story.StoryController;
 import app.lifeos.workspace.WorkspaceService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,8 +22,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/workspaces/{ws}/ai")
 public class AssistantController {
-    private final UserZone userZone; private final JdbcClient jdbc; private final WorkspaceService workspaces; private final AiGateway gateway; private final ObjectMapper mapper = new ObjectMapper();
-    public AssistantController(UserZone userZone, JdbcClient jdbc, WorkspaceService workspaces, AiGateway gateway) { this.userZone = userZone; this.jdbc = jdbc; this.workspaces = workspaces; this.gateway = gateway; }
+    private final StoryController story; private final UserZone userZone; private final JdbcClient jdbc; private final WorkspaceService workspaces; private final AiGateway gateway; private final ObjectMapper mapper = new ObjectMapper();
+    public AssistantController(StoryController story, UserZone userZone, JdbcClient jdbc, WorkspaceService workspaces, AiGateway gateway) { this.story = story; this.userZone = userZone; this.jdbc = jdbc; this.workspaces = workspaces; this.gateway = gateway; }
     private static UUID uid(Jwt j) { return UUID.fromString(j.getSubject()); }
 
     private static final String SYSTEM = """
@@ -48,6 +49,18 @@ public class AssistantController {
                 if (out.stream().noneMatch(s -> s.id().equals(r.get("id")))) out.add(new Src("task", (UUID) r.get("id"), (String) r.get("title"), "Task, " + r.get("status") + (r.get("due_date") == null ? "" : ", due " + r.get("due_date"))));
             if (notes) for (var r : jdbc.sql("select id, title, left(body_text, 600) excerpt from notes where workspace_id = ? and archived_at is null and not locked and to_tsvector('simple', title || ' ' || body_text) @@ websearch_to_tsquery('simple', ?) order by updated_at desc limit 4").param(ws).param(q).query().listOfRows())
                 out.add(new Src("note", (UUID) r.get("id"), (String) r.get("title"), "Note excerpt: " + ((String) r.get("excerpt")).replaceAll("\\s+", " ")));
+        }
+        return withStory(out, ws, user);
+    }
+    /** Adds the who/where/why/how links of each record, so answers can use the story and not just titles. Shared (non-private) links only. */
+    private List<Src> withStory(List<Src> in, UUID ws, UUID user) {
+        List<Src> out = new ArrayList<>();
+        for (Src s : in) {
+            StringBuilder sb = new StringBuilder(s.text()); int n = 0;
+            for (var l : jdbc.sql("select to_type, to_id, role from entity_links where workspace_id = ? and from_type = ? and from_id = ? and not private order by created_at limit 4").param(ws).param(s.type()).param(s.id()).query().listOfRows()) {
+                var d = story.describe(ws, user, (String) l.get("to_type"), (UUID) l.get("to_id")); if (d.isPresent() && n++ < 4) sb.append(n == 1 ? "; linked: " : ", ").append(l.get("role")).append(" = ").append(d.get().get("title"));
+            }
+            out.add(new Src(s.type(), s.id(), s.title(), sb.toString()));
         }
         return out;
     }

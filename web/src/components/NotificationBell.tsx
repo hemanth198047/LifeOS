@@ -15,7 +15,7 @@ export function NotificationBell() {
   return (
     <Popover width={340} position="bottom-end" withArrow shadow="md">
       <Popover.Target>
-        <Indicator label={unread} disabled={unread === 0} size={16} color="red"><ActionIcon variant="subtle" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}><IconBell size={20} /></ActionIcon></Indicator>
+        <ActionIcon variant="subtle" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}><Indicator label={unread} disabled={unread === 0} size={16} color="red" inline><IconBell size={20} /></Indicator></ActionIcon>
       </Popover.Target>
       <Popover.Dropdown>
         <Group justify="space-between" mb="xs"><Text fw={600} size="sm">Reminders</Text>{unread > 0 && <Button size="compact-xs" variant="subtle" onClick={() => act('/read-all')}>Mark all read</Button>}</Group>

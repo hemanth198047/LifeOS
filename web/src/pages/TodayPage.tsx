@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Badge, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Badge, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { api, auth } from '../api';
 import { useWorkspaces } from '../workspace';
 import { useTaskActions } from '../hooks';
@@ -22,6 +23,7 @@ export function TodayPage() {
   const q = (view: string) => useQuery({ queryKey: ['tasks', current?.id, 'today-' + view], enabled: !!current, queryFn: () => api<Task[]>(`${base}/tasks?view=${view}`) }); // eslint-disable-line react-hooks/rules-of-hooks
   const today = q('today'), upcoming = q('upcoming'), unscheduled = q('unscheduled');
   const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`${base}/inbox`) });
+  const gaps = useQuery({ queryKey: ['story-gaps', current?.id], enabled: !!current, queryFn: () => api<any>(`${base}/story/gaps`) });
   const due = [...(today.data ?? [])].sort((a, b) => b.priority - a.priority);
   const top3 = due.slice(0, 3);
   const section = (title: string, items: Task[], empty: string) => (
@@ -37,6 +39,7 @@ export function TodayPage() {
         {section('Upcoming', upcoming.data ?? [], 'Nothing scheduled ahead.')}
         {section('Unscheduled', unscheduled.data ?? [], 'Every open task has a date.')}
       </SimpleGrid>
+      {(gaps.data?.tasksWithoutWhy?.length ?? 0) > 0 && <Paper withBorder p="sm" mt="sm"><Text size="sm"><b>Why?</b> {gaps.data.tasksWithoutWhy.length} important task(s) are not linked to a goal or project, e.g. “{gaps.data.tasksWithoutWhy[0].title}”. <Anchor component={Link} to="/story" size="sm">Connect the story</Anchor></Text></Paper>}
       <Text size="sm" c="dimmed" mt="sm">Inbox: {(inbox.data ?? []).length} item(s) waiting to be processed.</Text>
       <TaskDrawer taskId={open} onClose={() => setOpen(null)} />
     </Stack>

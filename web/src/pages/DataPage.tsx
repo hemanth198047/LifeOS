@@ -12,7 +12,7 @@ async function saveBlob(path: string, filename: string) {
 }
 
 function Admin() {
-  const qc = useQueryClient(); const ov = useQuery({ queryKey: ['admin', 'overview'], retry: false, queryFn: () => api<any>('/admin/overview') }); const us = useQuery({ queryKey: ['admin', 'users'], enabled: ov.isSuccess, queryFn: () => api<any[]>('/admin/users') });
+  const qc = useQueryClient(); const me = useQuery({ queryKey: ['admin', 'me'], queryFn: () => api<{ admin: boolean }>('/admin/me') }); const ov = useQuery({ queryKey: ['admin', 'overview'], enabled: !!me.data?.admin, retry: false, queryFn: () => api<any>('/admin/overview') }); const us = useQuery({ queryKey: ['admin', 'users'], enabled: ov.isSuccess, queryFn: () => api<any[]>('/admin/users') });
   if (!ov.data) return null; const o = ov.data;
   const set = async (id: string, patch: any) => { try { await api(`/admin/users/${id}`, 'PATCH', patch); qc.invalidateQueries({ queryKey: ['admin'] }); } catch (e) { fail(e); } };
   return (

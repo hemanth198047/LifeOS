@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { IconDots } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
 import { useBase, useList } from '../lib/common';
+import { StoryButton } from '../components/StoryPanel';
 
 const GROUPS: Record<string, { label: string; kinds: [string, string][] }> = {
   core: { label: 'Vision & values', kinds: [['vision', 'Vision statement'], ['mission', 'Mission'], ['purpose', 'Life purpose'], ['value', 'Personal value']] },
@@ -34,10 +35,10 @@ export function VisionPage() {
           <Paper key={i.id} withBorder p="md" style={{ opacity: i.doneAt ? 0.6 : 1 }}>
             {i.imageUrl && <img src={i.imageUrl} alt="" referrerPolicy="no-referrer" style={{ width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 6, marginBottom: 8 }} />}
             <Group justify="space-between" wrap="nowrap"><Text fw={600} td={i.doneAt ? 'line-through' : undefined}>{i.title}</Text>
-              <Menu position="bottom-end"><Menu.Target><ActionIcon variant="subtle" aria-label="Item actions"><IconDots size={16} /></ActionIcon></Menu.Target><Menu.Dropdown>
+              <Group gap={2} wrap="nowrap"><StoryButton type="vision" id={i.id} /><Menu position="bottom-end"><Menu.Target><ActionIcon variant="subtle" aria-label="Item actions"><IconDots size={16} /></ActionIcon></Menu.Target><Menu.Dropdown>
                 <Menu.Item onClick={async () => { await api(`${base}/vision/${i.id}`, 'PATCH', { done: !i.doneAt }); refresh(); }}>{i.doneAt ? 'Mark not done' : 'Mark done'}</Menu.Item>
                 {['goal', 'habit', 'task'].map((t) => <Menu.Item key={t} onClick={async () => { try { await api(`${base}/vision/${i.id}/convert?to=${t}`, 'POST'); refresh(); notifications.show({ message: `Created a ${t} from this` }); } catch (e) { fail(e); } }}>Turn into a {t}</Menu.Item>)}
-                <Menu.Item color="red" onClick={async () => { await api(`${base}/vision/${i.id}`, 'DELETE'); refresh(); }}>Delete</Menu.Item></Menu.Dropdown></Menu></Group>
+                <Menu.Item color="red" onClick={async () => { await api(`${base}/vision/${i.id}`, 'DELETE'); refresh(); }}>Delete</Menu.Item></Menu.Dropdown></Menu></Group></Group>
             <Badge size="xs" variant="light" mb={4}>{label(i.kind)}</Badge>{i.convertedTo && <Badge size="xs" color="teal" ml={4}>→ {i.convertedTo.split(':')[0]}</Badge>}
             {i.body && !(i.deliverOn && dayjs(i.deliverOn).isAfter(dayjs())) && <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>{i.body}</Text>}
             {i.deliverOn && <Text size="xs" c="dimmed" mt={4}>Open on {dayjs(i.deliverOn).format('MMM D, YYYY')}{dayjs(i.deliverOn).isAfter(dayjs()) ? ' (hidden until then; stored as plain text, not encrypted)' : ''}</Text>}

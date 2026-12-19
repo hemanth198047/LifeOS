@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
+import { ActionIcon, AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
 import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase } from '@tabler/icons-react';
@@ -61,15 +61,18 @@ export function Shell({ children }: { children: ReactNode }) {
         <Group h="100%" px="md" justify="space-between">
           <Group>
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
-            <Title order={4} c="indigo.6">LifeOS</Title>
+            <Title order={4} c="indigo.6" visibleFrom="xs">LifeOS</Title>
           </Group>
-          <Group>
-            <Button variant="default" size="xs" leftSection={<IconSearch size={14} />} onClick={openSearch} aria-label="Search (Ctrl+K)">Search</Button>
+          <Group gap="xs" wrap="nowrap">
+            <Button visibleFrom="sm" variant="default" size="xs" leftSection={<IconSearch size={14} />} onClick={openSearch} aria-label="Search (Ctrl+K)">Search</Button>
+            <ActionIcon hiddenFrom="sm" variant="default" size="lg" onClick={openSearch} aria-label="Search"><IconSearch size={16} /></ActionIcon>
             <NotificationBell />
-            <Button size="xs" leftSection={<IconPlus size={14} />} onClick={openCapture} aria-keyshortcuts="q">Capture</Button>
-            <Select aria-label="Workspace" size="xs" w={180} allowDeselect={false}
+            <Button visibleFrom="sm" size="xs" leftSection={<IconPlus size={14} />} onClick={openCapture} aria-keyshortcuts="q">Capture</Button>
+            <ActionIcon hiddenFrom="sm" size="lg" onClick={openCapture} aria-label="Quick capture"><IconPlus size={16} /></ActionIcon>
+            <Select aria-label="Workspace" size="xs" w={{ base: 88, sm: 180 }} allowDeselect={false}
               data={workspaces.map((w) => ({ value: w.id, label: w.name }))} value={current?.id ?? null} onChange={(v) => v && setCurrent(v)} />
-            <Button variant="subtle" size="xs" leftSection={<IconLogout size={14} />} onClick={() => logout()}>Sign out</Button>
+            <Button visibleFrom="sm" variant="subtle" size="xs" leftSection={<IconLogout size={14} />} onClick={() => logout()}>Sign out</Button>
+            <ActionIcon hiddenFrom="sm" variant="subtle" size="lg" onClick={() => logout()} aria-label="Sign out"><IconLogout size={16} /></ActionIcon>
           </Group>
         </Group>
       </AppShell.Header>
@@ -78,7 +81,6 @@ export function Shell({ children }: { children: ReactNode }) {
           <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)}
             leftSection={<n.icon size={18} />} onClick={() => opened && toggle()} />
         ))}
-        <Text size="xs" c="dimmed" mt="auto" p="xs">More modules arrive in upcoming batches.</Text>
       </AppShell.Navbar>
       <AppShell.Main>{children}<SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
     </AppShell>

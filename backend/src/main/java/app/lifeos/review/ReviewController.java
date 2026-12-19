@@ -26,9 +26,9 @@ public class ReviewController {
         for (String k : List.of("goal", "habit", "financial", "career", "life_balance", "project")) PERIOD.put(k, "month");
         QUESTIONS.put("morning", List.of("What are my top three outcomes today?", "What could get in the way, and how will I handle it?"));
         QUESTIONS.put("midday", List.of("Am I working on what matters most?", "What should I drop or defer this afternoon?"));
-        QUESTIONS.put("evening", List.of("What did I complete today?", "What did I learn?", "What moves to tomorrow, and why?"));
+        QUESTIONS.put("evening", List.of("What did I complete today?", "What did I learn?", "What moves to tomorrow, and why?", "Who was involved or needs an update, and where did the work happen?"));
         QUESTIONS.put("daily", List.of("What went well?", "What didn't, and what will I change?"));
-        QUESTIONS.put("weekly", List.of("What were this week's wins?", "What slipped, and why?", "Which three outcomes matter most next week?", "Is anything in my inbox or waiting list stuck?"));
+        QUESTIONS.put("weekly", List.of("What were this week's wins?", "What slipped, and why?", "Which three outcomes matter most next week?", "Is anything in my inbox or waiting list stuck?", "Which goals did this week serve (the why), and who needs to hear about it?"));
         QUESTIONS.put("monthly", List.of("What progress did I make on my goals?", "Which habits are working, which need adjusting?", "What do I want to do differently next month?"));
         QUESTIONS.put("quarterly", List.of("Which goals deserve more focus, which can be dropped?", "What did I learn this quarter?", "What are the next quarter's priorities?"));
         QUESTIONS.put("half_yearly", List.of("What has changed since the start of the year?", "What should I stop, start and continue?"));

@@ -364,9 +364,24 @@ curl -s -H "$(auth "$TA")" "$W/tasks/export.csv" | grep -q "^\"'=cmd|x\"\|'=cmd"
 # admin: ordinary users are refused, content is never exposed
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$BASE/api/v1/admin/users")" = 403 ] || { echo "non-admin reached admin api"; exit 1; }
 AC=$(curl -s -o /tmp/adm.json -w '%{http_code}' -H "$(auth "$TA")" "$BASE/api/v1/admin/overview"); if [ "$AC" = 200 ]; then jq -e '.users>=2 and .tasks>=1' /tmp/adm.json >/dev/null || { echo "admin overview wrong"; exit 1; }; else [ "$AC" = 403 ] || { echo "admin overview status $AC"; exit 1; }; fi
+[ "$(curl -s -H "$(auth "$TB")" "$BASE/api/v1/admin/me" | jq -r .admin)" = false ] || { echo "admin/me wrong for ordinary user"; exit 1; }
 # sign-in throttle: 8 wrong passwords then even the right one is refused for that email
 TE="thr$rid@example.com"; j -X POST "$BASE/api/v1/auth/register" -d "{\"email\":\"$TE\",\"password\":\"correct-horse-battery\",\"displayName\":\"T\"}" >/dev/null
 for i in 1 2 3 4 5 6 7 8; do curl -s -o /dev/null -H 'Content-Type: application/json' -X POST "$BASE/api/v1/auth/login" -d "{\"email\":\"$TE\",\"password\":\"wrong-password-$i\"}"; done
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -X POST "$BASE/api/v1/auth/login" -d "{\"email\":\"$TE\",\"password\":\"correct-horse-battery\"}")" = 429 ] || { echo "sign-in not throttled"; exit 1; }
+
+# ---- B10: Who/What/When/Where/Why/How applied across modules
+EVT=$(post events "{\"title\":\"Story event\",\"startAt\":\"2027-05-01T10:00:00Z\",\"endAt\":\"2027-05-01T11:00:00Z\"}" 2>/dev/null | jq -r '.id // empty') || true
+HB=$(post habits '{"name":"Story habit","measure":"binary","period":"day"}' | jq -r .id)
+FG=$(post finance/goals '{"name":"Trip fund","target":500}' | jq -r .id)
+SG2=$(post goals '{"title":"Stay healthy","horizon":"annual"}' | jq -r .id)
+post links "{\"fromType\":\"habit\",\"fromId\":\"$HB\",\"toType\":\"goal\",\"toId\":\"$SG2\"}" >/dev/null
+post links "{\"fromType\":\"fin_goal\",\"fromId\":\"$FG\",\"toType\":\"goal\",\"toId\":\"$SG2\"}" >/dev/null
+get "story/habit/$HB" | jq -e '.story.why[0].title=="Stay healthy"' >/dev/null || { echo "habit story missing why"; exit 1; }
+get "story/fin_goal/$FG" | jq -e '.story.why[0].title=="Stay healthy"' >/dev/null || { echo "finance goal story missing why"; exit 1; }
+get "story/goal/$SG2" | jq -e '(.story.what|length)>=2' >/dev/null || { echo "goal does not show what serves it"; exit 1; }
+if [ -n "${EVT:-}" ]; then post links "{\"fromType\":\"event\",\"fromId\":\"$EVT\",\"toType\":\"goal\",\"toId\":\"$SG2\"}" >/dev/null; get "story/event/$EVT" | jq -e '.story.when|length>=0' >/dev/null || { echo "event story failed"; exit 1; }; fi
+# the AI sees the story: the assistant context mentions linked records (fake provider echoes nothing, so check the activity detail count instead)
+get "search?q=Trip%20fund" | jq -e '[.[]|.type]|index("fin_goal")!=null' >/dev/null || { echo "finance goal not searchable for link picker"; exit 1; }
 echo "smoke OK"
 

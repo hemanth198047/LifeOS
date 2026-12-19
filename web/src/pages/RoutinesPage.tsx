@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { IconArrowDown, IconArrowUp, IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
 import { fmtMin, useBase, useList } from '../lib/common';
+import { StoryButton } from '../components/StoryPanel';
 
 const TEMPLATES: Record<string, { name: string; steps: any[] }> = {
   'Morning routine': { name: 'Morning routine', steps: [{ title: 'Drink water', minutes: 2 }, { title: 'Stretch', minutes: 8 }, { title: 'Review today’s plan', minutes: 5, checklist: ['Top 3 tasks', 'Calendar'] }] },
@@ -28,7 +29,7 @@ export function RoutinesPage() {
       {(list.data ?? []).length === 0 && <Stack gap="xs"><Text c="dimmed">No routines yet. Start from a template:</Text><Group>{Object.keys(TEMPLATES).map((t) => <Button key={t} size="xs" variant="light" onClick={() => setEdit(structuredClone(TEMPLATES[t]))}>{t}</Button>)}</Group></Stack>}
       {(list.data ?? []).map((r) => (
         <Paper key={r.id} withBorder p="md"><Group justify="space-between"><div><Text fw={600}>{r.name}</Text><Text size="xs" c="dimmed">{r.stepCount} steps · {fmtMin(r.totalMinutes)} · {r.runs30d} runs in 30 days{r.lastRun ? ` · last ${dayjs(r.lastRun).format('MMM D')}` : ''}</Text></div>
-          <Group gap="xs"><Button size="xs" onClick={() => open(r.id, 'run')}>Start</Button><Button size="xs" variant="default" onClick={() => open(r.id, 'edit')}>Edit</Button>
+          <Group gap="xs"><StoryButton type="routine" id={r.id} /><Button size="xs" onClick={() => open(r.id, 'run')}>Start</Button><Button size="xs" variant="default" onClick={() => open(r.id, 'edit')}>Edit</Button>
             <Button size="xs" variant="default" onClick={async () => { await api(`${base}/routines/${r.id}/duplicate`, 'POST'); refresh(); }}>Duplicate</Button>
             <ActionIcon variant="subtle" color="red" aria-label="Delete routine" onClick={async () => { await api(`${base}/routines/${r.id}`, 'DELETE'); refresh(); }}><IconTrash size={16} /></ActionIcon></Group></Group></Paper>))}
       {edit && <Editor routine={edit} habits={habits.data ?? []} onClose={() => setEdit(null)} onSave={async (r) => { try { await api(`${base}/routines${r.id ? `/${r.id}` : ''}`, 'PUT', r); setEdit(null); refresh(); } catch (e) { fail(e); } }} />}

@@ -16,6 +16,10 @@ public class AdminController {
     public AdminController(JdbcClient jdbc) { this.jdbc = jdbc; }
     private UUID admin(Jwt j) { UUID u = UUID.fromString(j.getSubject()); if (jdbc.sql("select count(*) from users where id = ? and is_admin and disabled_at is null").param(u).query(Long.class).single() == 0) throw ApiException.forbidden("Administrator only"); return u; }
 
+    /** Always 200: lets the UI decide whether to show the administration section without causing an error for ordinary users. */
+    @GetMapping("/me")
+    Map<String, Object> me(@AuthenticationPrincipal Jwt j) { return Map.of("admin", jdbc.sql("select count(*) from users where id = ? and is_admin and disabled_at is null").param(UUID.fromString(j.getSubject())).query(Long.class).single() > 0); }
+
     @GetMapping("/overview")
     Map<String, Object> overview(@AuthenticationPrincipal Jwt j) {
         admin(j); Map<String, Object> m = new LinkedHashMap<>();

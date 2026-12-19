@@ -36,6 +36,7 @@ public class StoryController extends ResourceController {
         TYPES.put("routine", new T("routines", "name", "archived_at is null", true, null));
         TYPES.put("habit", new T("habits", "name", "archived_at is null", true, null));
         TYPES.put("contact", new T("contacts", "name", "archived_at is null", true, "birthday"));
+        TYPES.put("fin_goal", new T("fin_goals", "name", "true", true, "target_date"));
         TYPES.put("document", new T("documents", "title", "archived_at is null", true, "expires_on"));
         TYPES.put("learning_item", new T("learning_items", "title", "true", true, "exam_date"));
         TYPES.put("career_record", new T("career_records", "title", "true", true, "coalesce(due_date, on_date)"));
@@ -57,7 +58,7 @@ public class StoryController extends ResourceController {
     @GetMapping("/link-types") List<Map<String, Object>> types() { return TYPES.entrySet().stream().map(e -> Map.<String, Object>of("type", e.getKey(), "personal", e.getValue().personal(), "defaultRole", DEFAULT_ROLE.getOrDefault(e.getKey(), "related"))).toList(); }
 
     /** Title (and its own date) of a record the caller may see, or empty. Personal records are visible to their owner only. */
-    Optional<Map<String, Object>> describe(UUID ws, UUID user, String type, UUID id) {
+    public Optional<Map<String, Object>> describe(UUID ws, UUID user, String type, UUID id) {
         T t = TYPES.get(type); if (t == null) return Optional.empty();
         String sql = "select id, " + t.label() + " as title" + (t.date() != null ? ", (" + t.date() + ")::date as on_date" : ", null::date as on_date") + " from " + t.table() + " where id = ? and workspace_id = ? and " + t.where() + (t.personal() ? " and user_id = ?" : "");
         var st = jdbc.sql(sql).param(id).param(ws); if (t.personal()) st = st.param(user);

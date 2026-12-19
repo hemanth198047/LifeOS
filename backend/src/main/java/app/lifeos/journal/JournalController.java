@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/workspaces/{ws}/journal")
 public class JournalController {
     static final List<String> COLS = List.of("entry_date:date", "kind:text", "title:text", "body:text", "mood:smallint", "hidden:boolean");
-    static final List<String> PROMPTS = List.of("What is one thing that went well today, and what made it possible?", "What drained your energy today, and what gave you energy?", "Who or what are you grateful for right now?",
+    static final List<String> PROMPTS = List.of("Pick one moment from today and tell it as a story: who was there, what happened, when, where, why it mattered, and how it felt or went.", "What is one thing that went well today, and what made it possible?", "What drained your energy today, and what gave you energy?", "Who or what are you grateful for right now?",
         "What did you learn today that you want to remember?", "If tomorrow could go perfectly, what would the first hour look like?", "What are you avoiding, and what is the smallest next step?", "What would you tell a friend in your situation?");
     private final JdbcClient jdbc; private final WorkspaceService workspaces; private final UserZone zones;
     public JournalController(JdbcClient jdbc, WorkspaceService workspaces, UserZone zones) { this.jdbc = jdbc; this.workspaces = workspaces; this.zones = zones; }

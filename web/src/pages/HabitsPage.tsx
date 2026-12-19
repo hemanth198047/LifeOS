@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { IconCheck, IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
 import { useBase, useList } from '../lib/common';
+import { StoryButton } from '../components/StoryPanel';
 
 const TEMPLATES = [
   { name: 'Drink water', measure: 'count', target: 8, unit: 'glasses', period: 'day' }, { name: 'Walk', measure: 'duration', target: 30, unit: 'min', period: 'day' },
@@ -50,7 +51,7 @@ export function HabitsPage() {
                   : <NumberInput w={90} size="xs" min={0} suffix={h.unit ? ` ${h.unit}` : ''} value={h.todayValue ?? ''} placeholder={`/${h.target}`} onChange={() => undefined} onBlur={(e) => e.currentTarget.value !== '' && log(h, Number(e.currentTarget.value.replace(/[^0-9.]/g, '')))} />}
                 <div><Text fw={500}>{h.name} {h.direction === 'reduce' && <Badge size="xs" color="grape" variant="light">reduce</Badge>} {h.pausedToday && <Badge size="xs" color="gray">paused</Badge>}</Text>
                   <Text size="xs" c="dimmed">{h.stats.message}{h.period !== 'day' ? ` · ${h.timesPerPeriod}× per ${h.period}` : ''}</Text></div></Group>
-              <Group gap="xs">{h.stats.ratePct != null && <Badge variant="light">{h.stats.ratePct}%</Badge>}
+              <Group gap="xs"><StoryButton type="habit" id={h.id} />{h.stats.ratePct != null && <Badge variant="light">{h.stats.ratePct}%</Badge>}
                 <ActionIcon variant="subtle" color="gray" aria-label="Archive habit" onClick={async () => { await api(`${base}/habits/${h.id}/archive`, 'POST'); refresh(); }}><IconTrash size={14} /></ActionIcon></Group>
             </Group>
             {h.stats.suggestion && <Text size="xs" c="dimmed" mt={4}>💡 {h.stats.suggestion}</Text>}

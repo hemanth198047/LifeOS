@@ -18,3 +18,5 @@
 | B10 | Declare coding complete -> TEST PHASE (§54-55, §99) -> fixes -> release readiness | Planned |
 
 Each batch ends with: build passes, tracker + state docs updated, pushed to `main`.
+
+B10 (test phase): started 2026-12-19, results in docs/TESTING.md.
