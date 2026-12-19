@@ -24,6 +24,6 @@
 
 ## Session 1 (cont. 4) — batch B3
 **Done:** Flyway V4; EventService (recurrence in event zone), IcsService, Scheduler/PlannerService, NotificationService (scheduled job), controllers; web Calendar (FullCalendar v6), Planner, notification bell, preferences; smoke script + CI schema check bumped to 4.
-**Checks:** mvn package and npm build OK; scheduler sanity-run deterministic. CI result recorded below once green.
+**Checks:** mvn package and npm build OK; scheduler sanity-run deterministic. CI green on 25a565c and da32a9e (backend, web, stack incl. extended smoke).
 **Known gaps:** see IMPLEMENTATION_TRACKER B3 notes.
 **Next:** B4.
