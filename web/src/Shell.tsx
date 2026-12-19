@@ -2,20 +2,29 @@ import type { ReactNode } from 'react';
 import { AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus } from '@tabler/icons-react';
+import { useHotkeys } from '@mantine/hooks';
+import { useQuery } from '@tanstack/react-query';
+import { api } from './api';
+import { QuickCapture } from './components/QuickCapture';
 import { logout } from './api';
 import { useWorkspaces } from './workspace';
 
 // Only implemented destinations are listed (no dead links). More arrive per docs/DEVELOPMENT_BATCHES.md.
 const NAV = [
   { to: '/', label: 'Today', icon: IconSun },
+  { to: '/inbox', label: 'Inbox', icon: IconInbox },
+  { to: '/tasks', label: 'Tasks', icon: IconChecklist },
   { to: '/life-areas', label: 'Life Areas', icon: IconCategory },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
   const [opened, { toggle }] = useDisclosure();
+  const [capture, { open: openCapture, close: closeCapture }] = useDisclosure();
+  useHotkeys([['q', openCapture], ['mod+shift+A', openCapture]]);
   const { pathname } = useLocation();
   const { workspaces, current, setCurrent } = useWorkspaces();
+  const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`/workspaces/${current!.id}/inbox`) });
   return (
     <AppShell header={{ height: 56 }} navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }} padding="lg">
       <AppShell.Header>
@@ -25,6 +34,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Title order={4} c="indigo.6">LifeOS</Title>
           </Group>
           <Group>
+            <Button size="xs" leftSection={<IconPlus size={14} />} onClick={openCapture} aria-keyshortcuts="q">Capture</Button>
             <Select aria-label="Workspace" size="xs" w={180} allowDeselect={false}
               data={workspaces.map((w) => ({ value: w.id, label: w.name }))} value={current?.id ?? null} onChange={(v) => v && setCurrent(v)} />
             <Button variant="subtle" size="xs" leftSection={<IconLogout size={14} />} onClick={() => logout()}>Sign out</Button>
@@ -33,12 +43,12 @@ export function Shell({ children }: { children: ReactNode }) {
       </AppShell.Header>
       <AppShell.Navbar p="sm">
         {NAV.map((n) => (
-          <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} active={pathname === n.to}
+          <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={pathname === n.to}
             leftSection={<n.icon size={18} />} onClick={() => opened && toggle()} />
         ))}
         <Text size="xs" c="dimmed" mt="auto" p="xs">More modules arrive in upcoming batches.</Text>
       </AppShell.Navbar>
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main>{children}<QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
     </AppShell>
   );
 }

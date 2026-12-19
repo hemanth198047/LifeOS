@@ -16,3 +16,8 @@
 **Done:** batch plan + ADR-007/008/009; Flyway V2 (users, refresh_tokens, workspaces, members, life_areas); Spring Security JWT auth; workspace + life-area APIs; Mantine web shell with auth, Today v0, Life Areas; CI smoke script (`scripts/smoke.sh`) covering register, default areas, cross-user isolation, 401, refresh reuse.
 **State:** backend + web compile; runtime check pending CI.
 **Next:** B2.
+
+## Session 1 (cont. 3) — batch B2
+**Done:** Flyway V3 (tags, tasks + related tables, templates, inbox_items, pg_trgm); TaskService/Controller, Inbox, ical4j recurrence; web quick capture, Inbox, Tasks (5 views), TaskDrawer, Today v1; smoke script extended (recurrence, dependencies/cycles, isolation, inbox, trash).
+**Known gaps:** see DEVELOPMENT_BATCHES B2 row. Description is plain text (rich editor lands with notes in B5).
+**Next:** B3.

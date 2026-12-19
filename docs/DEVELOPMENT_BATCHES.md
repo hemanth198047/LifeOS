@@ -5,7 +5,7 @@
 | Batch | Scope (spec §) | Status |
 |---|---|---|
 | B1 | Accounts, JWT auth, workspaces, life areas, web shell (§9, §45 partial, §47) | **Implemented** (email verification, password reset, MFA/passkeys, device list, invitations, workspace member management, mobile nav deferred to later batches) |
-| B2 | Inbox + quick capture + NL parsing, tasks (all fields, subtasks, recurrence, views), tags (§10, §11) | Planned |
+| B2 | Inbox + quick capture + NL parsing, tasks (all fields, subtasks, recurrence, views), tags (§10, §11) | **Implemented** (deferred within §10/§11: voice, camera/OCR, clipboard, email-forward/bookmarklet/share-sheet, custom statuses, saved filters, location reminders, attachments/voice notes, rich-text editor, Calendar/Timeline views, redo, drag-ordering) |
 | B3 | Calendar (native, ICS, recurrence), daily planner, deterministic scheduler, reminders/notifications (§13-15, §36) | Planned |
 | B4 | Projects, goals, vision board, habits, routines, focus timer, time tracking (§16-22) | Planned |
 | B5 | Notes/PKM, journaling, wellbeing, reviews, analytics, gamification, search + command palette, templates (§23-25, §37-41) | Planned |

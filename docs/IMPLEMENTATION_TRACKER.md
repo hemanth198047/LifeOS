@@ -38,3 +38,14 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B1-03 | Life areas CRUD (18 defaults seeded, nesting, archive) | Implemented | |
 | B1-04 | Web shell: Mantine theme, auth screens, workspace switcher, Today v0, Life Areas page | Implemented | Mantine 9 + React 19 (ADR-007) |
 | B1-05 | Email verification, password reset, MFA, passkeys, session/device management, invitations | Discovered | later batches |
+
+## Batch B2 items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B2-01 | Quick capture (modal, hotkey `q`), NL parsing (chrono-node + rrule), interpretation chips, batch capture, duplicate warning (pg_trgm) | Implemented | Parser spot-checked on 5 inputs incl. the spec example |
+| B2-02 | Inbox: capture, review, convert to task (atomic), dismiss | Implemented | |
+| B2-03 | Tasks: all spec fields except custom statuses/attachments/location; subtasks (nested), checklists, comments, activity, dependencies w/ cycle check, tags, reminders (stored), templates | Implemented | Reminder delivery is B3 |
+| B2-04 | Recurrence via ical4j: calendar/completion modes, until, skip occurrence, completion history | Implemented | "This vs future vs all" editing: edits apply to the series; per-occurrence reschedule via postpone keeps schedule anchor |
+| B2-05 | Views: List(agenda-grouped), Board(drag), Matrix, Table(bulk), Tree; filters Today/Upcoming/Overdue/Unscheduled/Waiting/Someday/Completed/All/Trash | Implemented | Calendar + Timeline views in B3 |
+| B2-06 | Bulk edit, duplicate, split, merge (API), trash/restore, undo-style toasts | Implemented | Merge has no UI yet; redo not built |
+| B2-07 | Today page v1 (top three, due/overdue, upcoming, unscheduled, inbox count) | Implemented | |

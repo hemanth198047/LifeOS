@@ -4,6 +4,8 @@ import { auth } from './api';
 import { AuthPage } from './pages/AuthPage';
 import { Shell } from './Shell';
 import { TodayPage } from './pages/TodayPage';
+import { InboxPage } from './pages/InboxPage';
+import { TasksPage } from './pages/TasksPage';
 import { LifeAreasPage } from './pages/LifeAreasPage';
 import { WorkspacesProvider } from './workspace';
 
@@ -15,6 +17,8 @@ export function App() {
       <Shell>
         <Routes>
           <Route path="/" element={<TodayPage />} />
+          <Route path="/inbox" element={<InboxPage />} />
+          <Route path="/tasks" element={<TasksPage />} />
           <Route path="/life-areas" element={<LifeAreasPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
