@@ -1,6 +1,6 @@
 # Project State (single source for "where are we")
 
-_Last updated: 2026-12-19 (session 1, batch B6 done)_
+_Last updated: 2026-12-19 (session 1, batch B7 done)_
 
 ## Snapshot
 - Repo: github.com/hemanth198047/LifeOS, branch `main`. Everything is pushed to `main` at the end of each session.
@@ -9,7 +9,7 @@ _Last updated: 2026-12-19 (session 1, batch B6 done)_
 - Runnable: `./lifeos up` brings up db + backend + web; CI runs the full smoke script against that stack on every push.
 
 ## Working mode
-Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B6 Implemented; **next: B6S** (story layer: universal links, places, Who/What/When/Where/Why/How, ADR-020), then B7. B7 will need the user to choose an AI provider and supply a key. Research docs and architecture docs continue in parallel as time allows.
+Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B7 Implemented; **next: B8** (offline/PWA, import/export, integrations), then B9 (admin, hardening, i18n/a11y). AI works with any free provider the user connects in Settings > AI; keys are optional. Research docs and architecture docs continue in parallel as time allows.
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).

@@ -23,3 +23,7 @@
 
 ## Notes
 - Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).
+| KI-019 | Medium | Automation engine (§35), agents and long-term memory not built yet (planned B7b). | After core batches. |
+| KI-020 | Low | Assistant retrieval is keyword full-text; no embeddings/pgvector yet. | B7b. |
+| KI-021 | Low | Settings columns for journal/finance/contacts/wellbeing context exist but are intentionally unused (those are never sent). | Remove or implement with explicit per-item opt-in later. |
+| KI-022 | Low | Free-tier terms and the keyless public endpoints (Pollinations, LLM7) are unverified and change often; verify with Test. Gemini free tier may use prompts for training. | Revisit before release. |

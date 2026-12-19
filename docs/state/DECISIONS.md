@@ -66,3 +66,11 @@ Implementation plan (batch B6S, right after B6 and before B7):
 4. Capture and review flows ask the six questions where they apply (quick capture adds optional who/where/why; reviews and journal prompts reference linked records).
 5. New modules built from now on expose the six facets where natural. AI (B7) uses the link graph as context for retrieval and explanations.
 
+## ADR-021 AI gateway: free first, user-owned keys, consent, approval-first (accepted, user directive 2026-12-19)
+- AI is off until the user turns it on (consent recorded). The app works fully without it.
+- One OpenAI-compatible adapter plus a native Anthropic adapter cover all providers. Presets for free tiers (Groq, Cerebras, OpenRouter :free, Gemini, Mistral, GitHub Models, NVIDIA, SambaNova, Ollama, public keyless services) and paid ones (OpenAI, Anthropic, custom).
+- Order: the user's free/local providers by priority, skipping any resting after a rate limit or outage; paid keys only for "full power" requests, paid-first mode, or opt-in fallback. If nothing answers, the API returns a plain non-AI digest.
+- Keys: AES-GCM at rest, write-only API, never logged. Prompts/answers are not stored; only task, provider, token counts and result.
+- URLs are checked against SSRF (https only, metadata/link-local blocked, private ranges only for local providers, no redirects).
+- AI never writes data directly: it creates proposals the user approves. Retrieved records are wrapped as data, with a system rule to ignore instructions inside them.
+- Journal, finance, contacts, wellbeing and document files are never sent as context.

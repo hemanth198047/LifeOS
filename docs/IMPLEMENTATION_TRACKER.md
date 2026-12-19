@@ -109,3 +109,22 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B6-11 | Infra: uploads volume, container user ownership, nginx 30 MB body limit, Spring multipart limits, `LIFEOS_FILE_KEY` (optional) | Implemented | Back up the `lifeos-files` volume together with the database |
 | B6-12 | Smoke script extended for all B6 modules incl. upload/download round trip, 413, isolation, CSV neutralisation, loan maths | Implemented | Passed locally against real Postgres; CI to confirm |
 
+## Batch B6S items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B6S-01 | V8: `places`, `entity_links` (role who/what/when/where/why/how/related, private flag) | Implemented | Smoke passed locally |
+| B6S-02 | Story API: link/unlink, `GET /story/{type}/{id}`, `/story/gaps`, link-type registry | Implemented | Isolation checked in smoke |
+| B6S-03 | Story panel in task/note/project/goal/document drawers and generic tables; Story page with Places and "missing a why" | Implemented | Quick-capture six questions still open (see ADR-020) |
+
+## Batch B7 items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B7-01 | V9: ai_settings (off by default, consent), ai_providers, ai_usage, ai_cache, ai_proposals | Implemented | |
+| B7-02 | Provider catalogue (Groq, Cerebras, OpenRouter :free, Gemini, Mistral, GitHub Models, NVIDIA, SambaNova, Ollama, Pollinations, LLM7, OpenAI, Anthropic, custom) | Implemented | Limits are guidance only; Test button is the truth |
+| B7-03 | Encrypted keys (AES-GCM, `common/Secrets`), write-only API, masked hint | Implemented | |
+| B7-04 | Gateway: free-first chain, priority order, cooldown on 429/5xx/timeout, auth failures rest longer, paid only by "full power", paid-first mode or opt-in fallback | Implemented | Verified against a fake local provider in smoke |
+| B7-05 | SSRF guard (https only except local providers, metadata/link-local blocked, no redirects, size cap) | Implemented | |
+| B7-06 | Limits (daily requests, monthly tokens), activity log without prompt text, cost estimate | Implemented | |
+| B7-07 | Assistant: chat with numbered sources and citations, digest fallback when no AI, run tasks (decompose, extract actions, summarise note, weekly summary, plan day), approval-first proposals | Implemented | |
+| B7-08 | Web: AI settings page (connect, test, model picker, order, usage, activity) and Assistant page | Implemented | |
+| B7-09 | Smoke: failover, key never leaked, proposals need approval, isolation, limits (scripts/fake_llm.py) | Implemented | Passed locally |

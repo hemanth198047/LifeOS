@@ -46,3 +46,7 @@
 **Verification:** real PostgreSQL 16 sandbox: V7 applied on V6 data; full smoke (B1-B6) passed after fixing a reserved-alias SQL error; file on disk confirmed not to contain the plaintext. Web build OK.
 **Next:** B6S, then B7 (needs the user's AI provider choice and key).
 
+## Session 1 (cont. 8) — batches B6S and B7
+**Done:** B6S story layer (V8, StoryController, Story panel, Places). B7 AI (V9, `ai` package: catalogue, gateway with failover/cooldown, encrypted keys, SSRF guard, limits, activity, assistant chat/run/proposals; web AI settings + Assistant pages; fake provider in smoke).
+**Verification:** local real-Postgres smoke passed through B7 (failover from 429/401 providers to a working one, key never in responses, proposals need approval). Web tsc and build OK. CI for the B7 push to be confirmed.
+**Next:** confirm CI; then B8 (offline/PWA, import/export, integrations), B9 (admin, hardening, i18n/a11y), B7b if time; user to revoke the pasted GitHub token.
