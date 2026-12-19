@@ -57,6 +57,9 @@ public class StoryController extends ResourceController {
 
     @GetMapping("/link-types") List<Map<String, Object>> types() { return TYPES.entrySet().stream().map(e -> Map.<String, Object>of("type", e.getKey(), "personal", e.getValue().personal(), "defaultRole", DEFAULT_ROLE.getOrDefault(e.getKey(), "related"))).toList(); }
 
+    public static boolean known(String type) { return TYPES.containsKey(type); }
+    public static boolean personal(String type) { return TYPES.containsKey(type) && TYPES.get(type).personal(); }
+
     /** Title (and its own date) of a record the caller may see, or empty. Personal records are visible to their owner only. */
     public Optional<Map<String, Object>> describe(UUID ws, UUID user, String type, UUID id) {
         T t = TYPES.get(type); if (t == null) return Optional.empty();

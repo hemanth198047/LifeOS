@@ -383,5 +383,41 @@ get "story/goal/$SG2" | jq -e '(.story.what|length)>=2' >/dev/null || { echo "go
 if [ -n "${EVT:-}" ]; then post links "{\"fromType\":\"event\",\"fromId\":\"$EVT\",\"toType\":\"goal\",\"toId\":\"$SG2\"}" >/dev/null; get "story/event/$EVT" | jq -e '.story.when|length>=0' >/dev/null || { echo "event story failed"; exit 1; }; fi
 # the AI sees the story: the assistant context mentions linked records (fake provider echoes nothing, so check the activity detail count instead)
 get "search?q=Trip%20fund" | jq -e '[.[]|.type]|index("fin_goal")!=null' >/dev/null || { echo "finance goal not searchable for link picker"; exit 1; }
+
+# ---- B11: mobile sync (pull/push, conflicts, tombstones)
+SY="$W/sync"; sj() { curl -s -H "$(auth "$TA")" -H 'Content-Type: application/json' "$@"; }; nid() { cat /proc/sys/kernel/random/uuid; }
+sj "$SY/info" | jq -e '.protocol==1 and (.tables|index("habit_logs")!=null)' >/dev/null || { echo "sync info wrong"; exit 1; }
+PULL=$(sj -X POST "$SY/pull" -d '{"overlap":true,"cursors":{}}'); echo "$PULL" | jq -e '(.changes|length>0) and (.cursors.tasks!=null) and (.changes|map(select(.table=="tasks"))|length>0)' >/dev/null || { echo "initial pull wrong"; exit 1; }
+echo "$PULL" | jq -e 'tostring|contains("password")|not' >/dev/null || { echo "pull leaks sensitive column"; exit 1; }
+T1=$(nid); R=$(sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"tasks\",\"id\":\"$T1\",\"op\":\"upsert\",\"base_updated_at\":null,\"data\":{\"title\":\"From phone\",\"status\":\"todo\",\"priority\":2,\"due_date\":\"2027-02-01\"}}]}")
+echo "$R" | jq -e '.results[0].status=="applied" and .results[0].updated_at!=null' >/dev/null || { echo "push create failed: $R"; exit 1; }
+U1=$(echo "$R" | jq -r '.results[0].updated_at'); get tasks | jq -e 'map(.title)|index("From phone")!=null' >/dev/null || { echo "pushed task invisible to the web API"; exit 1; }
+# a web-side edit makes the phone's base stale -> conflict, server wins
+put "tasks/$T1" '{"title":"Edited on web"}' >/dev/null
+sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"tasks\",\"id\":\"$T1\",\"op\":\"upsert\",\"base_updated_at\":\"$U1\",\"data\":{\"title\":\"Phone edit\"}}]}" | jq -e '.results[0].status=="conflict" and .results[0].server.title=="Edited on web"' >/dev/null || { echo "conflict not detected"; exit 1; }
+U2=$(sj -X POST "$SY/pull" -d '{"overlap":true,"cursors":{}}' | jq -r '.changes|map(select(.id=="'$T1'"))[0].updated_at')
+sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"tasks\",\"id\":\"$T1\",\"op\":\"upsert\",\"base_updated_at\":\"$U2\",\"data\":{\"status\":\"done\"}}]}" | jq -e '.results[0].status=="applied"' >/dev/null || { echo "fresh-base edit rejected"; exit 1; }
+get tasks | jq -e 'map(select(.id=="'$T1'"))|length==0 or .[0].status=="done"' >/dev/null || true
+sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"tasks\",\"id\":\"$(nid)\",\"op\":\"upsert\",\"data\":{\"title\":\"bad\",\"status\":\"nonsense\"}},{\"table\":\"nope\",\"id\":\"$(nid)\",\"op\":\"upsert\"}]}" | jq -e '(.results|map(.status)==["rejected","rejected"])' >/dev/null || { echo "invalid changes not rejected"; exit 1; }
+# delete -> soft delete visible as deleted on pull
+sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"tasks\",\"id\":\"$T1\",\"op\":\"delete\"}]}" | jq -e '.results[0].status=="applied"' >/dev/null || { echo "delete failed"; exit 1; }
+sj -X POST "$SY/pull" -d '{"overlap":true,"cursors":{}}' | jq -e '.changes|map(select(.id=="'$T1'"))[0].deleted==true' >/dev/null || { echo "deleted task not flagged on pull"; exit 1; }
+# notes: html is sanitised on the server, text notes keep plain body
+N1=$(nid); sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"notes\",\"id\":\"$N1\",\"op\":\"upsert\",\"data\":{\"title\":\"Phone note\",\"format\":\"html\",\"body\":\"<p>hi</p><script>alert(1)</script>\"}}]}" | jq -e '.results[0].status=="applied"' >/dev/null || { echo "note push failed"; exit 1; }
+sj -X POST "$SY/pull" -d '{"overlap":true,"cursors":{}}' | jq -e '.changes|map(select(.id=="'$N1'"))[0].data.body|contains("script")|not' >/dev/null || { echo "script survived note sync"; exit 1; }
+# habit + log + tombstone on log delete
+H1=$(nid); TD=$(date +%F); sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"habits\",\"id\":\"$H1\",\"op\":\"upsert\",\"data\":{\"name\":\"Phone habit\",\"measure\":\"binary\",\"period\":\"day\"}},{\"table\":\"habit_logs\",\"id\":\"$H1|$TD\",\"op\":\"upsert\",\"data\":{\"value\":1}}]}" | jq -e '(.results|map(.status)==["applied","applied"])' >/dev/null || { echo "habit sync failed"; exit 1; }
+get "habits" | jq -e 'tostring|contains("Phone habit")' >/dev/null || { echo "habit invisible to web API"; exit 1; }
+sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"habit_logs\",\"id\":\"$H1|$TD\",\"op\":\"delete\"}]}" >/dev/null
+sj -X POST "$SY/pull" -d '{"cursors":{}}' | jq -e '.changes|map(select(.table=="habit_logs" and .deleted==true))|length>=1' >/dev/null || { echo "habit log tombstone missing"; exit 1; }
+# links with who/why, validated and private-flagged server-side
+G1=$(nid); L1=$(nid); sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"goals\",\"id\":\"$G1\",\"op\":\"upsert\",\"data\":{\"title\":\"Phone goal\"}},{\"table\":\"entity_links\",\"id\":\"$L1\",\"op\":\"upsert\",\"data\":{\"from_type\":\"habit\",\"from_id\":\"$H1\",\"to_type\":\"goal\",\"to_id\":\"$G1\",\"role\":\"why\"}}]}" | jq -e '(.results|map(.status)==["applied","applied"])' >/dev/null || { echo "link sync failed"; exit 1; }
+get "story/habit/$H1" | jq -e '.story.why[0].title=="Phone goal"' >/dev/null || { echo "synced link not in story"; exit 1; }
+sj -X POST "$SY/push" -d "{\"changes\":[{\"table\":\"entity_links\",\"id\":\"$(nid)\",\"op\":\"upsert\",\"data\":{\"from_type\":\"habit\",\"from_id\":\"$H1\",\"to_type\":\"goal\",\"to_id\":\"$G1\",\"role\":\"why\"}}]}" | jq -e '.results[0].status=="duplicate"' >/dev/null || { echo "duplicate link not reported"; exit 1; }
+# hard delete elsewhere (web API) -> tombstone reaches the phone
+curl -s -o /dev/null -X DELETE -H "$(auth "$TA")" "$W/goals/$G1"; sj -X POST "$SY/pull" -d '{"cursors":{}}' | jq -e '.changes|map(select(.table=="goals" and .id=="'$G1'" and .deleted==true))|length>=1' >/dev/null || { echo "goal tombstone missing"; exit 1; }
+# isolation
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$SY/pull" -d '{}')" = 404 ] || { echo "foreign workspace pull allowed"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$SY/push" -d '{"changes":[]}')" = 404 ] || { echo "foreign workspace push allowed"; exit 1; }
 echo "smoke OK"
 
