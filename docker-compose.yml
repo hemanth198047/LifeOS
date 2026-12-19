@@ -1,0 +1,55 @@
+# LifeOS full stack. Start/stop with ./lifeos up | down (see docs/INFRASTRUCTURE.md).
+name: lifeos
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-lifeos}
+      POSTGRES_USER: ${DB_USER:-lifeos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run ./lifeos up (it generates .env)}
+    volumes:
+      - lifeos-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-lifeos}
+      DB_USER: ${DB_USER:-lifeos}
+      DB_PASSWORD: ${DB_PASSWORD}
+      LIFEOS_PRODUCT_NAME: ${LIFEOS_PRODUCT_NAME:-LifeOS}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  lifeos-db:

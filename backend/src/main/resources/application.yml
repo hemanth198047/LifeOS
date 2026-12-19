@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: lifeos-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lifeos}
+    username: ${DB_USER:lifeos}
+    password: ${DB_PASSWORD:}
+  flyway:
+    enabled: true
+server:
+  port: 8080
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+lifeos:
+  product-name: ${LIFEOS_PRODUCT_NAME:LifeOS}

@@ -1,0 +1,43 @@
+# LifeOS — Project Memory for Claude
+
+> Entry point for every new chat. If the user says **"refer yourself the state from the repo"**, follow "Session start protocol" below.
+
+## What this is
+LifeOS: AI-powered Personal Life Operating System (web/PWA + mobile). The full 100-section specification is the **source of truth**: [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md) (integrity hash in `docs/MASTER_PROMPT.sha256`). Never edit it without the user's explicit request. Read the relevant sections from it on demand (use `grep -n '^## '` for the section index) instead of loading all 3,900 lines.
+
+## Role
+Act as a professional technical project manager + engineering team: track everything, keep docs accurate, proceed on reversible decisions independently, ask only for essential credentials/irreversible choices.
+
+## Session start protocol
+1. `git pull origin main`.
+2. Read `docs/state/PROJECT_STATE.md` (current status + next actions) — then `docs/state/SESSION_LOG.md` (last entry only), `docs/IMPLEMENTATION_TRACKER.md`, `docs/state/KNOWN_ISSUES.md`.
+3. Read only the master-prompt sections the next task needs.
+4. Do the next incomplete item. Small, testable increments. Avoid redoing finished work.
+
+## Session end protocol (mandatory)
+1. Run relevant tests/builds (`./lifeos test` where applicable).
+2. Update `docs/IMPLEMENTATION_TRACKER.md`, `docs/state/PROJECT_STATE.md`, append to `docs/state/SESSION_LOG.md`, add ADRs to `docs/state/DECISIONS.md`, update `docs/state/KNOWN_ISSUES.md`.
+3. Commit and **push to `main`** (user requirement: always push when changes are done).
+4. Never mark Implemented as Verified. Never inflate completion numbers.
+
+## Run the app (one command, any OS with Docker)
+- Linux/macOS/Git-Bash: `./lifeos up` · `./lifeos down` · `./lifeos status|logs|doctor|reset|test`
+- Windows: `lifeos.cmd up` (or `.\lifeos.ps1 up`)
+- Details: `docs/INFRASTRUCTURE.md`.
+
+## Repo map
+- `backend/` Spring Boot 3 (Java 21), Flyway, PostgreSQL (pgvector image). Modular monolith.
+- `web/` React + TypeScript + Vite PWA (served by nginx in Docker, proxies `/api`).
+- `mobile/` (planned, Phase 8) React Native/Expo.
+- `lifeos`, `lifeos.cmd`, `lifeos.ps1`, `scripts/` cross-platform lifecycle tooling. `docker-compose.yml`, `.env.example`.
+- `docs/` requirements, architecture, trackers; `docs/state/` persistent project state.
+
+## Standing rules (from the user)
+- Push all changes to `main` whenever work is done.
+- Keep master prompt + state + full work history in repo (this file's protocols).
+- Infra must start/stop everything with one command on any platform.
+- **Secrets**: never commit tokens/keys. `.env` is gitignored and auto-generated. The user once pasted a GitHub PAT in chat — it must be treated as compromised and revoked/rotated; never write it to files or git config.
+- Key spec constraints: native-first, AI optional (deterministic engine works without AI), strict workspace isolation, no fake/mock features marked complete, honest status (Implemented ≠ Verified).
+
+## Status snapshot
+See `docs/state/PROJECT_STATE.md` (single source for "where are we").

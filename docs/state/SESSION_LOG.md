@@ -1,0 +1,9 @@
+# Session Log (append newest at bottom; keep entries short)
+
+## Session 1 — 2026-12-19
+**Done:** cloned repo; stored master prompt (`docs/MASTER_PROMPT.md` + hash); `CLAUDE.md` with start/end protocols; state docs; section-level feature coverage matrix (100 sections); Spring Boot backend skeleton (Flyway V1 with pgvector/pgcrypto, `/api/v1/system/info`); React/Vite web shell; Docker Compose stack; cross-platform CLI (`lifeos`, `lifeos.ps1`, `lifeos.cmd`, Makefile); CI workflow; infra docs.
+**Verified:** backend `mvn test` + `package` OK; web `npm run build` OK; `docker compose config` OK; bash script syntax + `doctor` failure path OK.
+**Not verified:** compose runtime, Flyway against real Postgres, PowerShell script (no Docker daemon / pwsh in sandbox).
+**Decisions:** see DECISIONS.md ADR-001..004.
+**Security:** user pasted a GitHub PAT in chat; used only transiently via GIT_ASKPASS, not stored. Must be revoked.
+**Next:** see PROJECT_STATE.md.

@@ -1,0 +1,6 @@
+:root { --bg:#FAFAF7; --surface:#fff; --primary:#4F46E5; --text:#172033; --muted:#64748B; --ok:#0D9488; --warn:#B45309; }
+body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.shell { max-width: 40rem; margin: 18vh auto; padding: 0 1.5rem; }
+h1 { font-size: 2.5rem; margin: 0; color: var(--primary); }
+.tagline { color: var(--muted); margin-top: .25rem; }
+.ok { color: var(--ok); } .warn { color: var(--warn); }

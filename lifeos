@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# LifeOS lifecycle CLI (Linux, macOS, WSL, Git Bash). Only prerequisite: Docker with Compose v2.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+c_ok(){ printf '\033[32m%s\033[0m\n' "$*"; }
+c_err(){ printf '\033[31m%s\033[0m\n' "$*" >&2; }
+c_info(){ printf '\033[36m%s\033[0m\n' "$*"; }
+
+rand() { # 32 url-safe chars, no external deps required beyond od/tr
+  LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32 || true
+}
+
+doctor() {
+  local ok=0
+  if ! command -v docker >/dev/null 2>&1; then
+    c_err "Docker not found. Install: Windows/macOS -> Docker Desktop (https://docs.docker.com/get-docker/); Linux -> https://docs.docker.com/engine/install/"
+    return 1
+  fi
+  if ! docker compose version >/dev/null 2>&1; then
+    c_err "Docker Compose v2 missing. Update Docker Desktop or install the compose plugin."; return 1
+  fi
+  if ! docker info >/dev/null 2>&1; then
+    c_err "Docker is installed but the daemon is not running. Start Docker Desktop (or: sudo systemctl start docker)."; return 1
+  fi
+  c_ok "Docker $(docker --version | cut -d' ' -f3 | tr -d ,) / $(docker compose version --short) ready"
+  return $ok
+}
+
+ensure_env() {
+  if [ ! -f .env ]; then
+    sed "s/^DB_PASSWORD=.*/DB_PASSWORD=$(rand)/" .env.example > .env
+    c_info "Created .env with a generated database password (never committed)."
+  fi
+}
+
+port() { grep -E "^$1=" .env 2>/dev/null | cut -d= -f2 || true; }
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  up|start)
+    doctor; ensure_env
+    c_info "Building and starting LifeOS (first run downloads images; later runs are fast)..."
+    docker compose up -d --build --wait --wait-timeout 600 "$@"
+    c_ok "LifeOS is running:"
+    echo "  App:      http://localhost:$(port WEB_PORT || echo 8088)"
+    echo "  API:      http://localhost:$(port BACKEND_PORT || echo 8080)/api/v1/system/info"
+    echo "  Stop:     ./lifeos down"
+    ;;
+  down|stop)
+    doctor; docker compose down "$@"; c_ok "LifeOS stopped (data kept). Use './lifeos reset' to delete data." ;;
+  restart) "$0" down; "$0" up ;;
+  status|ps) doctor; docker compose ps ;;
+  logs) doctor; docker compose logs -f --tail=100 "$@" ;;
+  doctor) doctor ;;
+  test)
+    doctor
+    docker run --rm -v "$PWD/backend":/src -w /src maven:3.9-eclipse-temurin-21 mvn -B -q test
+    c_ok "Backend tests passed" ;;
+  reset)
+    doctor
+    read -r -p "This DELETES all LifeOS data (database volume). Type 'delete' to continue: " a
+    [ "$a" = "delete" ] || { echo "Aborted."; exit 1; }
+    docker compose down -v; c_ok "All containers and data removed." ;;
+  *)
+    cat <<USAGE
+Usage: ./lifeos <command>
+  up        build + start everything (creates .env automatically)
+  down      stop everything (data is kept)
+  restart   down then up
+  status    show service health
+  logs [s]  follow logs (optionally one service: db|backend|web)
+  test      run backend tests in a container
+  doctor    check prerequisites
+  reset     stop and DELETE all data
+USAGE
+    ;;
+esac
