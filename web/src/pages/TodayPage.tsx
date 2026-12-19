@@ -13,6 +13,7 @@ function greeting(d: Date) { const h = d.getHours(); return h < 12 ? 'Good morni
 
 /** Command Center v1: priorities, overdue, upcoming, unscheduled and inbox counts. More widgets arrive with calendar/habits/goals. */
 import { CompanionGreeting } from '../components/CompanionGreeting';
+import { StudyToday } from '../components/StudyToday';
 export function TodayPage() {
   const [now, setNow] = useState(new Date());
   const [open, setOpen] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export function TodayPage() {
   return (
     <Stack gap="xs">
       <CompanionGreeting />
+      <StudyToday />
       <Title order={2}>{greeting(now)}, {user.display_name.split(' ')[0]}</Title>
       <Text c="dimmed">{now.toLocaleDateString(user.locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: user.timezone })} · {now.toLocaleTimeString(user.locale, { hour: '2-digit', minute: '2-digit', timeZone: user.timezone })} ({user.timezone})</Text>
       <SimpleGrid cols={{ base: 1, md: 2 }} mt="md">
