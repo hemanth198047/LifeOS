@@ -17,6 +17,9 @@
 | KI-013 | Low | Focus/ambient audio is generated noise only; no OS notification silencing or app/website blocking (not possible in a web app). | Native apps (B8). |
 | KI-014 | Low | Hidden journal entries and locked notes are access-controlled but stored unencrypted. | B9 security pass (optional E2E). |
 | KI-015 | Low | Notes graph view and attachments are not in the UI yet (graph API exists; attachments need B6 file storage). | B6/B8. |
+| KI-016 | Medium | Documents have no OCR or in-app preview; files are loaded fully in memory (25 MB cap) and encrypted with a key derived from JWT_SECRET unless LIFEOS_FILE_KEY is set. Rotating the key makes stored files unreadable. | B8/B9 (streaming, key rotation, OCR via AI gateway). |
+| KI-017 | Low | Statement import (bank PDF/OFX), receipt capture, vCard import and family-calendar views beyond the shared calendar are not built. | B8 integrations. |
+| KI-018 | Low | Smoke script does not yet cover reminder delivery for B6 date sources (only compiled and spot-checked). | Test phase. |
 
 ## Notes
 - Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).

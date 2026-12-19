@@ -23,6 +23,13 @@ const ReviewsPage = lazy(() => import('./pages/ReviewsPage').then((m) => ({ defa
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 const ProgressPage = lazy(() => import('./pages/ProgressPage').then((m) => ({ default: m.ProgressPage })));
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
+const FamilyPage = lazy(() => import('./pages/FamilyPage').then((m) => ({ default: m.FamilyPage })));
+const PeoplePage = lazy(() => import('./pages/PeoplePage').then((m) => ({ default: m.PeoplePage })));
+const FinancePage = lazy(() => import('./pages/FinancePage').then((m) => ({ default: m.FinancePage })));
+const LearningPage = lazy(() => import('./pages/LearningPage').then((m) => ({ default: m.LearningPage })));
+const CareerPage = lazy(() => import('./pages/CareerPage').then((m) => ({ default: m.CareerPage })));
+const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
+const TravelPage = lazy(() => import('./pages/TravelPage').then((m) => ({ default: m.TravelPage })));
 import { WorkspacesProvider } from './workspace';
 
 export function App() {
@@ -51,6 +58,13 @@ export function App() {
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/templates" element={<TemplatesPage />} />
+          <Route path="/family" element={<FamilyPage />} />
+          <Route path="/people" element={<PeoplePage />} />
+          <Route path="/finance" element={<FinancePage />} />
+          <Route path="/learning" element={<LearningPage />} />
+          <Route path="/career" element={<CareerPage />} />
+          <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/travel" element={<TravelPage />} />
           <Route path="/life-areas" element={<LifeAreasPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes></Suspense>

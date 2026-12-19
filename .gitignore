@@ -30,3 +30,7 @@ target/
 .idea/
 .vscode/
 *.pem
+
+# local runtime data (uploads)
+data/
+**/data/files/

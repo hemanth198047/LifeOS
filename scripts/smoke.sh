@@ -211,4 +211,76 @@ RW=$(post rewards '{"name":"Coffee out","cost":99999}' | jq -r .id)
 [ "$(status rewards/$RW/claim)" = 409 ] || { echo "reward claim without points allowed"; exit 1; }
 get "analytics/summary" | jq -e 'has("tasksCompletedPerDay") and has("habitConsistency")' >/dev/null || { echo "analytics failed"; exit 1; }
 curl -fsS -H "$(auth "$TA")" "$W/analytics/export.csv" | head -1 | grep -q metric || { echo "analytics csv failed"; exit 1; }
+
+# ---------- B6: family, people, finance, learning, career, documents, travel ----------
+TODAY=$(date -u +%F)
+M1=$(post family/members '{"name":"Asha","relation":"spouse","birthday":"1990-05-01"}' | jq -r .id); M2=$(post family/members '{"name":"Ravi","relation":"son"}' | jq -r .id)
+CH=$(post family/chores "{\"title\":\"Dishes\",\"assigneeId\":\"$M1\",\"everyDays\":2,\"rotation\":[\"$M1\",\"$M2\"]}" | jq -r .id)
+post "family/chores/$CH/done" | jq -e --arg m "$M2" '.assigneeId==$m' >/dev/null || { echo "chore rotation failed"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/family/chores" -d '{"title":"x","assigneeId":"00000000-0000-0000-0000-000000000000"}')" = 400 ] || { echo "foreign assignee accepted"; exit 1; }
+SL=$(post family/shopping-lists '{"name":"Groceries","kind":"grocery"}' | jq -r .id)
+RC=$(post family/recipes '{"title":"Dal","ingredients":"lentils\nonion\ncumin","tags":["veg","quick"]}' | jq -r .id)
+post "family/recipes/$RC/to-list?listId=$SL" | jq -e '.added==3' >/dev/null || { echo "recipe to list failed"; exit 1; }
+get "family/shopping-items?listId=$SL" | jq -e 'length==3' >/dev/null || { echo "shopping items missing"; exit 1; }
+get family/recipes | jq -e '.[0].tags|length==2' >/dev/null || { echo "recipe tags not round-tripped"; exit 1; }
+MI=$(post family/maintenance "{\"kind\":\"vehicle\",\"name\":\"Car service\",\"everyDays\":180,\"nextDue\":\"$TODAY\"}" | jq -r .id)
+post "family/maintenance/$MI/done" >/dev/null; get family/upcoming | jq -e 'has("chores") and has("birthdays")' >/dev/null || { echo "family upcoming failed"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/family/members")" = 404 ] || { echo "family isolation failure"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" "$W/family/not_a_resource")" = 404 ] || { echo "unknown resource not 404"; exit 1; }
+
+printf 'name,category,email,birthday\nAnita,friend,a@example.com,1991-%s\n=cmd(),colleague,,\n' "$(date -u +%m-%d)" > /tmp/contacts.csv
+post people/import "$(jq -Rs '{csv:.}' /tmp/contacts.csv)" | jq -e '.imported==2' >/dev/null || { echo "contact import failed"; exit 1; }
+curl -fsS -H "$(auth "$TA")" "$W/people/export.csv" | grep -q "\"'=cmd()" || { echo "contact csv formula not neutralised"; exit 1; }
+CT=$(get "people/contacts?q=Anita" | jq -r '.[0].id')
+post people/interactions "{\"contactId\":\"$CT\",\"onDate\":\"$TODAY\",\"kind\":\"call\",\"followUp\":\"Send photos\"}" >/dev/null
+get "people/contacts?q=Anita" | jq -e '.[0].lastContacted!=null' >/dev/null || { echo "last contacted not updated"; exit 1; }
+get people/upcoming | jq -e '(.followUps|length)>=1 and (.dates|length)>=1' >/dev/null || { echo "people upcoming failed"; exit 1; }
+
+AC=$(post finance/accounts '{"name":"Bank","kind":"bank","balance":50000,"currency":"inr"}' | jq -r .id)
+post finance/accounts '{"name":"Home loan","kind":"loan","balance":20000}' >/dev/null
+post finance/transactions "{\"accountId\":\"$AC\",\"txnDate\":\"$TODAY\",\"type\":\"income\",\"amount\":1000.50,\"category\":\"Salary\"}" >/dev/null
+post finance/transactions "{\"txnDate\":\"$TODAY\",\"type\":\"expense\",\"amount\":250,\"category\":\"Food\",\"note\":\"=SUM(1)\"}" >/dev/null
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/finance/transactions" -d "{\"txnDate\":\"$TODAY\",\"type\":\"expense\",\"amount\":-5}")" -ge 400 ] || { echo "negative amount accepted"; exit 1; }
+post finance/budgets '{"period":"monthly","category":"Food","amount":200}' >/dev/null
+get finance/overview | jq -e '(.budgetVariance[]|select(.category=="Food")|.spent==250) and (.netWorth[0].net==30000) and (.disclaimer|length>10)' >/dev/null || { echo "finance overview wrong"; exit 1; }
+curl -fsS -H "$(auth "$TA")" "$W/finance/transactions/export.csv" | grep -q "\"'=SUM" || { echo "finance csv formula not neutralised"; exit 1; }
+post "finance/transactions/import?dryRun=true" "$(printf 'date,type,amount\n%s,expense,10\nbad,expense,x\n' "$TODAY" | jq -Rs '{csv:.}')" | jq -e '.valid==1 and (.errors|length)==1' >/dev/null || { echo "import dry run wrong"; exit 1; }
+post finance/transactions/import "$(printf 'date,type,amount,category\n%s,expense,10,Misc\n' "$TODAY" | jq -Rs '{csv:.}')" | jq -e '.imported==1' >/dev/null || { echo "import failed"; exit 1; }
+RB=$(post finance/recurring "{\"kind\":\"subscription\",\"name\":\"Streaming\",\"amount\":199,\"cycle\":\"monthly\",\"nextDue\":\"$TODAY\"}" | jq -r .id)
+post "finance/recurring/$RB/paid?record=true" | jq -e '.nextDue!=""' >/dev/null || { echo "mark paid failed"; exit 1; }
+LN=$(post finance/loans "{\"name\":\"Car loan\",\"principal\":120000,\"annualRate\":12,\"tenureMonths\":12,\"startDate\":\"$TODAY\"}" | jq -r .id)
+get "finance/loans/$LN/schedule" | jq -e '(.emi>10660 and .emi<10670) and (.schedule|length)==12 and (.schedule[11].balance==0)' >/dev/null || { echo "loan schedule wrong"; exit 1; }
+
+DK=$(post learning/decks '{"name":"Spanish"}' | jq -r .id); CD=$(post learning/cards "{\"deckId\":\"$DK\",\"front\":\"hola\",\"back\":\"hello\"}" | jq -r .id)
+get learning/cards/due | jq -e 'length==1' >/dev/null || { echo "new card not due"; exit 1; }
+post "learning/cards/$CD/review" '{"grade":"good"}' | jq -e '.intervalDays==1' >/dev/null || { echo "sm2 first review wrong"; exit 1; }
+get learning/cards/due | jq -e 'length==0' >/dev/null || { echo "reviewed card still due"; exit 1; }
+LI=$(post learning/items '{"kind":"book","title":"Deep Work","status":"in_progress","progress":40}' | jq -r .id)
+post learning/sessions "{\"itemId\":\"$LI\",\"onDate\":\"$TODAY\",\"minutes\":30}" >/dev/null
+get learning/report | jq -e '.streakDays>=1 and (.perItem[0].minutes==30)' >/dev/null || { echo "learning report wrong"; exit 1; }
+post "learning/items/$LI/plan" '{"sessions":3,"minutes":30}' | jq -e '.tasksCreated==3' >/dev/null || { echo "study plan failed"; exit 1; }
+
+post career/records '{"kind":"certification","title":"Cloud Pro","organization":"Acme","expiresOn":"2099-01-01"}' >/dev/null
+post career/records '{"kind":"application","title":"Engineer","organization":"Globex","status":"interview"}' >/dev/null
+get career/overview | jq -e '(.applications[0].status=="interview")' >/dev/null || { echo "career overview wrong"; exit 1; }
+
+DOC=$(post documents '{"title":"Passport","category":"passport","expiresOn":"2099-01-01","tags":["id"]}' | jq -r .id)
+printf '<html><script>alert(1)</script>secret-passport-bytes' > /tmp/doc.html
+FID=$(curl -fsS -H "$(auth "$TA")" -F "file=@/tmp/doc.html;type=text/html;filename=../../evil.html" "$W/documents/$DOC/files" | jq -r .id)
+curl -fsS -D /tmp/h.txt -H "$(auth "$TA")" "$W/documents/files/$FID" -o /tmp/doc.out
+cmp -s /tmp/doc.html /tmp/doc.out || { echo "upload/download round trip failed"; exit 1; }
+grep -qi 'content-disposition: attachment' /tmp/h.txt && grep -qi 'x-content-type-options: nosniff' /tmp/h.txt || { echo "download headers missing"; exit 1; }
+grep -qi 'filename="\.\./' /tmp/h.txt && { echo "path in download name"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/documents/files/$FID")" = 404 ] || { echo "document isolation failure"; exit 1; }
+head -c 30000000 /dev/zero > /tmp/big.bin
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -F "file=@/tmp/big.bin" "$W/documents/$DOC/files")" = 413 ] || { echo "oversize upload not rejected"; exit 1; }
+get documents | jq -e '.[0].files|length==1' >/dev/null || { echo "document versions wrong"; exit 1; }
+
+TR=$(post travel/trips '{"name":"Goa","destination":"Goa","startDate":"2027-01-10","endDate":"2027-01-15","budget":50000,"timezone":"Asia/Kolkata"}' | jq -r .id)
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/travel/trips" -d '{"name":"Bad","startDate":"2027-02-02","endDate":"2027-02-01"}')" -ge 400 ] || { echo "inverted trip dates accepted"; exit 1; }
+post travel/items "{\"tripId\":\"$TR\",\"kind\":\"flight\",\"title\":\"BLR to GOI\",\"startsAt\":\"2027-01-10T04:30:00Z\",\"tz\":\"Asia/Kolkata\",\"cost\":8000,\"remindMinutes\":180}" >/dev/null
+post "travel/trips/$TR/seed-checklist" | jq -e '.added>=5' >/dev/null || { echo "seed checklist failed"; exit 1; }
+post travel/expenses "{\"tripId\":\"$TR\",\"amount\":1200,\"category\":\"food\"}" >/dev/null
+get "travel/trips/$TR/summary" | jq -e '(.plannedCosts==8000) and (.spent[0].total==1200) and (.checklist.total>=5)' >/dev/null || { echo "trip summary wrong"; exit 1; }
 echo "smoke OK"
+

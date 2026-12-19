@@ -93,3 +93,19 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B5-12 | Web: route-level lazy loading for all pages except Today (main bundle 2.8 MB to 0.9 MB minified) | Implemented | |
 | B5-13 | Smoke script extended for all B5 modules incl. sanitising, backlinks, locking, journal privacy, search isolation, rewards guard | Implemented | Passed locally against real Postgres; CI to confirm |
 
+## Batch B6 items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B6-01 | Flyway V7 (family, relationships, finance, learning, career, documents, travel) | Implemented | Applied on top of V6 data on real PostgreSQL 16 |
+| B6-02 | Declarative record helper (`common/Res`, `ResourceController`) with whitelisted columns, workspace/owner scoping and parent-ownership checks | Implemented | Used by all B6 modules; ADR-019 |
+| B6-03 | Family: members (records), chores with rotation and recurrence, shopping/grocery lists, recipes to list, meal plan, household/vehicle/appliance maintenance, warranties, family notes (meetings, school, activities, appointments, vacation), upcoming view | Implemented | Family calendar/tasks/goals reuse the shared workspace modules; no personal data is exposed |
+| B6-04 | People: contacts (private), categories, birthdays, anniversaries, custom dates, interactions, follow-ups, reconnect cadence, tags, search, CSV import/export | Implemented | No scraping or auto-messaging; vCard import not done |
+| B6-05 | Finance: accounts/net worth, income/expense, budgets (monthly/annual) with variance, bills/EMIs/subscriptions/insurance/tax as recurring items with "paid", savings/emergency/debt goals, wishlist, loans with EMI and amortisation, cash flow, CSV import (dry run) and export | Implemented | Per-currency, no conversion, no bank credentials, no advice; disclaimer in API and UI. Statement (PDF/bank) import and receipt capture: not done |
+| B6-06 | Learning: library, skills, study log, flashcards with SM-2 spaced repetition, report and streak, resource to study-plan tasks | Implemented | Practice questions/quizzes use cards; AI generation is B7 |
+| B6-07 | Career: roadmap, goals, accomplishments, applications, interview prep, networking, certifications with expiry, review prep, portfolio, reflection | Implemented | Single generic record type |
+| B6-08 | Documents: categories, expiry reminders, tags, search, versions, upload up to 25 MB, AES-256-GCM encryption at rest, random storage names, attachment-only downloads with nosniff | Implemented | No OCR or in-app preview (KI-016); sharing is not offered (private by design) |
+| B6-09 | Travel and events: trips/events, bookings, flights/hotels/trains, schedule, journal, packing/prep checklists, expenses vs budget, guests and RSVP, time-zone-aware reminders | Implemented | Event templates are the seeded prep list |
+| B6-10 | Reminder engine extended: bills, documents, certifications, follow-ups, birthdays/anniversaries, flashcards due, chores, maintenance, warranties, trip items | Implemented | Titles only, never amounts or document content |
+| B6-11 | Infra: uploads volume, container user ownership, nginx 30 MB body limit, Spring multipart limits, `LIFEOS_FILE_KEY` (optional) | Implemented | Back up the `lifeos-files` volume together with the database |
+| B6-12 | Smoke script extended for all B6 modules incl. upload/download round trip, 413, isolation, CSV neutralisation, loan maths | Implemented | Passed locally against real Postgres; CI to confirm |
+

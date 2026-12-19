@@ -41,3 +41,8 @@
 **Known gaps:** see IMPLEMENTATION_TRACKER B5 notes, KI-014, KI-015.
 **Next:** B6 (needs file-upload infrastructure: volume, multipart limits, nginx body size).
 
+## Session 1 (cont. 7) — batch B6
+**Done:** Flyway V7; generic `Res`/`ResourceController`; family, people, finance, learning, career, documents (encrypted uploads), travel backends; extended reminder engine; upload infra (volume, nginx, multipart); web pages (generic ResourceTable editor + specialised views); smoke extended; CI schema check bumped to 7. User added the Who/What/When/Where/Why/How story directive (ADR-020), scheduled as batch B6S.
+**Verification:** real PostgreSQL 16 sandbox: V7 applied on V6 data; full smoke (B1-B6) passed after fixing a reserved-alias SQL error; file on disk confirmed not to contain the plaintext. Web build OK.
+**Next:** B6S, then B7 (needs the user's AI provider choice and key).
+

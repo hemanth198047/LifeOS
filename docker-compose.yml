@@ -29,6 +29,9 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       LIFEOS_PRODUCT_NAME: ${LIFEOS_PRODUCT_NAME:-LifeOS}
       JWT_SECRET: ${JWT_SECRET:?run ./lifeos up (it generates .env)}
+      LIFEOS_FILE_KEY: ${LIFEOS_FILE_KEY:-}
+    volumes:
+      - lifeos-files:/data/files
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     healthcheck:
@@ -53,4 +56,5 @@ services:
       retries: 10
 
 volumes:
+  lifeos-files:
   lifeos-db:

@@ -7,6 +7,10 @@ spring:
     password: ${DB_PASSWORD:}
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
 server:
   port: 8080
   shutdown: graceful
@@ -25,3 +29,6 @@ lifeos:
   jwt-secret: ${JWT_SECRET:}
   access-token-minutes: 15
   refresh-token-days: 30
+  storage:
+    dir: ${LIFEOS_STORAGE_DIR:./data/files}
+    key: ${LIFEOS_FILE_KEY:}

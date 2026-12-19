@@ -66,3 +66,11 @@ export async function download(path: string): Promise<string> {
   if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
   return res.text();
 }
+
+/** Authenticated binary request (downloads / multipart uploads) with the same refresh handling. */
+export async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const call = () => fetch(`/api/v1${path}`, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${tokens?.accessToken ?? ''}` } });
+  let res = await call();
+  if (res.status === 401 && (await refresh())) res = await call();
+  return res;
+}
