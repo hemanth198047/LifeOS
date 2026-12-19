@@ -51,3 +51,7 @@
 - **KI-041 (A2 AI):** premium/balanced budget relies on `cost_estimate`, which is null when a provider has no prices set, so spend may be under-counted; set prices on paid providers. Per-workspace provider settings and conversation memory are not built.
 
 - **KI-042 (A3 voice):** voice uses browser speech APIs and was verified only against a simulated engine. Real voices, boundary-event support, autoplay rules and recognition quality vary by browser/OS and are untested. Chrome/Edge speech recognition sends audio to the vendor (disclosed). Offline Kokoro/Vosk voices, voice activity detection, continuous conversation, device selection and real phoneme lip-sync are not built. See VOICE_CAPABILITY_MATRIX.md.
+
+- **KI-043 (A4 content):** the built-in "Starter: Fractions" curriculum and its 15 questions were written by the authors and have not been reviewed by a teacher (`verified=false`). No named-board templates (CBSE/ICSE/NEET/JEE/SAT/GRE) yet.
+- **KI-044 (A4 import):** syllabus import accepts indented outline text only. No PDF/Word/spreadsheet upload and no AI-assisted syllabus parsing yet. Exam weightages are not modelled.
+- **KI-045 (A4 learning model):** mastery is a simple moving average over a tiny question bank (3 per topic) and is an estimate, not an assessment; the diagnostic asks at most 2 questions per topic. There is no visual knowledge map yet (spec section 42); the tree is a list. Question generation arrives in A5.

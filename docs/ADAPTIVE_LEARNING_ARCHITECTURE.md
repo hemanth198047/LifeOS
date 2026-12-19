@@ -24,3 +24,6 @@ Learner model is workspace-scoped, exportable, deletable, never used for ads; mi
 
 ## Tables (planned, V12+)
 learner_profiles, curriculum_nodes, curriculum_edges, skill_mastery, attempts, diagnostics, explanation_prefs, study_plans, plan_versions.
+
+## Implementation status (A4, 2026-12-19)
+Implemented: curricula and node tree, prerequisite edges with cycle check, per-user mastery (EMA, gentle time fade, descriptive labels, user correction), practice and adaptive diagnostic (max 2 questions per topic, max 12, skip topics behind a weak prerequisite with a "Review X first" note), next-step suggestions. Not yet: upload/AI syllabus import, named-board templates, knowledge-map visual, question generation (A5), spaced review scheduling (later batch). See KI-043..045.

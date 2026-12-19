@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ActionIcon, AppShell, Box, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
@@ -40,6 +40,7 @@ const NAV = [
   { to: '/people', label: 'People', icon: IconUsers },
   { to: '/finance', label: 'Finance', icon: IconWallet },
   { to: '/learning', label: 'Learning', icon: IconSchool },
+  { to: '/curriculum', label: 'Curriculum', icon: IconSitemap },
   { to: '/career', label: 'Career', icon: IconBriefcase },
   { to: '/documents', label: 'Documents', icon: IconFileText },
   { to: '/travel', label: 'Travel', icon: IconPlane },

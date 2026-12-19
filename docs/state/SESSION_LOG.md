@@ -88,3 +88,8 @@ Audited existing app against ALIVE (ALIVE_FEATURE_INVENTORY). Researched licence
 
 ## 2026-12-19 ALIVE A3 (voice + avatar)
 V14 (tts/stt prefs). Web: `voice.ts` (cleanForSpeech, chunk, visemeFor, useSpeaker, useListener, useVoices), avatar states listening/resting/celebrating and viseme mouths, voice settings, Talk button, Listen on greeting, safe-mode accounts refused mic (403). Verified: unit tests (8) and browser test with simulated speech APIs (spoken replies, mouth shape changes, push-to-talk, teen lock). NOT verified on real devices/voices (KI-042).
+
+## 2026-12-19 ALIVE A4 (curriculum, mastery, diagnostics)
+V15 (curricula, nodes, edges, skill_mastery, questions, diagnostics, attempts; built-in starter read-only). `curriculum/Mastery.java` (EMA update, time fade, descriptive labels, outline parser), `CurriculumController` (CRUD, copy, outline import, prerequisites with cycle check, mastery correction, practice, answer, adaptive diagnostic, next). Web `/curriculum` page (tree, mastery bars, practice/diagnostic quiz modal with "I'm not sure yet", what-next, correction dialog), child nav allowlist updated.
+**Verified:** JUnit MasteryTest 9/9; live API (starter listing, read-only 403, outline import, copy, prerequisite and cycle 400, practice without answer leak, diagnostic with skip-on-weak-prerequisite and 12-question cap, next, correction, validation, cross-user 404); browser test (tree, practice, full diagnostic, correction, copy, outline import, mobile no overflow, no page errors); axe wcag2a/aa clean.
+**Not verified:** content quality and teaching value; real learners; mobile (A12). Limits: KI-043..045.
