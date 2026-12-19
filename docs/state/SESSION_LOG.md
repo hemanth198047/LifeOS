@@ -111,3 +111,6 @@ V18 (game_prefs, custom_games, game_sessions). `games/GameEngine` (pure: seeded 
 
 ## 2026-12-20 - ALIVE A8 (insights)
 V19, `Scales`/`Tips`/`InsightsController`, `/insights` page, Today nudge card. ScalesTest 10/10; live API checks (empty account gives insufficient data not 0, minors 403 on numeric, exceptions, tips filters, quiet hours, resilience crisis path, isolation) pass; browser + axe pass. Found and fixed during testing: empty account scored 0/100 (now insufficient data). CI schemaVersion bumped to 19.
+
+## 2026-12-20 - ALIVE A9 (resource discovery)
+V20, `ResourceSources`/`DiscoveryController` (note: `ResourceController` already existed in `common`; do not reuse the name), `/library` page, fake source server. ResourceSourcesTest 9/9; live API against the fake sources (dedupe by DOI, free filter, type filter, caching, validation, library CRUD, link check ok/flagged/unverified, AI order/compare with fake LLM, child curated-only, isolation) pass; browser + axe pass after fixing a badge contrast failure. Fixed: text[] column serialised as a JDBC array (500). CI schemaVersion 20. A8 push fbe568f CI: check `gh run list`.
