@@ -13,7 +13,7 @@ Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the 
 
 ## Active initiatives
 - **Core LifeOS (B1-B11):** coding complete for web/backend/mobile; mobile parity done (B11b); device testing pending (KI-027, KI-032).
-- **ALIVE enhancement (A0-A12):** spec stored in `docs/ALIVE_MASTER_PROMPT.md`; plan in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`; **no ALIVE code yet; next batch is A0** (audit, research, 10 docs, library decisions).
+- **ALIVE enhancement (A0-A12):** spec stored in `docs/ALIVE_MASTER_PROMPT.md`; plan in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`; **A0 done (8 docs: competitor research, feature inventory, OSS/licence registry, companion/adaptive/game/resource architectures, child safety). No ALIVE code yet; next batch is A1** (age modes, themes, animation framework, learner profile, safety defaults, V12).
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).

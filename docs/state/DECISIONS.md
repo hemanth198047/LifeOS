@@ -95,3 +95,10 @@ Offline-first stays limited to tasks, notes, goals, habits, inbox, people, place
 
 ### ADR-024 (2026-12-19): ALIVE enhancement is additive and batched A0-A12
 Decision: store the ALIVE spec in `docs/ALIVE_MASTER_PROMPT.md`; implement as batches A0-A12 (tracker in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`), research and documentation first (A0), then incremental features that reuse the AI gateway, planner, learning, gamification, notes and mobile app. Child-safety foundations (age gates, safe defaults, AI-identification, content policy layer) are built in A1-A2, not deferred to a final hardening batch. ADR-008 (code first, test last) continues to apply; ALIVE test scenarios live in `docs/ALIVE_TEST_COVERAGE_MATRIX.md`. Rationale: the spec forbids rebuilding, duplicating or deferring safety; the order keeps every batch shippable and honest.
+
+
+### ADR-025 (2026-12-19): ALIVE library and licence policy
+- Prefer MIT/Apache/BSD; nothing GPL/AGPL or custom-licensed is bundled (Stockfish, Piper fork, eSpeak, tldraw SDK, GeoGebra are excluded; PhET and GeoGebra are link-out only).
+- Avatar: own SVG/CSS state machine first (zero cost); Rive optional (paid export). TTS: kokoro-js candidate, platform speech fallback; STT: browser API first, then Vosk/whisper.cpp/sherpa-onnx. Games: purpose-built SVG/DOM templates first; chess.js + own simple AI. Whiteboard: Excalidraw candidate (verify). Realtime: Yjs/Socket.IO candidates (verify).
+- Entries marked U in `docs/OPEN_SOURCE_RESOURCE_REGISTRY.md` must be verified (licence file, maintenance, vulnerabilities) before adoption.
+- Child-safe AI mode excludes providers that may train on prompts (see `docs/CHILD_SAFETY_AND_PRIVACY.md`).

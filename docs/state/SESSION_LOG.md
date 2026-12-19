@@ -71,3 +71,6 @@ Built online layer, generic forms, and screens for all remaining web modules (Pl
 
 ## 2026-12-19 ALIVE spec intake
 Stored the ALIVE master prompt (2,976 lines) and hash in docs/; created `ALIVE_IMPLEMENTATION_TRACKER.md` (batches A0-A12 mapped to spec phases, reuse targets, rules) and `ALIVE_TEST_COVERAGE_MATRIX.md` (35 scenarios mapped to batches); updated CLAUDE.md (active enhancement section, session-start protocol), DEVELOPMENT_BATCHES, ADR-024, PROJECT_STATE. No ALIVE code written; no tests run. Next: A0.
+
+## 2026-12-19 ALIVE A0 (docs/research)
+Audited existing app against ALIVE (ALIVE_FEATURE_INVENTORY). Researched licences/terms on live sources and wrote 8 docs: competitor research (round 1 only; rest queued), OSS registry, companion/adaptive/game/resource architectures, child safety and privacy. Key findings: tldraw, GeoGebra, Stockfish, Piper(fork), eSpeak are not usable/bundlable freely; PhET terms ambiguous; Kokoro/kokoro-js (Apache-2.0) chosen as offline TTS candidate; Rive export is paid; India DPDP treats under-18 as children and restricts behavioural monitoring. Many licences marked U (unverified) and must be checked in the batch that adopts them. No code, no tests. Next: A1.
