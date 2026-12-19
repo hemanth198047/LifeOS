@@ -9,7 +9,7 @@ _Last updated: 2026-12-19 (session 1)_
 - Runnable: `./lifeos up` brings up db + backend + web (compose not yet executed end-to-end — see KNOWN_ISSUES).
 
 ## Next actions (ordered)
-1. Confirm CI `stack` job passes on GitHub (first real verification of compose + `lifeos up`); fix anything it finds.
+1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).
 2. P1: competitor research → `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` (use parallel research agents; cite sources; no proprietary copying).
 3. P1: `PRODUCT_REQUIREMENTS.md`, `SYSTEM_ARCHITECTURE.md` (module boundaries, ERD, sync/offline design, time model UTC+IANA), `UX_DESIGN_SYSTEM.md` (tokens from spec §46), AI docs set (§4 list).
 4. P2: auth (Spring Security, argon2/bcrypt, JWT w/ refresh rotation, passkeys later), workspace model with tenant isolation tests from day one.

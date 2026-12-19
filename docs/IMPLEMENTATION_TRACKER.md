@@ -21,11 +21,11 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 |---|---|---|---|
 | P1-01 | Master prompt stored in repo | Implemented | `docs/MASTER_PROMPT.md` + sha256 |
 | P1-02 | CLAUDE.md + persistent state docs | Implemented | `CLAUDE.md`, `docs/state/*` |
-| P1-03 | One-command start/stop (bash, PowerShell, cmd, Makefile) | Implemented | bash syntax-checked, `doctor` path run; **not Verified** (no Docker daemon/pwsh in sandbox) — CI `stack` job will verify |
-| P1-04 | Docker Compose stack (pgvector db, backend, web) | Implemented | `docker compose config` valid; runtime unverified |
-| P1-05 | Backend skeleton (Spring Boot 3.4, Flyway V1, /api/v1/system/info) | Tested | `mvn test` passes; runtime vs. Postgres unverified |
+| P1-03 | One-command start/stop (bash, PowerShell, cmd, Makefile) | Verified (Linux only) | bash syntax-checked, `doctor` path run; bash path **Verified on Linux CI** (run 50452341446); PowerShell/macOS unverified |
+| P1-04 | Docker Compose stack (pgvector db, backend, web) | Verified | CI run green; healthcheck bug found and fixed |
+| P1-05 | Backend skeleton (Spring Boot 3.4, Flyway V1, /api/v1/system/info) | Tested | `mvn test` passes; runtime vs. Postgres verified in CI |
 | P1-06 | Web shell (React/Vite/TS) | Tested | `npm run build` passes |
-| P1-07 | CI workflow | Implemented | not yet run on GitHub |
+| P1-07 | CI workflow | Verified | green on GitHub |
 | P1-08 | Competitor research + master feature inventory (§4) | Discovered | `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` |
 | P1-09 | PRD, system architecture, ERD, UX design system, AI architecture docs (§4 list) | Discovered | |
 | P1-10 | Trademark/domain check for "LifeOS" before commercial branding | Discovered | needs user involvement; "LifeOS" is a generic name, likely contested |
