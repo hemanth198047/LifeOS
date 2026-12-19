@@ -5,13 +5,16 @@
 ## What this is
 LifeOS: AI-powered Personal Life Operating System (web/PWA + mobile). The full 100-section specification is the **source of truth**: [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md) (integrity hash in `docs/MASTER_PROMPT.sha256`). Never edit it without the user's explicit request. Read the relevant sections from it on demand (use `grep -n '^## '` for the section index) instead of loading all 3,900 lines.
 
+## Active enhancement: ALIVE (added 2026-12-19)
+A second specification, [`docs/ALIVE_MASTER_PROMPT.md`](docs/ALIVE_MASTER_PROMPT.md) (hash in `docs/ALIVE_MASTER_PROMPT.sha256`), adds a living voice-enabled AI companion, adaptive learning and timetables, educational games, group study, productivity scales, resource discovery and age-adaptive/child-safe experience. It is **additive**: never rebuild or duplicate existing modules. Status and batch plan: [`docs/ALIVE_IMPLEMENTATION_TRACKER.md`](docs/ALIVE_IMPLEMENTATION_TRACKER.md) (batches A0 to A12); scenarios: `docs/ALIVE_TEST_COVERAGE_MATRIX.md`. If the user says "continue ALIVE" or "next batch" after B11, take the first non-complete A-batch. Read only the spec sections listed for that batch. Child-safety rules (spec §58) ship with the first feature that needs them. Same standing rules apply (code first, test at the end, push to `main`, honest status, reuse libraries).
+
 ## Role
 Act as a professional technical project manager + engineering team: track everything, keep docs accurate, proceed on reversible decisions independently, ask only for essential credentials/irreversible choices.
 
 ## Session start protocol
 1. `git pull origin main`.
 2. Read `docs/state/PROJECT_STATE.md` (current status + next actions) — then `docs/state/SESSION_LOG.md` (last entry only), `docs/IMPLEMENTATION_TRACKER.md`, `docs/state/KNOWN_ISSUES.md`.
-3. Read only the master-prompt sections the next task needs.
+3. Read only the master-prompt sections the next task needs (`docs/MASTER_PROMPT.md` for core LifeOS, `docs/ALIVE_MASTER_PROMPT.md` for ALIVE; the tracker for the active initiative lists which sections each batch needs).
 4. Do the next incomplete item. Small, testable increments. Avoid redoing finished work.
 
 ## Session end protocol (mandatory)

@@ -11,6 +11,10 @@ _Last updated: 2026-12-19 (session 1, batch B7 done)_
 ## Working mode
 Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B9 and **B11 (mobile app, `mobile/`)** Implemented (all planned coding done). **B10 test phase in progress**: see docs/TESTING.md for what is verified and what is not; **next: B8** (offline/PWA, import/export, integrations), then B9 (admin, hardening, i18n/a11y). AI works with any free provider the user connects in Settings > AI; keys are optional. Research docs and architecture docs continue in parallel as time allows.
 
+## Active initiatives
+- **Core LifeOS (B1-B11):** coding complete for web/backend/mobile; mobile parity done (B11b); device testing pending (KI-027, KI-032).
+- **ALIVE enhancement (A0-A12):** spec stored in `docs/ALIVE_MASTER_PROMPT.md`; plan in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`; **A0 done (8 docs: competitor research, feature inventory, OSS/licence registry, companion/adaptive/game/resource architectures, child safety). No ALIVE code yet; next batch is A1** (age modes, themes, animation framework, learner profile, safety defaults, V12).
+
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).
 2. P1 (in progress, batch 1 done: 8 products): continue competitor research with the queue in COMPETITOR_RESEARCH.md, ~8 products per batch; original item: competitor research → `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` (use parallel research agents; cite sources; no proprietary copying).
