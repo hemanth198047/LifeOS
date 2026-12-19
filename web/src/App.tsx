@@ -32,6 +32,8 @@ const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ 
 const TravelPage = lazy(() => import('./pages/TravelPage').then((m) => ({ default: m.TravelPage })));
 const AssistantPage = lazy(() => import('./pages/AssistantPage').then((m) => ({ default: m.AssistantPage })));
 const AiSettingsPage = lazy(() => import('./pages/AiSettingsPage').then((m) => ({ default: m.AiSettingsPage })));
+const AutomationsPage = lazy(() => import('./pages/AutomationsPage').then((m) => ({ default: m.AutomationsPage })));
+const DataPage = lazy(() => import('./pages/DataPage').then((m) => ({ default: m.DataPage })));
 const StoryPage = lazy(() => import('./pages/StoryPage').then((m) => ({ default: m.StoryPage })));
 import { WorkspacesProvider } from './workspace';
 
@@ -70,6 +72,8 @@ export function App() {
           <Route path="/travel" element={<TravelPage />} />
           <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/settings/ai" element={<AiSettingsPage />} />
+          <Route path="/automations" element={<AutomationsPage />} />
+          <Route path="/settings/data" element={<DataPage />} />
           <Route path="/story" element={<StoryPage />} />
           <Route path="/life-areas" element={<LifeAreasPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

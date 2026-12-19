@@ -128,3 +128,14 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B7-07 | Assistant: chat with numbered sources and citations, digest fallback when no AI, run tasks (decompose, extract actions, summarise note, weekly summary, plan day), approval-first proposals | Implemented | |
 | B7-08 | Web: AI settings page (connect, test, model picker, order, usage, activity) and Assistant page | Implemented | |
 | B7-09 | Smoke: failover, key never leaked, proposals need approval, isolation, limits (scripts/fake_llm.py) | Implemented | Passed locally |
+
+## Batches B7b / B8 / B9 items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B7b-01 | Automation rules (task created/completed/overdue -> create task, notify, webhook), once per task, loop-proof, run log | Implemented | Polling about once a minute |
+| B8-01 | PWA: manifest, icon, service worker caching the app shell (API never cached) | Implemented | Offline data not supported (KI-023) |
+| B8-02 | Workspace JSON export; tasks CSV export/import with dry run and formula neutralising | Implemented | Full restore not built (KI-024) |
+| B9-01 | Instance admin: overview, accounts, disable, grant admin; first user is admin; optional closed registration | Implemented | |
+| B9-02 | Sign-in throttle, disabled accounts blocked at sign-in and refresh | Implemented | |
+| B9-03 | Security headers and CSP in nginx; SSRF-guarded webhooks | Implemented | |
+| B9-04 | Deployment/admin guide (docs/DEPLOYMENT.md) | Implemented | |

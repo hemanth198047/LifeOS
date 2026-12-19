@@ -340,5 +340,33 @@ aj_b "$AIU/providers" | jq -e 'length==0' >/dev/null || { echo "providers visibl
 aj -X PUT "$AIU" -d '{"dailyRequestLimit":0}' >/dev/null; [ "$(aj -o /dev/null -w '%{http_code}' -X POST "$W/ai/chat" -d '{"message":"hi"}')" = 429 ] || { echo "daily limit not enforced"; exit 1; }
 aj -X PUT "$AIU" -d '{"dailyRequestLimit":200,"enabled":false}' | jq -e '.enabled==false' >/dev/null
 aj -X DELETE "$AIU/activity" -o /dev/null; aj "$AIU/activity" | jq -e 'length==0' >/dev/null || { echo "activity not cleared"; exit 1; }
+
+# ---- B7b/B8/B9: automation, export/import, admin, sign-in throttle
+AU="$W/automations"
+RID=$(post automations '{"name":"Follow up on done","trigger":"task_completed","action":"create_task","params":{"title":"Follow-up: {task}"}}' | jq -r .id)
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$AU" -d '{"name":"bad","trigger":"task_completed","action":"webhook","params":{"url":"http://169.254.169.254/x"}}')" = 400 ] || { echo "unsafe webhook url accepted"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$AU" -d '{"name":"x","trigger":"nope","action":"notify"}')" = 400 ] || { echo "bad trigger accepted"; exit 1; }
+sleep 1; AT=$(post tasks '{"title":"Automate me"}' | jq -r .id); sleep 1
+post "tasks/$AT/complete" >/dev/null; sleep 1
+post automations/run-now '{}' >/dev/null; post automations/run-now '{}' | jq -e '.fired==0' >/dev/null || { echo "rule fired twice"; exit 1; }
+get tasks | jq -e 'map(.title)|index("Follow-up: Automate me")!=null' >/dev/null || { echo "automation did not create the follow-up"; exit 1; }
+get "automations/$RID/runs" | jq -e 'length==1 and .[0].ok==true' >/dev/null || { echo "automation run log wrong"; exit 1; }
+post automations/run-now '{}' >/dev/null; get tasks | jq -e '[.[]|select(.title|startswith("Follow-up: Follow-up"))]|length==0' >/dev/null || { echo "automation loop"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$AU")" = 404 ] || { echo "automations visible to other workspace"; exit 1; }
+# export / import
+curl -s -H "$(auth "$TA")" "$W/export" | jq -e '.format=="lifeos-export-v1" and (.tables.tasks|length>0) and (tostring|contains("password_hash")|not)' >/dev/null || { echo "export wrong"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/export")" = 404 ] || { echo "foreign export allowed"; exit 1; }
+CSVIN=$'title,priority,due_date,status\nImported A,2,2027-04-01,todo\n"=cmd|x",1,,done\n'
+BODY=$(jq -n --arg c "$CSVIN" '{csv:$c,dryRun:true}'); post tasks/import "$BODY" | jq -e '.valid==2 and .imported==0' >/dev/null || { echo "csv dry run wrong"; exit 1; }
+BODY=$(jq -n --arg c "$CSVIN" '{csv:$c}'); post tasks/import "$BODY" | jq -e '.imported==2' >/dev/null || { echo "csv import wrong"; exit 1; }
+BODY=$(jq -n '{csv:"title,priority\nBad,9\n"}'); post tasks/import "$BODY" | jq -e '.imported==0 and (.errors|length==1)' >/dev/null || { echo "bad csv row accepted"; exit 1; }
+curl -s -H "$(auth "$TA")" "$W/tasks/export.csv" | grep -q "^\"'=cmd|x\"\|'=cmd" || { echo "csv formula not neutralised"; exit 1; }
+# admin: ordinary users are refused, content is never exposed
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$BASE/api/v1/admin/users")" = 403 ] || { echo "non-admin reached admin api"; exit 1; }
+AC=$(curl -s -o /tmp/adm.json -w '%{http_code}' -H "$(auth "$TA")" "$BASE/api/v1/admin/overview"); if [ "$AC" = 200 ]; then jq -e '.users>=2 and .tasks>=1' /tmp/adm.json >/dev/null || { echo "admin overview wrong"; exit 1; }; else [ "$AC" = 403 ] || { echo "admin overview status $AC"; exit 1; }; fi
+# sign-in throttle: 8 wrong passwords then even the right one is refused for that email
+TE="thr$rid@example.com"; j -X POST "$BASE/api/v1/auth/register" -d "{\"email\":\"$TE\",\"password\":\"correct-horse-battery\",\"displayName\":\"T\"}" >/dev/null
+for i in 1 2 3 4 5 6 7 8; do curl -s -o /dev/null -H 'Content-Type: application/json' -X POST "$BASE/api/v1/auth/login" -d "{\"email\":\"$TE\",\"password\":\"wrong-password-$i\"}"; done
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -X POST "$BASE/api/v1/auth/login" -d "{\"email\":\"$TE\",\"password\":\"correct-horse-battery\"}")" = 429 ] || { echo "sign-in not throttled"; exit 1; }
 echo "smoke OK"
 

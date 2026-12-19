@@ -12,7 +12,7 @@
 | B6 | Family, relationships, finance, learning, career, documents, travel (§26-32) | Implemented (not Tested) — see IMPLEMENTATION_TRACKER B6 |
 | B6S | Story layer: universal links, places, Story panel, Who/What/When/Where/Why/How across modules (ADR-020) | Implemented |
 | B7 | AI gateway with free-first provider failover and bring-your-own keys, assistant with citations, approval-first proposals (§33-34) | Implemented |
-| B7b | Automation engine (§35), semantic/embedding search, agents and long-term memory | Planned (deferred, see KI-019/020) |
+| B7b | Automation rules (§35). Embeddings, agents and long-term memory remain deferred (KI-019/020) | Implemented (rules) |
 | B8 | Offline-first sync, PWA, import/export, integrations, mobile app (Expo) (§5, §42-44) | Planned |
 | B9 | Admin tools, feature flags/entitlements, security hardening, i18n/RTL/a11y polish, deployment docs (§50-53, §56) | Planned |
 | B10 | Declare coding complete -> TEST PHASE (§54-55, §99) -> fixes -> release readiness | Planned |

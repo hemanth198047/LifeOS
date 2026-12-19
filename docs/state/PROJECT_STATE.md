@@ -9,7 +9,7 @@ _Last updated: 2026-12-19 (session 1, batch B7 done)_
 - Runnable: `./lifeos up` brings up db + backend + web; CI runs the full smoke script against that stack on every push.
 
 ## Working mode
-Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B7 Implemented; **next: B8** (offline/PWA, import/export, integrations), then B9 (admin, hardening, i18n/a11y). AI works with any free provider the user connects in Settings > AI; keys are optional. Research docs and architecture docs continue in parallel as time allows.
+Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B9 Implemented (all planned coding done; awaiting the user to declare coding complete, then B10 test phase); **next: B8** (offline/PWA, import/export, integrations), then B9 (admin, hardening, i18n/a11y). AI works with any free provider the user connects in Settings > AI; keys are optional. Research docs and architecture docs continue in parallel as time allows.
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).

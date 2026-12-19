@@ -32,6 +32,7 @@ services:
       LIFEOS_PRODUCT_NAME: ${LIFEOS_PRODUCT_NAME:-LifeOS}
       JWT_SECRET: ${JWT_SECRET:?run ./lifeos up (it generates .env)}
       LIFEOS_FILE_KEY: ${LIFEOS_FILE_KEY:-}
+      LIFEOS_REGISTRATION_OPEN: ${LIFEOS_REGISTRATION_OPEN:-true}
     volumes:
       - lifeos-files:/data/files
     ports:

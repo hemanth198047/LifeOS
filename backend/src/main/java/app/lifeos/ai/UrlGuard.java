@@ -6,9 +6,9 @@ import java.net.URI;
 import org.springframework.http.HttpStatus;
 
 /** SSRF protection for user-supplied provider URLs. Cloud metadata and link-local ranges are always blocked; loopback/private ranges only for local providers when allowed. */
-final class UrlGuard {
+public final class UrlGuard {
     private UrlGuard() {}
-    static URI check(String url, boolean local, boolean allowLocal) {
+    public static URI check(String url, boolean local, boolean allowLocal) {
         URI u; try { u = URI.create(url.trim()); } catch (Exception e) { throw bad("Invalid URL"); }
         String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(); String host = u.getHost();
         if (host == null || !(scheme.equals("https") || (scheme.equals("http") && local))) throw bad(local ? "URL must start with http:// or https://" : "URL must start with https://");

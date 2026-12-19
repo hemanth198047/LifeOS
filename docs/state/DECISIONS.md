@@ -74,3 +74,8 @@ Implementation plan (batch B6S, right after B6 and before B7):
 - URLs are checked against SSRF (https only, metadata/link-local blocked, private ranges only for local providers, no redirects).
 - AI never writes data directly: it creates proposals the user approves. Retrieved records are wrapped as data, with a system rule to ignore instructions inside them.
 - Journal, finance, contacts, wellbeing and document files are never sent as context.
+
+## ADR-022 Automation, admin and portability (accepted)
+- Automation is polling-based and idempotent (one run per rule and task), tasks created by rules are flagged and ignored by rules, webhooks use the same SSRF guard as AI URLs.
+- First account is instance admin; admins manage accounts only and cannot read content. Registration can be closed by config.
+- Portability: JSON export per workspace and CSV for tasks; PWA caches the shell only.

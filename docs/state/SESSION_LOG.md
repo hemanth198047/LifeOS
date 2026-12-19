@@ -50,3 +50,8 @@
 **Done:** B6S story layer (V8, StoryController, Story panel, Places). B7 AI (V9, `ai` package: catalogue, gateway with failover/cooldown, encrypted keys, SSRF guard, limits, activity, assistant chat/run/proposals; web AI settings + Assistant pages; fake provider in smoke).
 **Verification:** local real-Postgres smoke passed through B7 (failover from 429/401 providers to a working one, key never in responses, proposals need approval). Web tsc and build OK. CI for the B7 push to be confirmed.
 **Next:** confirm CI; then B8 (offline/PWA, import/export, integrations), B9 (admin, hardening, i18n/a11y), B7b if time; user to revoke the pasted GitHub token.
+
+## Session 1 (cont. 9) — batches B7b, B8, B9
+**Done:** V10 (automation, admin flags); automation engine/controller; admin controller; workspace export and tasks CSV; sign-in throttle, disabled accounts, closed registration; PWA; nginx security headers/CSP; web pages Automations and Data & admin; DEPLOYMENT.md; smoke extended.
+**Verification:** local real-Postgres smoke passed; web tsc/build OK. CI to confirm.
+**Next:** user declares coding complete, then B10 test phase (manual platform checks, a11y, load, real AI provider, lifeos.ps1). Revoke the pasted GitHub token.
