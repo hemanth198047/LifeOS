@@ -6,3 +6,6 @@
 | KI-002 | Medium | Compose stack, `./lifeos up`, and Flyway against real Postgres not executed yet (authoring sandbox has no Docker daemon). | CI `stack` job is the first verification; check Actions tab; fix findings. |
 | KI-003 | Low | `lifeos.ps1` untested (no PowerShell in sandbox). | Verify on Windows or via CI windows runner (add later). |
 | KI-004 | Info | "LifeOS" name may collide with existing trademarks. | Trademark/domain search before commercial launch (spec §2). |
+
+## Notes
+- Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).
