@@ -104,6 +104,7 @@ public class SyncController {
             var r = cur.get(0); if (!ws.equals(r.get("workspace_id")) || (t.personal() && !u.equals(r.get("uid")))) throw new Reject("Id already in use");
             if (Boolean.TRUE.equals(r.get("newer"))) { conflict(t, ws, u, id, res); return; }
         }
+        if (cur.isEmpty() && base != null) { res.put("status", "conflict"); res.put("deleted", true); return; }   // deleted on the server since the client last saw it
         Map<String, Object> vals = new LinkedHashMap<>(); for (String spec : t.cols()) { String[] p = spec.split(":"); if (data.containsKey(p[0]) || (cur.isEmpty() && data.containsKey(p[0]))) vals.put(p[0], coerce(t, p[0], p[1], data.get(p[0]))); }
         if (t.name().equals("entity_links")) { linkChecks(ws, u, vals, cur.isEmpty()); }
         if (t.name().equals("notes")) noteBody(ws, id, vals, cur.isEmpty());

@@ -31,3 +31,8 @@
 | KI-024 | Medium | No in-app full restore/import of a JSON export; no personal API tokens; no native mobile apps, no third-party integrations (calendar sync, email). | Post-test enhancement. |
 | KI-025 | Low | i18n framework and full accessibility audit (axe, keyboard pass) not done; English only. | Test phase. |
 | KI-026 | Low | Sign-in throttle is in memory (resets on restart, per instance). | Acceptable for self-hosting. |
+| KI-027 | High | Mobile app (B11) is type-checked and bundles with Metro/Hermes, and its core sync is tested in Node, but it has NOT been run on a device or emulator (UI, expo-sqlite adapter, SecureStore, notifications, pickers untested). | Test phase: run `cd mobile && npx expo start`. |
+| KI-028 | Medium | Mobile sync runs only while the app is open (foreground, after edits, every 5 min); no background sync or push. | Post-test. |
+| KI-029 | Medium | Completing a recurring task on the phone completes that one task only; the next occurrence is not created (done by the server only through the web/API flow). Rich-text (html) notes are read-only on the phone. | Post-test. |
+| KI-030 | Low | Phone covers tasks, notes, goals, habits (daily check-off), inbox, people, places and story links only. No calendar, finance, AI, projects, tags. | By design for v1. |
+| KI-031 | Low | Sync tombstones are never purged; a phone offline for a very long time is fine, but table grows. Cleartext http is enabled for LAN development; use https in production. | Post-test. |

@@ -60,3 +60,8 @@
 **Done:** audited Who/What/When/Where/Why/How coverage and closed gaps (Story on events, habits, routines, vision, savings goals; quick capture who/where/why; Today why-nudge; review and journal prompts; AI context uses links). Added browser e2e and axe scripts. Fixed five defects (see docs/TESTING.md).
 **Verification:** smoke, e2e (all pages, 0 console errors) and axe (0 serious/critical) passed locally.
 **Next:** CI confirmation; Windows/macOS checks and a real AI provider run need the user's machine and key; load/backup drills.
+
+## Session 1 (cont. 11) — B11 mobile app
+**Done:** V11 sync API (triggers, tombstones, pull/push); `mobile/` Expo app: platform-free core (store, sync, story), Expo adapters (SQLite, SecureStore, notifications), screens (Today, Tasks, Notes, Habits, Goals, Inbox, People, Places, Settings/sync, Story section), app.json/eas.json, README, CI job for mobile type-check. ADR-023, KI-027..031.
+**Verification:** backend smoke OK; mobile `tsc` clean; `expo export` bundles for Android; Node sync test 27/27 against live backend. NOT run on device.
+**Next:** user tests the phone app (`cd mobile && npm install && npx expo start`); confirm CI (schemaVersion 11).

@@ -79,3 +79,11 @@ Implementation plan (batch B6S, right after B6 and before B7):
 - Automation is polling-based and idempotent (one run per rule and task), tasks created by rules are flagged and ignored by rules, webhooks use the same SSRF guard as AI URLs.
 - First account is instance admin; admins manage accounts only and cannot read content. Registration can be closed by config.
 - Portability: JSON export per workspace and CSV for tasks; PWA caches the shell only.
+
+## ADR-023 Mobile app: independent, offline-first, syncs with the server (accepted)
+- **Independent:** `mobile/` (Expo SDK 58, React Native, react-native-paper, React Navigation) keeps all data in a local SQLite database and works fully with no server and no account. Signing in is optional.
+- **Layering:** `mobile/src/core` is platform-free (Store, Syncer, story, schema) and is tested in Node against the live backend (`mobile/test/sync.test.ts`); `src/platform` holds Expo adapters (SQLite, SecureStore, notifications); `src/screens` is UI.
+- **Sync protocol** (`/api/v1/workspaces/{ws}/sync`, V11): per-table opaque cursors on a server-clock `updated_at` maintained by DB triggers; tombstones table for deletes; pull pages of 300 with a 5 s overlap on the first page; push of at most 100 changes with `base_updated_at`. Conflict rule: last-writer-wins on the server clock, **server wins** and the phone's rejected edit is logged. Phone outbox is coalesced per record (one pending change per record, changed fields only).
+- **Scope:** tasks, notes, goals, habits, habit logs, inbox, places, contacts, entity links (the 5W1H story). Personal-only types (habits, contacts) are filtered server-side for other members. Modules not on the phone (finance, calendar, AI, etc.) stay web-only.
+- **Security:** tokens in the OS keystore, never in SQLite; notification text is the title only; html notes are read-only on the phone and always sanitised server-side.
+- **Sign-in adoption:** local data is moved into the chosen server workspace and uploaded (`adoptLocal`); sign-out keeps the data on the phone (`detach`).

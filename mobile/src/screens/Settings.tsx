@@ -1,0 +1,59 @@
+import React, { useState } from 'react';
+import { Alert, ScrollView, View } from 'react-native';
+import { Appbar, Button, Divider, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { useApp, useLive } from '../app';
+import { ensurePermission, rescheduleReminders } from '../platform/reminders';
+import { LOCAL } from '../core/store';
+
+export function SettingsScreen({ navigation }: any) {
+  const { store, session, syncer, syncNow, syncing, signedIn, refreshAuth } = useApp();
+  const info = useLive(async (s) => ({ last: await s.kvGet('last_sync'), err: await s.kvGet('last_error'), pending: await s.pendingCount(), log: await s.recentLog(15), reminders: (await s.kvGet('reminders')) === '1', ws: await s.workspaceId() }));
+  const [url, setUrl] = useState(session.serverUrl); const [email, setEmail] = useState(session.email); const [pw, setPw] = useState(''); const [name, setName] = useState(''); const [mode, setMode] = useState('login');
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
+
+  const connect = async () => {
+    setBusy(true); setErr(null);
+    try {
+      await session.serverInfo(url); await session.signIn(url, email.trim(), pw, mode === 'register', name); setPw('');
+      const wss: any[] = await session.get('/workspaces'); const ws = wss.find((w) => w.type === 'personal') ?? wss[0]; if (!ws) throw new Error('No workspace on the server');
+      const cur = await store.workspaceId();
+      if (cur !== ws.id) await store.adoptLocal(ws.id);   // phone data is kept and uploaded into this workspace
+      refreshAuth(); const m = await syncNow(); if (m) setErr(m);
+    } catch (e: any) { setErr(e?.message ?? 'Failed'); } finally { setBusy(false); }
+  };
+  const signOut = () => Alert.alert('Sign out?', 'Your data stays on this phone. It just stops syncing.', [{ text: 'Cancel' }, { text: 'Sign out', onPress: async () => { await session.signOut(); await store.detach(); refreshAuth(); } }]);
+  const toggleRem = async (on: boolean) => { if (on && !(await ensurePermission())) { setErr('Notification permission was not granted'); return; } await store.kvSet('reminders', on ? '1' : '0'); await rescheduleReminders(store); };
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Appbar.Header><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Settings and sync" /></Appbar.Header>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
+        <Text variant="titleMedium">Sync with your LifeOS server</Text>
+        <Text variant="bodySmall" style={{ marginBottom: 8 }}>The app works fully without a server. Connect one to keep this phone and the web app in step.</Text>
+        {signedIn ? (<>
+          <List.Item title={session.email} description={session.serverUrl} left={(p) => <List.Icon {...p} icon="cloud-check-outline" />} />
+          <List.Item title="Last sync" description={info?.last ? new Date(info.last).toLocaleString() : 'Never'} />
+          <List.Item title="Waiting to upload" description={String(info?.pending ?? 0)} />
+          {info?.err ? <HelperText type="error" visible>{info.err}</HelperText> : null}
+          <Button mode="contained" icon="sync" loading={syncing} onPress={async () => { const m = await syncNow(); setErr(m); }} style={{ marginVertical: 8 }}>Sync now</Button>
+          <Button onPress={signOut}>Sign out</Button>
+        </>) : (<>
+          <SegmentedButtons value={mode} onValueChange={setMode} buttons={[{ value: 'login', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} style={{ marginBottom: 8 }} />
+          <TextInput label="Server address" placeholder="https://lifeos.example.com" autoCapitalize="none" autoCorrect={false} keyboardType="url" value={url} onChangeText={setUrl} />
+          {mode === 'register' && <TextInput label="Your name" value={name} onChangeText={setName} style={{ marginTop: 8 }} />}
+          <TextInput label="Email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} style={{ marginTop: 8 }} />
+          <TextInput label="Password" secureTextEntry value={pw} onChangeText={setPw} style={{ marginTop: 8 }} />
+          <HelperText type="info" visible>Use https. Plain http works only on a trusted home network.</HelperText>
+          <Button mode="contained" loading={busy} disabled={busy || !url || !email || pw.length < 6} onPress={connect}>{mode === 'register' ? 'Create account and sync' : 'Sign in and sync'}</Button>
+        </>)}
+        {err ? <HelperText type="error" visible>{err}</HelperText> : null}
+        <Divider style={{ marginVertical: 16 }} />
+        <List.Item title="Reminders" description="Local notifications for due tasks and habits. Only titles are used." right={() => <Switch value={!!info?.reminders} onValueChange={toggleRem} />} />
+        <Divider style={{ marginVertical: 16 }} />
+        <Text variant="titleMedium">Recent sync activity</Text>
+        {(info?.log ?? []).length === 0 ? <Text variant="bodySmall">Nothing yet.</Text> : info!.log.map((l: any, i: number) => <Text key={i} variant="bodySmall" style={{ marginTop: 4 }}>{new Date(l.at).toLocaleTimeString()} · {l.message}</Text>)}
+        <Text variant="bodySmall" style={{ marginTop: 16 }}>{info?.ws === LOCAL ? 'Data is stored on this phone only.' : 'Data is stored on this phone and in your server workspace.'}</Text>
+      </ScrollView>
+    </View>
+  );
+}

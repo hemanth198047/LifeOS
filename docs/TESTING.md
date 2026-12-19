@@ -27,3 +27,4 @@ Story panel (all six answers, link/unlink, linked records open their page) is av
 - Load and performance (many users, 10k+ tasks), backup/restore drills, long-running scheduler behaviour.
 - Screen-reader and keyboard-only manual pass; non-English locales (KI-025).
 - Firefox/Safari.
+- **Mobile app (B11):** only the core sync is verified (Node tests, live backend). Not verified: any screen on a device/emulator, expo-sqlite adapter, SecureStore, local notifications, date pickers, iOS, EAS builds, https/cleartext behaviour.
