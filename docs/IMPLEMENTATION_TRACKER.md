@@ -49,3 +49,15 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B2-05 | Views: List(agenda-grouped), Board(drag), Matrix, Table(bulk), Tree; filters Today/Upcoming/Overdue/Unscheduled/Waiting/Someday/Completed/All/Trash | Implemented | Calendar + Timeline views in B3 |
 | B2-06 | Bulk edit, duplicate, split, merge (API), trash/restore, undo-style toasts | Implemented | Merge has no UI yet; redo not built |
 | B2-07 | Today page v1 (top three, due/overdue, upcoming, unscheduled, inbox count) | Implemented | |
+
+## Batch B3 items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B3-01 | Flyway V4: calendars, events (+exceptions, reminders), time_blocks, planning_prefs, daily_notes, notifications | Implemented | |
+| B3-02 | Native calendar: events timed (instant + IANA zone) and all-day (floating dates), RRULE expansion via ical4j in the event zone (DST-safe), cancel single occurrence, travel time, busy/free, multiple calendars with visibility | Implemented | Editing one occurrence (vs series) is not built: only cancel-this-occurrence or edit the series |
+| B3-03 | ICS import (preview, idempotent by UID, rollback by batch) and export | Implemented | No subscription URLs/sync; imported recurrence exceptions (EXDATE/RECURRENCE-ID) are ignored |
+| B3-04 | Calendar UI on FullCalendar v6: day / 3-day / week / month / quarter / year / agenda, drag-create, drag/resize one-off events, tasks + time blocks overlay, public holidays (date-holidays) by country | Implemented | FullCalendar pinned to v6 (ADR-010) |
+| B3-05 | Deterministic scheduler (`planner/Scheduler`): free slots minus events/lunch/blocks with buffers, ranked tasks, max focus block, hard tasks in morning, protected evening, due-time limits, explanations, preview/apply/undo | Implemented | Sanity-run on one sample day (deterministic=true). Meeting-load limits and no-meetings-after are stored but not enforced yet |
+| B3-06 | Planner UI: day timeline, conflicts, lock/remove blocks, Plan my day wizard, morning intention, evening notes, rollover, close the day, preferences | Implemented | Manual block creation by drag in the planner not built (blocks come from auto-plan or API) |
+| B3-07 | Reminder engine: scheduled job turns task/event reminder offsets into notifications; idempotent (unique dedupe key), 24 h catch-up, quiet hours defer delivery; bell UI with read/snooze | Implemented | In-app only: no push/email/SMS/escalation yet. Job scans per user each 30 s, fine at personal scale |
+| B3-08 | Smoke script extended: recurring expansion, cancelled occurrence, conflicts, ICS preview/import/idempotency/export/rollback, scheduler placement, plan apply/undo, reminder created exactly once | Implemented | Runs in CI stack job |

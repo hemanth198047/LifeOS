@@ -21,3 +21,9 @@
 **Done:** Flyway V3 (tags, tasks + related tables, templates, inbox_items, pg_trgm); TaskService/Controller, Inbox, ical4j recurrence; web quick capture, Inbox, Tasks (5 views), TaskDrawer, Today v1; smoke script extended (recurrence, dependencies/cycles, isolation, inbox, trash).
 **Known gaps:** see DEVELOPMENT_BATCHES B2 row. Description is plain text (rich editor lands with notes in B5).
 **Next:** B3.
+
+## Session 1 (cont. 4) — batch B3
+**Done:** Flyway V4; EventService (recurrence in event zone), IcsService, Scheduler/PlannerService, NotificationService (scheduled job), controllers; web Calendar (FullCalendar v6), Planner, notification bell, preferences; smoke script + CI schema check bumped to 4.
+**Checks:** mvn package and npm build OK; scheduler sanity-run deterministic. CI result recorded below once green.
+**Known gaps:** see IMPLEMENTATION_TRACKER B3 notes.
+**Next:** B4.

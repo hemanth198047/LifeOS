@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
+import { NotificationBell } from './components/NotificationBell';
 import { QuickCapture } from './components/QuickCapture';
 import { logout } from './api';
 import { useWorkspaces } from './workspace';
@@ -15,6 +16,8 @@ const NAV = [
   { to: '/', label: 'Today', icon: IconSun },
   { to: '/inbox', label: 'Inbox', icon: IconInbox },
   { to: '/tasks', label: 'Tasks', icon: IconChecklist },
+  { to: '/calendar', label: 'Calendar', icon: IconCalendar },
+  { to: '/planner', label: 'Planner', icon: IconLayoutList },
   { to: '/life-areas', label: 'Life Areas', icon: IconCategory },
 ];
 
@@ -34,6 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Title order={4} c="indigo.6">LifeOS</Title>
           </Group>
           <Group>
+            <NotificationBell />
             <Button size="xs" leftSection={<IconPlus size={14} />} onClick={openCapture} aria-keyshortcuts="q">Capture</Button>
             <Select aria-label="Workspace" size="xs" w={180} allowDeselect={false}
               data={workspaces.map((w) => ({ value: w.id, label: w.name }))} value={current?.id ?? null} onChange={(v) => v && setCurrent(v)} />

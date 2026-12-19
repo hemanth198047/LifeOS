@@ -57,3 +57,12 @@ export async function logout() {
   if (tokens) await raw('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken: tokens.refreshToken }) }).catch(() => undefined);
   setTokens(null);
 }
+
+/** Authenticated text download (e.g. .ics export), with the same refresh handling. */
+export async function download(path: string): Promise<string> {
+  const call = () => fetch(`/api/v1${path}`, { headers: { Authorization: `Bearer ${tokens?.accessToken ?? ''}` } });
+  let res = await call();
+  if (res.status === 401 && (await refresh())) res = await call();
+  if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
+  return res.text();
+}

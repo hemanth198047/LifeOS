@@ -26,3 +26,12 @@ See `docs/DEVELOPMENT_BATCHES.md`. Features cap at Implemented until the test ph
 
 ## ADR-009 Auth design (accepted)
 Spring Security resource server; HS256 JWT access tokens (15 min) signed with `JWT_SECRET` from `.env`; opaque 256-bit refresh tokens stored as SHA-256 hashes, rotated on every use with reuse detection (family revocation); BCrypt passwords. Web keeps tokens in localStorage for now (see KNOWN_ISSUES KI-005). No custom crypto.
+
+## ADR-010 FullCalendar pinned to v6 (accepted)
+`npm i` pulls FullCalendar 7 by default, which is a different package layout needing theme CSS. v6 is stable, widely documented and works with the existing setup; pin `@fullcalendar/*@6`. Revisit in the hardening batch.
+
+## ADR-011 Scheduler is deterministic, rule-based and explainable (accepted)
+Planning is a pure function (`planner/Scheduler`): same inputs give the same plan and each placement carries a reason. AI features (Part B) may later suggest inputs (estimates, priorities) but never place blocks silently; users preview, apply and can undo every auto-plan.
+
+## ADR-012 Event time model (accepted)
+Timed events store absolute instants plus an IANA zone; recurrence expands in that zone so wall-clock time survives DST. All-day events store floating dates with an exclusive end (iCalendar semantics). Task due dates remain floating date/time + zone (ADR in B2).
