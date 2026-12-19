@@ -27,3 +27,10 @@
 **Checks:** mvn package and npm build OK; scheduler sanity-run deterministic. CI green on 25a565c and da32a9e (backend, web, stack incl. extended smoke).
 **Known gaps:** see IMPLEMENTATION_TRACKER B3 notes.
 **Next:** B4.
+
+## Session 1 (cont. 5) — batch B4
+**Done:** Flyway V5; projects, goals, vision, habits (pure `HabitStats`), routines, focus, time tracking backends; `common/Crud` helper; web pages for all seven modules; smoke script extended; CI schema check -> 5.
+**Verification:** a real PostgreSQL 16 was started in the sandbox (with a stub `vector` extension, sandbox only) and the full smoke script passed against the Spring Boot jar. It caught two SQL bugs (text-block trailing space, unquoted `day` alias), both fixed. This is a build/sanity check, not the test phase.
+**Process fix:** the B3 doc update accidentally emptied `docs/state/PROJECT_STATE.md` (file opened for write before it was read). Restored from git history and updated in this batch. Doc edits now read first, then write.
+**Known gaps:** see IMPLEMENTATION_TRACKER B4 notes.
+**Next:** B5.

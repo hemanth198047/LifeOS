@@ -35,3 +35,9 @@ Planning is a pure function (`planner/Scheduler`): same inputs give the same pla
 
 ## ADR-012 Event time model (accepted)
 Timed events store absolute instants plus an IANA zone; recurrence expands in that zone so wall-clock time survives DST. All-day events store floating dates with an exclusive end (iCalendar semantics). Task due dates remain floating date/time + zone (ADR in B2).
+
+## ADR-013 Sandbox Postgres for pre-push sanity (accepted)
+The authoring sandbox has PostgreSQL 16 server binaries but no pgvector; a stub `vector` extension lets Flyway V1 run locally. Used only to catch SQL/runtime errors before pushing (run backend jar + `scripts/smoke.sh http://localhost:8080`). Never shipped; CI uses the real pgvector image.
+
+## ADR-014 Whitelist CRUD helper for plain resources (accepted)
+`common/Crud` builds inserts/updates from declared `column:sqltype` lists and binds text with SQL casts, so Postgres validates dates/uuids/numerics and violations become 400/409 via `ApiExceptionHandler`. Used for B4 resources with simple fields; domain-heavy modules (tasks, calendar, planner) keep dedicated services.

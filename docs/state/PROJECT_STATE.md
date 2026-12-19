@@ -1,0 +1,24 @@
+# Project State (single source for "where are we")
+
+_Last updated: 2026-12-19 (session 1, batch B4 done)_
+
+## Snapshot
+- Repo: github.com/hemanth198047/LifeOS, branch `main`. Everything is pushed to `main` at the end of each session.
+- Phase: **P1 in progress.** Foundation + infra done; research and design docs next.
+- Verified features: **0** (no test phase yet, by design). Implemented: auth/workspaces, inbox/tasks, calendar/planner/reminders, projects/goals/vision/habits/routines/focus/time (see tracker).
+- Runnable: `./lifeos up` brings up db + backend + web; CI runs the full smoke script against that stack on every push.
+
+## Working mode
+Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1, B2, B3, B4 Implemented; **next: B5** (notes/PKM, journaling, wellbeing, reviews, analytics, gamification, search + command palette, templates). Research docs and architecture docs continue in parallel as time allows.
+
+## Next actions (ordered)
+1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).
+2. P1 (in progress, batch 1 done: 8 products): continue competitor research with the queue in COMPETITOR_RESEARCH.md, ~8 products per batch; original item: competitor research → `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` (use parallel research agents; cite sources; no proprietary copying).
+3. P1: `PRODUCT_REQUIREMENTS.md`, `SYSTEM_ARCHITECTURE.md` (module boundaries, ERD, sync/offline design, time model UTC+IANA), `UX_DESIGN_SYSTEM.md` (tokens from spec §46), AI docs set (§4 list).
+4. P2: auth (Spring Security, argon2/bcrypt, JWT w/ refresh rotation, passkeys later), workspace model with tenant isolation tests from day one.
+5. Decide mobile approach details (Expo) before P3 so shared contracts are designed for both.
+
+## Open questions for the user
+- Brand: keep "LifeOS" as working name; trademark/domain check needs a human (§2).
+- Security: rotate/revoke the GitHub PAT pasted in chat (see KNOWN_ISSUES).
+- Hosting target for later SaaS (self-host vs cloud) — not urgent until P10.

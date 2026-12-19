@@ -12,6 +12,9 @@
 | KI-008 | Medium | Reminders are in-app only (no push, email, SMS, escalation); engine scans reminder rows each 30 s. | B7/B9 notifications channels + index-driven scan. |
 | KI-009 | Low | Single-occurrence edit of repeating events and ICS EXDATE/RECURRENCE-ID not supported. | B4+ calendar polish. |
 | KI-010 | Low | `max_consecutive_meetings` / `no_meetings_after` preferences are stored but not enforced by the scheduler. | Scheduler v2. |
+| KI-011 | Low | Vision letters are only hidden in the UI until their date; stored as plain text (not sealed/encrypted). | B9 security pass (E2E option). |
+| KI-012 | Low | Habit/routine reminders are stored but not delivered by the notification engine yet. | B5 notifications extension. |
+| KI-013 | Low | Focus/ambient audio is generated noise only; no OS notification silencing or app/website blocking (not possible in a web app). | Native apps (B8). |
 
 ## Notes
 - Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).
