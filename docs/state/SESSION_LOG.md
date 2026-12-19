@@ -9,5 +9,5 @@
 **Next:** see PROJECT_STATE.md.
 
 ## Session 1 (cont.) — 2026-12-19
-**Done:** start/stop wrapper scripts (`start.sh`, `stop.sh`, `start.cmd`, `stop.cmd`); CI verified green (fixed web healthcheck IPv6 bug, bumped actions); ADR-006 reuse component libraries; competitor research batch 1 (8 products) + 40-row feature inventory.
+**Done:** start/stop wrapper scripts (`start.sh`, `stop.sh`, `start.cmd`, `stop.cmd`); CI verified green (fixed web healthcheck IPv6 bug, bumped actions); ADR-006 reuse component libraries; competitor research batch 1 (8 products) + 42-row feature inventory.
 **Next:** research batch 2 (task managers/PKM: Things, OmniFocus, Notion, Akiflow, Tana, Capacities, Reflect, Heptabase), then AI tools, then PRD/architecture docs.
