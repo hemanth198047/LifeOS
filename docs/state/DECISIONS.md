@@ -91,3 +91,7 @@ Implementation plan (batch B6S, right after B6 and before B7):
 
 ### ADR-023 addendum (B11b): full web parity on mobile
 Offline-first stays limited to tasks, notes, goals, habits, inbox, people, places. Every other web module is an online screen using the same REST endpoints as web (shared `online.tsx` layer + generic `ResourceList`), requiring sign-in. Rationale: porting each module's data model into local SQLite with sync would multiply sync risk; online screens give feature parity now with honest labelling.
+
+
+### ADR-024 (2026-12-19): ALIVE enhancement is additive and batched A0-A12
+Decision: store the ALIVE spec in `docs/ALIVE_MASTER_PROMPT.md`; implement as batches A0-A12 (tracker in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`), research and documentation first (A0), then incremental features that reuse the AI gateway, planner, learning, gamification, notes and mobile app. Child-safety foundations (age gates, safe defaults, AI-identification, content policy layer) are built in A1-A2, not deferred to a final hardening batch. ADR-008 (code first, test last) continues to apply; ALIVE test scenarios live in `docs/ALIVE_TEST_COVERAGE_MATRIX.md`. Rationale: the spec forbids rebuilding, duplicating or deferring safety; the order keeps every batch shippable and honest.

@@ -21,3 +21,7 @@
 Each batch ends with: build passes, tracker + state docs updated, pushed to `main`.
 
 B10 (test phase): started 2026-12-19, results in docs/TESTING.md.
+
+
+## ALIVE enhancement batches (A0-A12)
+A second initiative (ALIVE spec, added 2026-12-19) is planned in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`. Core batches B1-B11 are unchanged; ALIVE batches build on them and are tracked there.
