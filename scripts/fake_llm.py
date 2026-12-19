@@ -18,7 +18,10 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/bad/"): return self._send(429, {"error": "slow down"}, {"Retry-After": "60"})
         if self.path.startswith("/auth/"): return self._send(401, {"error": "bad key"})
         sysmsg = " ".join(m["content"] for m in body.get("messages", []) if m["role"] == "system")
-        if "JSON array" in sysmsg: text = '[{"title":"Draft outline","estimateMinutes":30,"priority":2},{"title":"Review draft","dueDate":"2027-03-01"}]'
+        if "multiple-choice questions" in sysmsg: text = 'Here you go: [{"prompt":"Which part of a fraction is the denominator?","choices":["Bottom number","Top number","The line","The sum"],"answer":"Bottom number","explanation":"The denominator is the bottom number.","difficulty":1},{"prompt":"bad item","choices":["a","b"],"answer":"c"}]'
+        elif "JSON array" in sysmsg: text = '[{"title":"Draft outline","estimateMinutes":30,"priority":2},{"title":"Review draft","dueDate":"2027-03-01"}]'
+        elif "Explain the topic" in sysmsg: text = "What it is: parts of a whole. 1/2 + 1/3 = 2/5 so you add. Also 2 + 3 = 5."
+        elif "feedback on a learner" in sysmsg: text = "You explained the parts well. What happens if the denominators differ? Next, try an example."
         else: text = "You have records to look at [1]."
         self._send(200, {"choices": [{"message": {"content": text}}], "usage": {"prompt_tokens": 20, "completion_tokens": 8}})
 

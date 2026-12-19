@@ -1,7 +1,11 @@
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MantineProvider, type CSSVariablesResolver } from '@mantine/core';
-import { Notifications } from '@mantine/notifications';
+import { Notifications, notifications } from '@mantine/notifications';
+
+// Every toast gets a labelled close button (accessibility)
+const showToast = notifications.show;
+notifications.show = (n) => showToast({ closeButtonProps: { 'aria-label': 'Close notification' }, ...n });
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import '@mantine/core/styles.css';

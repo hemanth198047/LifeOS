@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Alert, Badge, Button, Card, Group, Modal, NumberInput, Progress, Radio, Select, Stack, Text, TextInput, Textarea, Title, ActionIcon, Slider, Tooltip } from '@mantine/core';
+import { Alert, Badge, Button, Card, Group, Menu, Modal, NumberInput, Progress, Radio, Select, Stack, Text, TextInput, Textarea, Title, ActionIcon, Slider, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { IconCopy, IconPlayerPlay, IconTrash, IconPencil, IconArrowRight } from '@tabler/icons-react';
+import { IconCopy, IconPlayerPlay, IconTrash, IconPencil, IconArrowRight, IconBulb, IconDownload, IconPlus } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
+import { ExplainModal, download } from '../components/ExplainModal';
+import { useWorkspaces } from '../workspace';
 
 type Summary = { id: string; title: string; board?: string; grade?: string; subject?: string; builtin: boolean; topics: number; assessed: number };
 type Node = { id: string; parent_id: string | null; kind: string; title: string; description?: string; position: number; mastery: number; effective: number; attempts: number; correct: number; confidence: number | null; status: string; corrected: boolean; label: string; questions: number };
@@ -24,8 +26,10 @@ function Quiz({ title, load, diagId, onClose }: { title: string; load: () => Pro
   const [choice, setChoice] = useState<string | null>(null);
   const [res, setRes] = useState<Result | null>(null);
   const [started, setStarted] = useState(false);
-  const start = useMutation({ mutationFn: load, onSuccess: (d) => { setStarted(true); setRes(null); setChoice(null); setState(d.next ?? { question: d.question, done: !d.question }); }, onError: (e) => { err(e); onClose(); } });
-  const answer = useMutation({ mutationFn: (c: string | null) => api<Result>(`/me/questions/${state!.question!.id}/answer`, 'POST', { choice: c, diagnosticId: diagId }), onSuccess: (r) => { setRes(r); qc.invalidateQueries({ queryKey: ['curriculum'] }); qc.invalidateQueries({ queryKey: ['curricula'] }); qc.invalidateQueries({ queryKey: ['cur-next'] }); }, onError: err });
+  const [hint, setHint] = useState<string | null>(null); const [rung, setRung] = useState(0); const [eliminated, setEliminated] = useState<string | null>(null);
+  const getHint = useMutation({ mutationFn: () => api<{ hint: string; eliminate?: string }>(`/me/questions/${state!.question!.id}/hint`, 'POST', { rung: rung + 1 }), onSuccess: (h) => { setRung(rung + 1); setHint(h.hint); if (h.eliminate) setEliminated(h.eliminate); }, onError: err });
+  const start = useMutation({ mutationFn: load, onSuccess: (d) => { setStarted(true); setRes(null); setChoice(null); setHint(null); setRung(0); setEliminated(null); setState(d.next ?? { question: d.question, done: !d.question }); }, onError: (e) => { err(e); onClose(); } });
+  const answer = useMutation({ mutationFn: (c: string | null) => api<Result>(`/me/questions/${state!.question!.id}/answer`, 'POST', { choice: c, diagnosticId: diagId, hints: rung }), onSuccess: (r) => { setRes(r); qc.invalidateQueries({ queryKey: ['curriculum'] }); qc.invalidateQueries({ queryKey: ['curricula'] }); qc.invalidateQueries({ queryKey: ['cur-next'] }); }, onError: err });
   if (!started && !start.isPending && !start.isError) start.mutate();
   const q = state?.question;
   return (
@@ -48,10 +52,12 @@ function Quiz({ title, load, diagId, onClose }: { title: string; load: () => Pro
             <Text fw={600} size="lg">{q.prompt}</Text>
             <Radio.Group value={choice ?? ''} onChange={setChoice} aria-label="Choose an answer">
               <Stack gap="xs">
-                {q.choices.map((c) => <Radio key={c} value={c} label={c} disabled={!!res} />)}
+                {q.choices.map((c) => <Radio key={c} value={c} label={c} disabled={!!res || c === eliminated} />)}
               </Stack>
             </Radio.Group>
+            {hint && <Alert color="blue" title={`Hint ${rung} of 3`}>{hint}</Alert>}
             {!res && <Group>
+              {rung < 3 && <Button variant="light" loading={getHint.isPending} onClick={() => getHint.mutate()}>{rung === 0 ? 'Give me a hint' : 'Another hint'}</Button>}
               <Button disabled={choice === null} loading={answer.isPending} onClick={() => answer.mutate(choice)}>Check answer</Button>
               <Button variant="subtle" color="gray" loading={answer.isPending} onClick={() => answer.mutate(null)}>I'm not sure yet</Button>
             </Group>}
@@ -62,7 +68,7 @@ function Quiz({ title, load, diagId, onClose }: { title: string; load: () => Pro
                 </Alert>
                 <Text size="sm" c="dimmed">This topic: {res.label}</Text>
                 <Group>
-                  {diagId ? <Button rightSection={<IconArrowRight size={16} />} onClick={() => { setState(res.next ?? { done: true }); setRes(null); setChoice(null); }}>{res.next?.question ? 'Next question' : 'See summary'}</Button>
+                  {diagId ? <Button rightSection={<IconArrowRight size={16} />} onClick={() => { setState(res.next ?? { done: true }); setRes(null); setChoice(null); setHint(null); setRung(0); setEliminated(null); }}>{res.next?.question ? 'Next question' : 'See summary'}</Button>
                     : <Button rightSection={<IconArrowRight size={16} />} onClick={() => start.mutate()}>Another question</Button>}
                   <Button variant="subtle" color="gray" onClick={onClose}>Stop for now</Button>
                 </Group>
@@ -84,6 +90,11 @@ export function CurriculumPage() {
   const next = useQuery({ queryKey: ['cur-next', id], enabled: !!id, queryFn: () => api<Suggest>(`/me/curricula/${id}/next`) });
   const [run, setRun] = useState<null | { title: string; load: () => Promise<any>; diagId?: string }>(null);
   const [edit, setEdit] = useState<Node | null>(null);
+  const [exp, setExp] = useState<Node | null>(null);
+  const { current } = useWorkspaces();
+  const materials = useQuery({ queryKey: ['materials'], queryFn: () => api<{ id: string; kind: string; title: string; body: string; created_at: string }[]>('/me/materials') });
+  const delMat = useMutation({ mutationFn: (mid: string) => api(`/me/materials/${mid}`, 'DELETE'), onSuccess: () => qc.invalidateQueries({ queryKey: ['materials'] }), onError: err });
+  const gen = useMutation({ mutationFn: (b: { node: string; kind: string }) => api<{ created: number; ok: boolean; error?: string; note?: string }>(`/workspaces/${current!.id}/nodes/${b.node}/generate`, 'POST', { kind: b.kind, count: 4 }), onSuccess: (r) => { refresh(); notifications.show({ color: r.ok ? undefined : 'red', message: r.ok ? `Added ${r.created} questions. ${r.note ?? ''}` : (r.error ?? 'Could not add questions') }); }, onError: err });
   const [form, setForm] = useState({ title: '', subject: '', grade: '', board: '', outline: '' });
   const [creating, setCreating] = useState(false);
   const refresh = () => { qc.invalidateQueries({ queryKey: ['curricula'] }); qc.invalidateQueries({ queryKey: ['curriculum'] }); qc.invalidateQueries({ queryKey: ['cur-next'] }); };
@@ -154,6 +165,8 @@ export function CurriculumPage() {
                       {pr.length > 0 && <Text size="xs" c="dimmed">Builds on: {pr.join(', ')}</Text>}
                     </Stack>
                     {leaf && <Group gap={4} wrap="nowrap">
+                      <Button size="xs" variant="subtle" leftSection={<IconBulb size={14} />} onClick={() => setExp(n)}>Explain</Button>
+                      {!d.builtin && <Menu><Menu.Target><ActionIcon variant="subtle" aria-label={`Add questions to ${n.title}`}><IconPlus size={16} /></ActionIcon></Menu.Target><Menu.Dropdown><Menu.Item onClick={() => gen.mutate({ node: n.id, kind: 'arithmetic' })}>Add exact fraction sums</Menu.Item><Menu.Item onClick={() => gen.mutate({ node: n.id, kind: 'ai' })}>Ask AI for questions (unverified)</Menu.Item></Menu.Dropdown></Menu>}
                       {hasQ(n) && <Button size="xs" variant="light" onClick={() => setRun({ title: n.title, load: () => api(`/me/nodes/${n.id}/practice`) })}>Practise</Button>}
                       <ActionIcon variant="subtle" aria-label={`Adjust ${n.title}`} onClick={() => setEdit(n)}><IconPencil size={16} /></ActionIcon>
                     </Group>}
@@ -163,6 +176,13 @@ export function CurriculumPage() {
             })}
           </Stack>
         </>
+      )}
+
+      {exp && <ExplainModal nodeId={exp.id} title={exp.title} onClose={() => setExp(null)} />}
+      {(materials.data ?? []).length > 0 && (
+        <Card withBorder><Stack gap="xs"><Title order={4}>Saved study materials</Title>
+          {materials.data!.map((m) => <Group key={m.id} justify="space-between"><Text size="sm">{m.title}</Text><Group gap={4}><ActionIcon variant="subtle" aria-label={`Download ${m.title}`} onClick={() => download(m.title, `# ${m.title}\n\n${m.body}\n`)}><IconDownload size={16} /></ActionIcon><ActionIcon variant="subtle" color="red" aria-label={`Delete ${m.title}`} onClick={() => delMat.mutate(m.id)}><IconTrash size={16} /></ActionIcon></Group></Group>)}
+        </Stack></Card>
       )}
 
       {run && <Quiz title={run.title} load={async () => { const r = await run.load(); if (r.id && r.next) { setRun((x) => x && { ...x, diagId: r.id }); } return r; }} diagId={run.diagId} onClose={() => { setRun(null); refresh(); }} />}
