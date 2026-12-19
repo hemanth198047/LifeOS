@@ -13,7 +13,7 @@ Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the 
 
 ## Active initiatives
 - **Core LifeOS (B1-B11):** coding complete for web/backend/mobile; mobile parity done (B11b); device testing pending (KI-027, KI-032).
-- **ALIVE enhancement (A0-A12):** spec stored in `docs/ALIVE_MASTER_PROMPT.md`; plan in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`; **A0 done (8 docs: competitor research, feature inventory, OSS/licence registry, companion/adaptive/game/resource architectures, child safety). A1 done (V12: experience_prefs, learner_profiles, safety_settings; 10 themes, 5 modes, motion/focus controls, learner profile page, safe-mode AI filter). Next batch is A2** (companion profile/roles/greetings, AI gateway usage modes, routing, safety layer).
+- **ALIVE enhancement (A0-A12):** spec stored in `docs/ALIVE_MASTER_PROMPT.md`; plan in `docs/ALIVE_IMPLEMENTATION_TRACKER.md`; **A0 done (8 docs: competitor research, feature inventory, OSS/licence registry, companion/adaptive/game/resource architectures, child safety). A1 done (V12: experience_prefs, learner_profiles, safety_settings; 10 themes, 5 modes, motion/focus controls, learner profile page, safe-mode AI filter). A2 done (V13: usage modes + budget + per-feature override, safety layer, companion profile/7 roles/greetings/chat, avatar placeholder). Next batch is A3** (voice TTS/STT and 2D avatar with visemes).
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).

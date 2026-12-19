@@ -24,3 +24,6 @@ UI -> CompanionService -> ContextBuilder -> SafetyLayer.in -> AiGateway (mode ro
 
 ## Risks
 Free providers change quotas and training terms (verify per adoption, do not hardcode). Browser TTS models are tens of MB: lazy-load, opt-in. Avatar cost must stay near zero.
+
+## Implementation status (A2, 2026-12-19)
+Built: `companion_profiles`, 7 roles (critical reviewer and executive assistant hidden for minors), rule-based greetings (exam, overdue, due, calm, welcome-back; quiet hours; no AI cost), chat via the gateway with `SafetyPolicy` (fixed crisis reply, no model call, nothing stored; email/phone scrub for minors), usage modes (free_first, local_only, balanced, premium, manual, child_safe) with monthly budget and per-feature override, SVG avatar placeholder. Not built: voice, lip-sync (A3), conversation memory/summarisation, per-workspace provider settings, task-based model tiers and prompt compression (later A-batches), output-side content filtering.

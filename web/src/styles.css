@@ -21,3 +21,15 @@ html[data-motion='off'] .alive-reveal { animation: none; }
 html[data-motion='off'] *, html[data-motion='reduced'] .alive-float { scroll-behavior: auto !important; }
 .alive-main { background: linear-gradient(180deg, color-mix(in srgb, var(--mantine-primary-color-light) 70%, transparent), transparent 320px); }
 html[data-focus='true'] .alive-main, html[data-theme='minimalist'] .alive-main, html[data-theme='professional'] .alive-main { background: none; }
+
+/* ---- ALIVE A2: companion avatar motion ---- */
+@keyframes cmp-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes cmp-blink { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes cmp-talk { 0%,100% { transform: scaleY(.5); } 50% { transform: scaleY(1.2); } }
+@keyframes cmp-think { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.cmp-body { transform-origin: 50% 60%; animation: cmp-float 4s ease-in-out infinite; }
+.cmp-thinking .cmp-body { animation: cmp-think 1.6s ease-in-out infinite; }
+.cmp-eye { transform-box: fill-box; transform-origin: center; animation: cmp-blink 5s infinite; }
+.cmp-mouth { transform-box: fill-box; transform-origin: center; animation: cmp-talk .32s ease-in-out infinite; }
+html[data-motion='reduced'] .cmp-body, html[data-motion='reduced'] .cmp-eye, html[data-motion='reduced'] .cmp-mouth,
+html[data-motion='off'] .cmp-body, html[data-motion='off'] .cmp-eye, html[data-motion='off'] .cmp-mouth { animation: none; }

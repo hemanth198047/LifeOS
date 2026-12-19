@@ -12,6 +12,7 @@ import type { Task } from '../lib/types';
 function greeting(d: Date) { const h = d.getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 
 /** Command Center v1: priorities, overdue, upcoming, unscheduled and inbox counts. More widgets arrive with calendar/habits/goals. */
+import { CompanionGreeting } from '../components/CompanionGreeting';
 export function TodayPage() {
   const [now, setNow] = useState(new Date());
   const [open, setOpen] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export function TodayPage() {
       {items.length === 0 ? <Text size="sm" c="dimmed">{empty}</Text> : items.slice(0, 8).map((t) => <TaskRow key={t.id} task={t} onToggle={(x) => actions.toggle.mutate(x)} onOpen={(x) => setOpen(x.id)} />)}</Paper>);
   return (
     <Stack gap="xs">
+      <CompanionGreeting />
       <Title order={2}>{greeting(now)}, {user.display_name.split(' ')[0]}</Title>
       <Text c="dimmed">{now.toLocaleDateString(user.locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: user.timezone })} · {now.toLocaleTimeString(user.locale, { hour: '2-digit', minute: '2-digit', timeZone: user.timezone })} ({user.timezone})</Text>
       <SimpleGrid cols={{ base: 1, md: 2 }} mt="md">

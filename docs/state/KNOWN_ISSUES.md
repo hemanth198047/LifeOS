@@ -45,3 +45,7 @@
 
 - **KI-037 (A1 safety):** age group is self-declared and unverified. A minor account cannot move itself to adult or loosen safety (deliberate lock) and there is no guardian flow yet, so a wrongly-set age needs a DB edit until A11. Safe-mode provider exclusion is a deny-list of presets (pollinations, llm7, gemini, openrouter); custom endpoints are not classified.
 - **KI-038 (A1 gaps):** themes/modes apply to web only; mobile still uses the old theme. Dark mode per theme not contrast-audited. Animations are CSS-only (no character/avatar yet, A3).
+
+- **KI-039 (A2 safety text):** the fixed crisis reply names Tele-MANAS 14416, Childline 1098 and US 988 from general knowledge, not re-verified this session. Verify numbers per target market before release; replace with locale-based lists.
+- **KI-040 (A2 safety limits):** crisis/abuse detection is a small regex list (English only); it will miss paraphrases and other languages, and there is no output-side filter. It is a first line only, never a guarantee. A classifier or provider-independent moderation step plus multilingual lists are needed before any release to minors.
+- **KI-041 (A2 AI):** premium/balanced budget relies on `cost_estimate`, which is null when a provider has no prices set, so spend may be under-counted; set prices on paid providers. Per-workspace provider settings and conversation memory are not built.

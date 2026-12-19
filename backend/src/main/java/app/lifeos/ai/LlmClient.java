@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 /** Minimal HTTP adapters for OpenAI-compatible and Anthropic endpoints. No redirects are followed (SSRF), responses are size-capped, keys are never logged. */
 @Component
-class LlmClient {
-    record Msg(String role, String content) {}
+public class LlmClient {
+    public record Msg(String role, String content) {}
     record Result(String text, int promptTokens, int completionTokens, boolean estimated) {}
     static class CallFailed extends RuntimeException { final int status; final String kind; final long retryAfterSec; CallFailed(int status, String kind, String message, long retryAfterSec) { super(message); this.status = status; this.kind = kind; this.retryAfterSec = retryAfterSec; } }
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).followRedirects(HttpClient.Redirect.NEVER).build();
