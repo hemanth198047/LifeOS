@@ -4,13 +4,14 @@ import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
+import { StoryButton } from '../components/StoryPanel';
 import { useBase, useList } from './common';
 
 /** Declarative field for the generic record editor. */
 export type Field = { key: string; label: string; type?: 'text' | 'longtext' | 'number' | 'date' | 'datetime' | 'select' | 'bool' | 'tags' | 'ref'; options?: string[]; refPath?: string; refLabel?: string; table?: boolean; required?: boolean; width?: number; render?: (row: any) => ReactNode };
 
 /** Generic list + add/edit modal over a `Res` endpoint (e.g. /family/chores). Avoids hand-writing a page per simple record type. */
-export function ResourceTable({ path, fields, title, extra, filter, defaults, rowActions, empty }: { path: string; fields: Field[]; title?: string; extra?: ReactNode; filter?: string; defaults?: Record<string, unknown>; rowActions?: (row: any, refresh: () => void) => ReactNode; empty?: string }) {
+export function ResourceTable({ path, fields, title, extra, filter, defaults, rowActions, empty, storyType }: { storyType?: string; path: string; fields: Field[]; title?: string; extra?: ReactNode; filter?: string; defaults?: Record<string, unknown>; rowActions?: (row: any, refresh: () => void) => ReactNode; empty?: string }) {
   const { base } = useBase(); const qc = useQueryClient();
   const full = `${path}${filter ? (path.includes('?') ? '&' : '?') + filter : ''}`;
   const q = useList<any[]>('res:' + path, full); const rows = q.data ?? [];
@@ -44,7 +45,7 @@ export function ResourceTable({ path, fields, title, extra, filter, defaults, ro
         <Paper withBorder><Table striped verticalSpacing={6}><Table.Thead><Table.Tr>{show.map((f) => <Table.Th key={f.key}>{f.label}</Table.Th>)}<Table.Th /></Table.Tr></Table.Thead>
           <Table.Tbody>{rows.map((r) => (
             <Table.Tr key={r.id}>{show.map((f) => <Table.Td key={f.key}>{f.render ? f.render(r) : f.type === 'bool' ? (r[f.key] ? '✓' : '') : Array.isArray(r[f.key]) ? r[f.key].join(', ') : String(r[f.key] ?? '')}</Table.Td>)}
-              <Table.Td><Group gap={2} justify="flex-end" wrap="nowrap">{rowActions?.(r, refresh)}
+              <Table.Td><Group gap={2} justify="flex-end" wrap="nowrap">{storyType && <StoryButton type={storyType} id={r.id} />}{rowActions?.(r, refresh)}
                 <ActionIcon variant="subtle" aria-label="Edit" onClick={() => { setIsNew(false); setEdit({ ...r }); }}><IconPencil size={16} /></ActionIcon>
                 <ActionIcon variant="subtle" color="red" aria-label="Delete" onClick={async () => { if (confirm('Delete this item?')) try { await api(`${base}${path}/${r.id}`, 'DELETE'); refresh(); } catch (e) { fail(e); } }}><IconTrash size={16} /></ActionIcon></Group></Table.Td></Table.Tr>))}</Table.Tbody></Table></Paper>}
       <Modal opened={!!edit} onClose={() => setEdit(null)} title={isNew ? 'Add' : 'Edit'}>

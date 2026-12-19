@@ -282,5 +282,21 @@ post travel/items "{\"tripId\":\"$TR\",\"kind\":\"flight\",\"title\":\"BLR to GO
 post "travel/trips/$TR/seed-checklist" | jq -e '.added>=5' >/dev/null || { echo "seed checklist failed"; exit 1; }
 post travel/expenses "{\"tripId\":\"$TR\",\"amount\":1200,\"category\":\"food\"}" >/dev/null
 get "travel/trips/$TR/summary" | jq -e '(.plannedCosts==8000) and (.spent[0].total==1200) and (.checklist.total>=5)' >/dev/null || { echo "trip summary wrong"; exit 1; }
+
+# ---------- B6S: story links and places ----------
+PL=$(post places '{"name":"Home office","kind":"home"}' | jq -r .id)
+ST=$(post tasks '{"title":"Write quarterly plan","priority":3,"dueDate":"2027-03-01"}' | jq -r .id)
+SG=$(post goals '{"title":"Ship the product","horizon":"annual"}' | jq -r .id)
+post links "{\"fromType\":\"task\",\"fromId\":\"$ST\",\"toType\":\"place\",\"toId\":\"$PL\"}" >/dev/null
+post links "{\"fromType\":\"task\",\"fromId\":\"$ST\",\"toType\":\"goal\",\"toId\":\"$SG\"}" >/dev/null
+post links "{\"fromType\":\"task\",\"fromId\":\"$ST\",\"toType\":\"contact\",\"toId\":\"$CT\"}" >/dev/null
+get "story/task/$ST" | jq -e '(.story.where[0].title=="Home office") and (.story.why[0].title=="Ship the product") and (.story.who[0].title=="Anita") and (.story.when[0].title=="2027-03-01")' >/dev/null || { echo "task story wrong"; exit 1; }
+get "story/goal/$SG" | jq -e '(.story.what[0].title=="Write quarterly plan")' >/dev/null || { echo "reverse link not shown"; exit 1; }
+get story/gaps | jq -e '(.tasksWithoutWhy|map(.id)|index("'"$ST"'"))==null' >/dev/null || { echo "linked task still reported as missing why"; exit 1; }
+# a personal link (contact) must not be visible to anyone else, and cannot be created against someone else's record
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/story/task/$ST")" = 404 ] || { echo "story isolation failure"; exit 1; }
+[ "$(status 'links')" -ge 400 ] || { echo "empty link accepted"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/links" -d "{\"fromType\":\"task\",\"fromId\":\"$ST\",\"toType\":\"task\",\"toId\":\"$ST\"}")" -ge 400 ] || { echo "self link accepted"; exit 1; }
+get "search?q=Home%20office" | jq -e '[.[]|.type]|index("place")!=null' >/dev/null || { echo "place search failed"; exit 1; }
 echo "smoke OK"
 

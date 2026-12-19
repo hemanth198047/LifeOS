@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Badge, Button, FileButton, Group, Modal, Paper, Select, Stack, TagsInput, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
+import { StoryButton } from '../components/StoryPanel';
 import { api, ApiError, authedFetch } from '../api';
 import { useBase, useList } from '../lib/common';
 
@@ -35,7 +36,7 @@ export function DocumentsPage() {
           {d.files.map((f: any) => <Group key={f.id} gap="xs"><Text size="xs">v{f.version} · {f.originalName} · {(f.sizeBytes / 1024).toFixed(0)} KB</Text><Button size="compact-xs" variant="subtle" onClick={() => downloadFile(`${base}/documents/files/${f.id}`, f.originalName).catch(fail)}>Download</Button>
             <Button size="compact-xs" variant="subtle" color="red" onClick={async () => { if (confirm('Delete this file version?')) { await api(`${base}/documents/files/${f.id}`, 'DELETE'); refresh(); } }}>Delete</Button></Group>)}</Stack>
           <Group gap="xs"><FileButton onChange={async (f) => { if (f) try { await upload(`${base}/documents/${d.id}/files`, f); refresh(); } catch (e) { fail(e); } }}>{(p) => <Button size="compact-xs" variant="light" {...p}>{d.files.length ? 'New version' : 'Upload file'}</Button>}</FileButton>
-            <Button size="compact-xs" variant="default" onClick={() => setEdit({ ...d })}>Edit</Button>
+            <StoryButton type="document" id={d.id} /><Button size="compact-xs" variant="default" onClick={() => setEdit({ ...d })}>Edit</Button>
             <Button size="compact-xs" variant="subtle" color="red" onClick={async () => { if (confirm('Delete this document and all its files permanently?')) { await api(`${base}/documents/${d.id}`, 'DELETE'); refresh(); } }}>Delete</Button></Group></Group></Paper>;
       })}
       <Modal opened={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Edit document' : 'Add document'}>{edit && <Stack>

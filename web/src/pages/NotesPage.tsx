@@ -8,6 +8,7 @@ import { notifications } from '@mantine/notifications';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { IconDots, IconPin, IconLock, IconPlus } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router-dom';
+import { StoryButton } from '../components/StoryPanel';
 import { api, ApiError } from '../api';
 import { saveFile, useBase, useList } from '../lib/common';
 
@@ -80,7 +81,7 @@ export function NotesPage() {
               <Menu.Item onClick={async () => { await api(`${base}/notes/${n.id}/archive?on=${!n.archivedAt}`, 'POST'); refresh(); }}>{n.archivedAt ? 'Restore from archive' : 'Archive'}</Menu.Item>
               <Menu.Item color="red" onClick={async () => { try { await api(`${base}/notes/${n.id}`, 'DELETE'); setParams({}); refresh(); } catch (e) { fail(e); } }}>Delete</Menu.Item></Menu.Dropdown></Menu>
           </Group>
-          <TagsInput size="xs" placeholder="Tags" value={n.tags ?? []} onChange={(tags) => patch({ tags })} aria-label="Tags" />
+          <StoryButton type="note" id={n.id} /><TagsInput size="xs" placeholder="Tags" value={n.tags ?? []} onChange={(tags) => patch({ tags })} aria-label="Tags" />
           <Editor key={n.id + n.locked} note={n} onSave={(body) => patch({ body })} />
           <Group align="flex-start" grow>
             <Paper withBorder p="sm"><Text fw={600} size="sm">Backlinks</Text>{(n.backlinks ?? []).length === 0 ? <Text size="xs" c="dimmed">None yet. Another note can link here with [[{n.title}]].</Text> : n.backlinks.map((b: any) => <Anchor key={b.id} size="sm" display="block" onClick={() => open(b.id)}>{b.title}</Anchor>)}</Paper>

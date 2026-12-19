@@ -35,7 +35,16 @@ public class SearchController {
         run(all, want, "journal", "select id, coalesce(title, kind) title, left(body, 160) snippet from journal_entries where workspace_id = :ws and user_id = :u and not hidden and (search @@ to_tsquery('simple', :tsq)) order by entry_date desc limit " + cap, ws, u, term, tsq, like);
         run(all, want, "review", "select id, kind title, '' snippet from reviews where workspace_id = :ws and user_id = :u and search @@ to_tsquery('simple', :tsq) limit " + cap, ws, u, term, tsq, like);
         run(all, want, "vision", "select id, title, left(coalesce(body,''), 160) snippet from vision_items where workspace_id = :ws and title ilike :like escape '\\' limit " + cap, ws, u, term, tsq, like);
-        return all.size() > cap * 3 ? all.subList(0, cap * 3) : all;
+        run(all, want, "place", "select id, name title, left(coalesce(address,''), 160) snippet from places where workspace_id = :ws and (name ilike :like escape '\\' or address ilike :like escape '\\') limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "trip", "select id, name title, left(coalesce(destination,''), 160) snippet from trips where workspace_id = :ws and (name ilike :like escape '\\' or destination ilike :like escape '\\') limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "family_member", "select id, name title, coalesce(relation,'') snippet from family_members where workspace_id = :ws and name ilike :like escape '\\' limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "contact", "select id, name title, coalesce(organization,'') snippet from contacts where workspace_id = :ws and user_id = :u and archived_at is null and (name ilike :like escape '\\' or organization ilike :like escape '\\') limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "routine", "select id, name title, '' snippet from routines where workspace_id = :ws and user_id = :u and archived_at is null and name ilike :like escape '\\' limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "document", "select id, title, category snippet from documents where workspace_id = :ws and user_id = :u and archived_at is null and search @@ to_tsquery('simple', :tsq) limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "learning_item", "select id, title, coalesce(author,'') snippet from learning_items where workspace_id = :ws and user_id = :u and title ilike :like escape '\\' limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "career_record", "select id, title, coalesce(organization,'') snippet from career_records where workspace_id = :ws and user_id = :u and title ilike :like escape '\\' limit " + cap, ws, u, term, tsq, like);
+        run(all, want, "maintenance", "select id, name title, kind snippet from maintenance_items where workspace_id = :ws and archived_at is null and name ilike :like escape '\\' limit " + cap, ws, u, term, tsq, like);
+        return all.size() > cap * 4 ? all.subList(0, cap * 4) : all;
     }
 
     private void run(List<Map<String, Object>> out, Set<String> want, String type, String sql, UUID ws, UUID u, String q, String tsq, String like) {

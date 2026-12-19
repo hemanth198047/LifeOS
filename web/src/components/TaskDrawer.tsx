@@ -1,3 +1,4 @@
+import { StoryButton } from './StoryPanel';
 import { useEffect, useState } from 'react';
 import { ActionIcon, Badge, Button, Checkbox, Divider, Drawer, Group, MultiSelect, NumberInput, Select, SegmentedControl, Stack, TagsInput, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { DateInput, TimeInput } from '@mantine/dates';
@@ -85,7 +86,7 @@ export function TaskDrawer({ taskId, initial, inboxId, onClose }: { taskId: stri
   return (
     <Drawer opened={opened} onClose={onClose} position="right" size="lg" title={<Title order={4}>{taskId ? 'Task' : 'New task'}</Title>} trapFocus>
       <form onSubmit={form.onSubmit((v) => save.mutate(v))}>
-        <Stack gap="sm">
+        <Stack gap="sm">{taskId && <StoryButton type="task" id={taskId} label="Story: who, where, why, how" />}
           <TextInput label="Title" data-autofocus {...form.getInputProps('title')} />
           <Textarea label="Description" autosize minRows={2} maxRows={8} {...form.getInputProps('description')} />
           <Group grow>

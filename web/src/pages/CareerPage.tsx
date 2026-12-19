@@ -22,7 +22,7 @@ export function CareerPage() {
       <Text size="sm" c="dimmed">Private to you. Use a separate workspace per employer or client, and keep confidential employer material out of here.</Text>
       {o && <Paper withBorder p="sm"><Group gap="xs"><Badge variant="light">{o.achievementsThisYear} accomplishments this year</Badge>{o.applications.map((a: any) => <Badge key={a.status} variant="light" color="blue">{a.n} {a.status}</Badge>)}{o.certificationsExpiring.map((c: any) => <Badge key={c.id} color="orange" variant="light">{c.title} expires {c.expiresOn}</Badge>)}</Group></Paper>}
       <Tabs defaultValue="roadmap" keepMounted={false}><Tabs.List>{Object.entries(TABS).map(([k, t]) => <Tabs.Tab key={k} value={k}>{t.label}</Tabs.Tab>)}</Tabs.List>
-        {Object.entries(TABS).map(([k, t]) => <Tabs.Panel key={k} value={k} pt="md"><ResourceTable path="/career/records" filter={`kind=${k === 'roadmap' ? 'roadmap' : k}`} defaults={{ kind: k }} fields={t.fields} /></Tabs.Panel>)}
+        {Object.entries(TABS).map(([k, t]) => <Tabs.Panel key={k} value={k} pt="md"><ResourceTable path="/career/records" storyType="career_record" filter={`kind=${k === 'roadmap' ? 'roadmap' : k}`} defaults={{ kind: k }} fields={t.fields} /></Tabs.Panel>)}
       </Tabs>
     </Stack>
   );

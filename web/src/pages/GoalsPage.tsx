@@ -12,6 +12,7 @@ const HORIZONS = [['lifetime', 'Lifetime'], ['20y', '20 years'], ['10y', '10 yea
 const dstr = (v: unknown) => (v ? dayjs(v as string).format('YYYY-MM-DD') : null);
 
 /** Goal tree: long-term ambitions down to today's work, with honest "no actions" and "stalled" signals. */
+import { StoryButton } from '../components/StoryPanel';
 export function GoalsPage() {
   const { base } = useBase(); const qc = useQueryClient();
   const list = useList<any[]>('goals', '/goals'); const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState(false);
@@ -21,7 +22,7 @@ export function GoalsPage() {
   const roots = goals.filter((g) => !g.parentId || !ids.has(g.parentId));
   const node = (g: any, depth: number): React.ReactNode => (
     <div key={g.id} style={{ marginLeft: depth * 24 }}>
-      <Paper withBorder p="sm" mb={6} style={{ cursor: 'pointer', opacity: g.status === 'active' ? 1 : 0.6 }} onClick={() => setOpen(g.id)}>
+      <Paper withBorder p="sm" mb={6} style={{ cursor: 'pointer', opacity: g.status === 'active' ? 1 : 0.6 }} onClick={() => setOpen(g.id)}><div onClick={(e) => e.stopPropagation()} style={{ float: 'right' }}><StoryButton type="goal" id={g.id} /></div>
         <Group justify="space-between" wrap="nowrap"><div style={{ flex: 1 }}><Group gap="xs"><Text fw={500}>{g.title}</Text><Badge size="xs" variant="light">{HORIZONS.find((h) => h.value === g.horizon)?.label}</Badge>
           {g.status !== 'active' && <Badge size="xs" color="gray">{g.status}</Badge>}{g.noActions && <Badge size="xs" color="orange">no actions</Badge>}{g.stalledDays && <Badge size="xs" color="yellow">stalled {g.stalledDays}d</Badge>}</Group>
           <Progress value={g.progressPct} size="sm" mt={6} /></div><Text size="sm" w={40} ta="right">{g.progressPct}%</Text></Group>

@@ -30,6 +30,7 @@ const LearningPage = lazy(() => import('./pages/LearningPage').then((m) => ({ de
 const CareerPage = lazy(() => import('./pages/CareerPage').then((m) => ({ default: m.CareerPage })));
 const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
 const TravelPage = lazy(() => import('./pages/TravelPage').then((m) => ({ default: m.TravelPage })));
+const StoryPage = lazy(() => import('./pages/StoryPage').then((m) => ({ default: m.StoryPage })));
 import { WorkspacesProvider } from './workspace';
 
 export function App() {
@@ -65,6 +66,7 @@ export function App() {
           <Route path="/career" element={<CareerPage />} />
           <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/travel" element={<TravelPage />} />
+          <Route path="/story" element={<StoryPage />} />
           <Route path="/life-areas" element={<LifeAreasPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes></Suspense>

@@ -12,6 +12,7 @@ const STATUSES = ['planning', 'active', 'on_hold', 'completed', 'cancelled'].map
 const KINDS = ['risk', 'issue', 'decision', 'meeting', 'note', 'deliverable'];
 const dstr = (v: unknown) => (v ? dayjs(v as string).format('YYYY-MM-DD') : null);
 
+import { StoryButton } from '../components/StoryPanel';
 export function ProjectsPage() {
   const { base } = useBase(); const qc = useQueryClient();
   const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState(false); const [archived, setArchived] = useState(false);
@@ -31,7 +32,7 @@ export function ProjectsPage() {
       <Tabs defaultValue="cards"><Tabs.List><Tabs.Tab value="cards">Portfolio</Tabs.Tab><Tabs.Tab value="timeline">Timeline</Tabs.Tab></Tabs.List>
         <Tabs.Panel value="cards" pt="sm"><SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
           {projects.map((p) => (
-            <Paper key={p.id} withBorder p="md" style={{ cursor: 'pointer' }} onClick={() => setOpen(p.id)}>
+            <Paper key={p.id} withBorder p="md" style={{ cursor: 'pointer' }} onClick={() => setOpen(p.id)}><div onClick={(e) => e.stopPropagation()} style={{ float: 'right' }}><StoryButton type="project" id={p.id} /></div>
               <Group justify="space-between" mb={4}><Text fw={600}>{p.name}</Text><Tooltip label={p.healthReason}><Badge color={HEALTH_COLOR[p.health]} variant="light">{p.health}</Badge></Tooltip></Group>
               <Text size="xs" c="dimmed" mb="xs">{p.status.replace('_', ' ')}{p.targetDate ? ` · target ${dayjs(p.targetDate).format('MMM D, YYYY')}` : ''}</Text>
               <Progress value={p.progressPct} mb={4} /><Text size="xs">{p.progressPct}% · {p.taskDone}/{p.taskCount} tasks · {p.milestoneDone}/{p.milestoneCount} milestones</Text>
