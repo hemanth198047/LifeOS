@@ -26,6 +26,6 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | P1-05 | Backend skeleton (Spring Boot 3.4, Flyway V1, /api/v1/system/info) | Tested | `mvn test` passes; runtime vs. Postgres verified in CI |
 | P1-06 | Web shell (React/Vite/TS) | Tested | `npm run build` passes |
 | P1-07 | CI workflow | Verified | green on GitHub |
-| P1-08 | Competitor research + master feature inventory (§4) | Discovered | `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` |
+| P1-08 | Competitor research + master feature inventory (§4) | In Progress | Batch 1: 8 of ~80 products researched (Todoist, TickTick, Motion, Sunsama, Reclaim, Obsidian, Habitica, Day One); 40 inventory rows; remaining queue listed in `docs/COMPETITOR_RESEARCH.md` |
 | P1-09 | PRD, system architecture, ERD, UX design system, AI architecture docs (§4 list) | Discovered | |
 | P1-10 | Trademark/domain check for "LifeOS" before commercial branding | Discovered | needs user involvement; "LifeOS" is a generic name, likely contested |

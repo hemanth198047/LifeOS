@@ -10,7 +10,7 @@ _Last updated: 2026-12-19 (session 1)_
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).
-2. P1: competitor research → `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` (use parallel research agents; cite sources; no proprietary copying).
+2. P1 (in progress, batch 1 done: 8 products): continue competitor research with the queue in COMPETITOR_RESEARCH.md, ~8 products per batch; original item: competitor research → `docs/COMPETITOR_RESEARCH.md`, `docs/MASTER_FEATURE_INVENTORY.md` (use parallel research agents; cite sources; no proprietary copying).
 3. P1: `PRODUCT_REQUIREMENTS.md`, `SYSTEM_ARCHITECTURE.md` (module boundaries, ERD, sync/offline design, time model UTC+IANA), `UX_DESIGN_SYSTEM.md` (tokens from spec §46), AI docs set (§4 list).
 4. P2: auth (Spring Security, argon2/bcrypt, JWT w/ refresh rotation, passkeys later), workspace model with tenant isolation tests from day one.
 5. Decide mobile approach details (Expo) before P3 so shared contracts are designed for both.

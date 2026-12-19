@@ -11,6 +11,8 @@
 | Run backend tests | `./lifeos test` | `lifeos.cmd test` |
 | Wipe everything incl. data | `./lifeos reset` | `lifeos.cmd reset` |
 
+Shortcuts: `./start.sh` / `./stop.sh` (Linux/macOS) and `start.cmd` / `stop.cmd` (Windows, double-clickable) call the same CLI.
+
 `up` creates `.env` automatically with a randomly generated DB password (gitignored), builds images, starts services in dependency order, waits for health checks, and prints URLs. Defaults: app `http://localhost:8088`, API `http://localhost:8080/api/v1/system/info`; override ports in `.env`.
 
 ## Services (`docker-compose.yml`)
