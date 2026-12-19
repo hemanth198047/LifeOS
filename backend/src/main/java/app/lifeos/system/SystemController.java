@@ -23,7 +23,7 @@ public class SystemController {
     @GetMapping("/info")
     public Map<String, Object> info() {
         String schemaVersion = jdbc.queryForObject(
-            "select coalesce(max(version), '0') from flyway_schema_history where success", String.class);
+            "select coalesce((select version from flyway_schema_history where success and version is not null order by installed_rank desc limit 1), '0')", String.class);
         return Map.of(
             "product", productName,
             "tagline", "Organize Your Day. Transform Your Life.",
