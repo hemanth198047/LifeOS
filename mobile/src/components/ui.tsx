@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Button, Card, Chip, Text, useTheme } from 'react-native-paper';
 import { ymd } from '../core/util';
 
 /** Date field with a native picker and a clear button. Value is YYYY-MM-DD or null. */
@@ -27,3 +27,13 @@ export function TimeField({ label, value, onChange }: { label: string; value: st
 }
 export function Empty({ text }: { text: string }) { const t = useTheme(); return <Text style={{ textAlign: 'center', margin: 32, color: t.colors.onSurfaceVariant }}>{text}</Text>; }
 export const pri = ['', 'Low', 'Medium', 'High', 'Urgent'];
+
+/** Scrollable chip tabs; renders only the active panel. */
+export function Tabbed({ tabs, initial }: { tabs: { key: string; label: string; render: () => React.ReactNode }[]; initial?: string }) {
+  const [cur, setCur] = useState(initial ?? tabs[0].key); const t = tabs.find((x) => x.key === cur) ?? tabs[0];
+  return (<View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 12 }}>{tabs.map((x) => <Chip key={x.key} selected={x.key === cur} onPress={() => setCur(x.key)}>{x.label}</Chip>)}</ScrollView>
+    <View key={t.key}>{t.render()}</View></View>);
+}
+export function Stat({ children }: { children: React.ReactNode }) { return <Card style={{ marginHorizontal: 12, marginVertical: 6 }}><Card.Content>{children}</Card.Content></Card>; }
+export function Chips({ items }: { items: { key: string; label: string }[] }) { return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12, paddingVertical: 6 }}>{items.map((i) => <Chip key={i.key}>{i.label}</Chip>)}</View>; }

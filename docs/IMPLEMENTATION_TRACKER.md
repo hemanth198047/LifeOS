@@ -141,4 +141,5 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B9-04 | Deployment/admin guide (docs/DEPLOYMENT.md) | Implemented | |
 | B11-01 | Sync API: V11 triggers/tombstones, pull/push with cursors, LWW conflicts, sanitised notes | Implemented | Smoke + Node tests pass |
 | B11-02 | Mobile core: local SQLite store, outbox, syncer, story model, capture parser | Implemented | 27/27 Node tests pass against live backend |
+| B11-04 | Mobile web-parity: online screens for every other web module (see KI-032), wired into a grouped More menu; server task editor inside TaskEdit | Implemented | tsc clean, Android bundle OK, endpoint probe vs live backend; not run on device |
 | B11-03 | Mobile UI: Today, Tasks, Notes, Habits, Goals, Inbox, People, Places, Story section, Settings/sync, reminders | Implemented | Type-checks and bundles; not run on device |

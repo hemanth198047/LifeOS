@@ -17,6 +17,18 @@ import { PeopleScreen, PlacesScreen } from './src/screens/Lists';
 import { InboxScreen } from './src/screens/Inbox';
 import { SettingsScreen } from './src/screens/Settings';
 import { MoreScreen } from './src/screens/More';
+import { TasksPlusScreen, NotesPlusScreen, LifeAreasScreen, StoryScreen } from './src/screens/modules/Work';
+import { HabitsPlusScreen, GoalsPlusScreen } from './src/screens/modules/Tracking';
+import { AssistantScreen, AiSettingsScreen, AutomationsScreen, DataScreen } from './src/screens/modules/AI';
+import { NotificationsScreen, SearchScreen, ServerInboxScreen } from './src/screens/modules/Misc';
+import { FamilyScreen } from './src/screens/modules/Family';
+import { FinanceScreen } from './src/screens/modules/Finance';
+import { LearningScreen, PeopleHubScreen, CareerScreen, TravelScreen, DocumentsScreen } from './src/screens/modules/Life';
+import { RoutinesScreen } from './src/screens/modules/Routines';
+import { FocusScreen, TimeScreen } from './src/screens/modules/Time';
+import { CalendarScreen } from './src/screens/modules/Calendar';
+import { JournalScreen, WellbeingScreen, AnalyticsScreen, ProgressScreen, TemplatesScreen, ReviewsScreen } from './src/screens/modules/Insight';
+import { ProjectsScreen, VisionScreen, PlannerScreen } from './src/screens/modules/Plan';
 
 const Tab = createBottomTabNavigator(); const Stack = createNativeStackNavigator();
 const icons: Record<string, string> = { Today: 'calendar-today', Tasks: 'check-circle-outline', Notes: 'note-text-outline', Habits: 'repeat', More: 'dots-horizontal' };
@@ -40,6 +52,39 @@ export default function App() {
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="TaskEdit" component={TaskEditScreen} /><Stack.Screen name="NoteEdit" component={NoteEditScreen} /><Stack.Screen name="HabitEdit" component={HabitEditScreen} /><Stack.Screen name="GoalEdit" component={GoalEditScreen} />
             <Stack.Screen name="Goals" component={GoalsScreen} /><Stack.Screen name="People" component={PeopleScreen} /><Stack.Screen name="Places" component={PlacesScreen} /><Stack.Screen name="Inbox" component={InboxScreen} /><Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="TasksPlus" component={TasksPlusScreen} />
+            <Stack.Screen name="NotesPlus" component={NotesPlusScreen} />
+            <Stack.Screen name="LifeAreas" component={LifeAreasScreen} />
+            <Stack.Screen name="Story" component={StoryScreen} />
+            <Stack.Screen name="HabitsPlus" component={HabitsPlusScreen} />
+            <Stack.Screen name="GoalsPlus" component={GoalsPlusScreen} />
+            <Stack.Screen name="Assistant" component={AssistantScreen} />
+            <Stack.Screen name="AiSettings" component={AiSettingsScreen} />
+            <Stack.Screen name="Automations" component={AutomationsScreen} />
+            <Stack.Screen name="Data" component={DataScreen} />
+            <Stack.Screen name="Notifications" component={NotificationsScreen} />
+            <Stack.Screen name="Search" component={SearchScreen} />
+            <Stack.Screen name="ServerInbox" component={ServerInboxScreen} />
+            <Stack.Screen name="Family" component={FamilyScreen} />
+            <Stack.Screen name="Finance" component={FinanceScreen} />
+            <Stack.Screen name="Learning" component={LearningScreen} />
+            <Stack.Screen name="PeopleHub" component={PeopleHubScreen} />
+            <Stack.Screen name="Career" component={CareerScreen} />
+            <Stack.Screen name="Travel" component={TravelScreen} />
+            <Stack.Screen name="Documents" component={DocumentsScreen} />
+            <Stack.Screen name="Routines" component={RoutinesScreen} />
+            <Stack.Screen name="Focus" component={FocusScreen} />
+            <Stack.Screen name="Time" component={TimeScreen} />
+            <Stack.Screen name="Calendar" component={CalendarScreen} />
+            <Stack.Screen name="Journal" component={JournalScreen} />
+            <Stack.Screen name="Wellbeing" component={WellbeingScreen} />
+            <Stack.Screen name="Analytics" component={AnalyticsScreen} />
+            <Stack.Screen name="Progress" component={ProgressScreen} />
+            <Stack.Screen name="Templates" component={TemplatesScreen} />
+            <Stack.Screen name="Reviews" component={ReviewsScreen} />
+            <Stack.Screen name="Projects" component={ProjectsScreen} />
+            <Stack.Screen name="Vision" component={VisionScreen} />
+            <Stack.Screen name="Planner" component={PlannerScreen} />
           </Stack.Navigator>
         </NavigationContainer>
         <StatusBar style="auto" />

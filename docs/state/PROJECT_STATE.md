@@ -22,3 +22,6 @@ Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the 
 - Brand: keep "LifeOS" as working name; trademark/domain check needs a human (§2).
 - Security: rotate/revoke the GitHub PAT pasted in chat (see KNOWN_ISSUES).
 - Hosting target for later SaaS (self-host vs cloud) — not urgent until P10.
+
+
+**Mobile (B11b, 2026-12-19):** feature parity screens for all web modules added (online-only except offline core). Next: device testing; polish KI-033.

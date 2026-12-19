@@ -87,3 +87,7 @@ Implementation plan (batch B6S, right after B6 and before B7):
 - **Scope:** tasks, notes, goals, habits, habit logs, inbox, places, contacts, entity links (the 5W1H story). Personal-only types (habits, contacts) are filtered server-side for other members. Modules not on the phone (finance, calendar, AI, etc.) stay web-only.
 - **Security:** tokens in the OS keystore, never in SQLite; notification text is the title only; html notes are read-only on the phone and always sanitised server-side.
 - **Sign-in adoption:** local data is moved into the chosen server workspace and uploaded (`adoptLocal`); sign-out keeps the data on the phone (`detach`).
+
+
+### ADR-023 addendum (B11b): full web parity on mobile
+Offline-first stays limited to tasks, notes, goals, habits, inbox, people, places. Every other web module is an online screen using the same REST endpoints as web (shared `online.tsx` layer + generic `ResourceList`), requiring sign-in. Rationale: porting each module's data model into local SQLite with sync would multiply sync risk; online screens give feature parity now with honest labelling.

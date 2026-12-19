@@ -23,3 +23,7 @@ Today, Tasks, Notes (plain text; rich notes read-only), Habits (daily check-off,
 - `test/sync.test.ts`: start the backend on :8080, then `npx tsx test/sync.test.ts`.
 
 Sync rules: see ADR-023 in `docs/state/DECISIONS.md`. Conflicts: the server wins and the phone's rejected edit is listed under Recent sync activity.
+
+
+## Feature parity (B11b)
+Open **More** for every web module: Plan (calendar, planner, projects, vision, routines, reviews), Work (tasks all views, notes folders/links/history, full habits and goals, focus, time), Life (family, finance, learning, career, travel, documents, people hub, journal, wellbeing), Insight (analytics, progress, templates, story, life areas), AI & system (assistant, AI settings, automations, reminders, search, data/admin). These need sign-in and a connection; tasks, notes, goals, habits, inbox, people and places also work offline and sync. Not yet run on a device.

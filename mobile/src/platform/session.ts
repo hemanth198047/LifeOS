@@ -37,6 +37,23 @@ export class Session implements Api {
     this.refreshing ??= (async () => { try { const r = await fetch(this.serverUrl + '/api/v1/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: this.refresh }) }); if (!r.ok) { if (r.status === 401 || r.status === 403) { this.access = this.refresh = null; await this.secrets.del('refresh'); } return false; } await this.tokens(await r.json()); return true; } catch { return false; } finally { this.refreshing = null; } })();
     return this.refreshing;
   }
+  /** Any method; used by the online-only modules. Returns parsed JSON (or null). */
+  request<T = any>(method: string, path: string, body?: any) { return this.raw(method, path, body) as Promise<T>; }
+  /** Authenticated text download (CSV, ICS, JSON export). */
+  async text(path: string): Promise<string> {
+    const go = () => fetch(this.serverUrl + '/api/v1' + path, { headers: { Authorization: 'Bearer ' + this.access } });
+    let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go();
+    if (!r.ok) throw new ApiError(r.status, `HTTP ${r.status}`); return r.text();
+  }
+  /** Multipart upload of a local file (documents). */
+  async upload(path: string, uri: string, name: string, mime: string) {
+    const go = () => { const fd = new FormData(); fd.append('file', { uri, name, type: mime } as any); return fetch(this.serverUrl + '/api/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + this.access }, body: fd }); };
+    let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go();
+    if (!r.ok) { const b = await r.json().catch(() => null); throw new ApiError(r.status, b?.error ?? (r.status === 413 ? 'File is too large (max 25 MB)' : `HTTP ${r.status}`)); }
+  }
+  /** Download a binary file to the app cache and return its local uri (for sharing/opening). */
+  fileUrl(path: string) { return this.serverUrl + '/api/v1' + path; }
+  authHeader() { return { Authorization: 'Bearer ' + this.access } as Record<string, string>; }
   post<T = any>(path: string, body: any) { return this.raw('POST', path, body) as Promise<T>; }
   get<T = any>(path: string) { return this.raw('GET', path) as Promise<T>; }
 }

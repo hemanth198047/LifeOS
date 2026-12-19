@@ -41,8 +41,9 @@ export function TasksScreen({ navigation }: any) {
   );
 }
 
+import { TaskServerPanel } from './modules/Work';
 export function TaskEditScreen({ route, navigation }: any) {
-  const { store } = useApp(); const id: string | undefined = route.params?.id;
+  const { store, signedIn } = useApp(); const [srv, setSrv] = useState(false); const id: string | undefined = route.params?.id;
   const existing = useLive(async (s) => (id ? s.get('tasks', id) : null), [id]);
   const [f, setF] = useState<any>(null); const cur = f ?? existing ?? { title: '', description: '', priority: 0, due_date: null, due_time: null, estimate_minutes: null, status: 'todo' };
   const set = (k: string, v: any) => setF({ ...cur, [k]: v });
@@ -68,6 +69,7 @@ export function TaskEditScreen({ route, navigation }: any) {
         <TextInput label="Estimate (minutes)" keyboardType="number-pad" value={cur.estimate_minutes ? String(cur.estimate_minutes) : ''} onChangeText={(v) => set('estimate_minutes', v.replace(/\D/g, ''))} style={{ marginTop: 8 }} />
         {cur.recurrence_rrule ? <Text variant="bodySmall" style={{ marginTop: 8 }}>This task repeats. Repeats are managed on the web; completing it here only completes this one.</Text> : null}
         <Button mode="contained" onPress={save} style={{ marginTop: 16 }}>Save</Button>
+        {id && signedIn && <><Button mode="outlined" icon="cloud-outline" onPress={() => setSrv(!srv)} style={{ marginTop: 12 }}>{srv ? 'Hide' : 'Show'} server details (tags, repeat, checklist, comments…)</Button>{srv && <TaskServerPanel id={id} />}</>}
         {id && <StorySection type="task" id={id} />}
       </ScrollView>
     </View>

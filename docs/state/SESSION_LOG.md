@@ -65,3 +65,6 @@
 **Done:** V11 sync API (triggers, tombstones, pull/push); `mobile/` Expo app: platform-free core (store, sync, story), Expo adapters (SQLite, SecureStore, notifications), screens (Today, Tasks, Notes, Habits, Goals, Inbox, People, Places, Settings/sync, Story section), app.json/eas.json, README, CI job for mobile type-check. ADR-023, KI-027..031.
 **Verification:** backend smoke OK; mobile `tsc` clean; `expo export` bundles for Android; Node sync test 27/27 against live backend. NOT run on device.
 **Next:** user tests the phone app (`cd mobile && npm install && npx expo start`); confirm CI (schemaVersion 11).
+
+## 2026-12-19 B11b mobile web-parity
+Built online layer, generic forms, and screens for all remaining web modules (Plan, Work, Life, Insight, AI & system groups) and wired them in App.tsx + More menu. Checks: tsc clean; expo android export OK; sync tests pass; ~110 mobile endpoint paths probed against live backend (no unexpected 404). Not device-tested (KI-027, KI-032).
