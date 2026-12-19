@@ -1,0 +1,71 @@
+package app.lifeos.ai;
+
+import app.lifeos.common.ApiException;
+import app.lifeos.common.Secrets;
+import java.net.URI;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+
+/**
+ * Chooses a provider for each request: your free providers first (by priority), skipping any in cooldown, falling through on rate limits or outages.
+ * Paid providers are used first only when you ask for full power or set paid-first, and as a last resort only if you enabled paid fallback.
+ * Usage is logged without prompt or response text.
+ */
+@Service
+public class AiGateway {
+    public record Reply(String text, String provider, String model, boolean paid, int tokens) {}
+    private final JdbcClient jdbc; private final Secrets secrets; private final LlmClient llm; private final boolean allowLocal;
+    public AiGateway(JdbcClient jdbc, Secrets secrets, LlmClient llm, @Value("${lifeos.ai.allow-local:true}") boolean allowLocal) { this.jdbc = jdbc; this.secrets = secrets; this.llm = llm; this.allowLocal = allowLocal; }
+
+    public Map<String, Object> settings(UUID user) {
+        jdbc.sql("insert into ai_settings(user_id) values (?) on conflict do nothing").param(user).update();
+        return jdbc.sql("select * from ai_settings where user_id = ?").param(user).query().listOfRows().get(0);
+    }
+    public boolean enabled(UUID user) { return Boolean.TRUE.equals(settings(user).get("enabled")); }
+
+    /** Runs a chat completion through the provider chain. Throws 409 when AI is off, 429 over your limits, 503 when nothing is available. */
+    public Reply complete(UUID user, UUID ws, String task, String detail, List<LlmClient.Msg> msgs, int maxTokens, double temperature, boolean power) {
+        var s = settings(user); if (!Boolean.TRUE.equals(s.get("enabled"))) throw new ApiException(HttpStatus.CONFLICT, "AI is turned off. Turn it on in Settings > AI if you want to use it.");
+        long today = jdbc.sql("select count(*) from ai_usage where user_id = ? and created_at >= date_trunc('day', now())").param(user).query(Long.class).single();
+        if (today >= ((Number) s.get("daily_request_limit")).longValue()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Daily AI request limit reached (" + s.get("daily_request_limit") + "). Raise it in Settings > AI.");
+        long cap = ((Number) s.get("monthly_token_limit")).longValue();
+        if (cap > 0 && jdbc.sql("select coalesce(sum(prompt_tokens + completion_tokens),0) from ai_usage where user_id = ? and created_at >= date_trunc('month', now())").param(user).query(Long.class).single() >= cap) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Monthly AI token limit reached. Raise it in Settings > AI.");
+        var all = jdbc.sql("select * from ai_providers where user_id = ? and enabled and model is not null and model <> '' order by priority, created_at").param(user).query().listOfRows();
+        List<Map<String, Object>> free = all.stream().filter(p -> !"paid".equals(p.get("tier"))).toList(), paid = all.stream().filter(p -> "paid".equals(p.get("tier"))).toList();
+        boolean paidFirst = power || "paid_first".equals(s.get("mode")); List<Map<String, Object>> chain = new ArrayList<>();
+        if (paidFirst) { chain.addAll(paid); chain.addAll(free); } else { chain.addAll(free); if (Boolean.TRUE.equals(s.get("paid_fallback"))) chain.addAll(paid); }
+        if (chain.isEmpty()) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, all.isEmpty() ? "No AI provider is set up. Add a free one in Settings > AI." : "No provider is available for this request. Check Settings > AI (a paid provider is only used when you ask for full power or enable paid fallback).");
+        List<String> notes = new ArrayList<>(); Instant now = Instant.now();
+        for (var p : chain) {
+            UUID pid = (UUID) p.get("id"); String name = (String) p.get("name"); Timestamp cd = (Timestamp) p.get("cooldown_until");
+            if (cd != null && cd.toInstant().isAfter(now)) { notes.add(name + ": resting until " + cd.toInstant().atZone(java.time.ZoneOffset.UTC).toLocalTime().withNano(0) + " UTC"); continue; }
+            long t0 = System.currentTimeMillis(); String tier = (String) p.get("tier");
+            try {
+                URI base = UrlGuard.check((String) p.get("base_url"), "local".equals(tier), allowLocal);
+                String key = p.get("api_key_enc") == null ? null : secrets.decrypt((String) p.get("api_key_enc"));
+                var r = llm.chat((String) p.get("protocol"), base, key, (String) p.get("model"), msgs, maxTokens, temperature);
+                jdbc.sql("update ai_providers set last_ok_at = now(), last_error = null, cooldown_until = null where id = ?").param(pid).update();
+                log(user, ws, p, task, detail, r.promptTokens(), r.completionTokens(), r.estimated(), true, null, (int) (System.currentTimeMillis() - t0));
+                return new Reply(r.text(), name, (String) p.get("model"), "paid".equals(tier), r.promptTokens() + r.completionTokens());
+            } catch (LlmClient.CallFailed e) {
+                long rest = switch (e.kind) { case "auth" -> 600; case "rate_limited", "quota" -> e.retryAfterSec; case "bad_request", "not_found" -> 0; default -> Math.min(e.retryAfterSec, 120); };
+                jdbc.sql("update ai_providers set last_error = ?, cooldown_until = case when ? > 0 then now() + make_interval(secs => ?) else cooldown_until end where id = ?").param(e.getMessage()).param(rest).param((double) rest).param(pid).update();
+                log(user, ws, p, task, detail, 0, 0, false, false, e.kind, (int) (System.currentTimeMillis() - t0)); notes.add(name + ": " + e.getMessage());
+            } catch (ApiException e) { notes.add(name + ": " + e.getMessage()); log(user, ws, p, task, detail, 0, 0, false, false, "blocked", 0);
+            } catch (IllegalStateException e) { notes.add(name + ": " + e.getMessage()); log(user, ws, p, task, detail, 0, 0, false, false, "key", 0); }
+        }
+        throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "No AI provider could answer right now. " + String.join("; ", notes) + ". The rest of the app still works without AI.");
+    }
+
+    private void log(UUID user, UUID ws, Map<String, Object> p, String task, String detail, int pt, int ct, boolean est, boolean ok, String err, int ms) {
+        Double cost = null; Object pin = p.get("price_in_per_m"), pout = p.get("price_out_per_m");
+        if (ok && pin != null && pout != null) cost = ((java.math.BigDecimal) pin).doubleValue() * pt / 1e6 + ((java.math.BigDecimal) pout).doubleValue() * ct / 1e6;
+        jdbc.sql("insert into ai_usage(user_id, workspace_id, provider_id, provider_name, model, task, detail, prompt_tokens, completion_tokens, estimated, ok, error_kind, latency_ms, cost_estimate) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+            .param(user).param(ws).param(p.get("id")).param(p.get("name")).param(p.get("model")).param(task).param(detail).param(pt).param(ct).param(est).param(ok).param(err).param(ms).param(cost).update();
+    }
+}

@@ -298,5 +298,47 @@ get story/gaps | jq -e '(.tasksWithoutWhy|map(.id)|index("'"$ST"'"))==null' >/de
 [ "$(status 'links')" -ge 400 ] || { echo "empty link accepted"; exit 1; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/links" -d "{\"fromType\":\"task\",\"fromId\":\"$ST\",\"toType\":\"task\",\"toId\":\"$ST\"}")" -ge 400 ] || { echo "self link accepted"; exit 1; }
 get "search?q=Home%20office" | jq -e '[.[]|.type]|index("place")!=null' >/dev/null || { echo "place search failed"; exit 1; }
+
+# ---- B7: AI gateway (uses a local fake OpenAI-compatible server; no real provider or key is touched)
+FAKE_PORT=${FAKE_LLM_PORT:-9911}; python3 "$(dirname "$0")/fake_llm.py" "$FAKE_PORT" & FAKE_PID=$!; trap 'kill $FAKE_PID 2>/dev/null || true' EXIT; sleep 1
+AIU="$BASE/api/v1/me/ai"; aj() { curl -s -H "$(auth "$TA")" -H 'Content-Type: application/json' "$@"; }
+aj "$AIU/catalog" | jq -e '(map(.id)|index("groq")!=null) and (map(.id)|index("ollama")!=null) and (map(select(.tier=="free"))|length>=5)' >/dev/null || { echo "catalog wrong"; exit 1; }
+aj "$AIU" | jq -e '.enabled==false' >/dev/null || { echo "AI must default to off"; exit 1; }
+[ "$(aj -o /dev/null -w '%{http_code}' -X POST "$W/ai/chat" -d '{"message":"hi"}')" = 409 ] || { echo "chat must be refused while AI is off"; exit 1; }
+aj -X PUT "$AIU" -d '{"enabled":true}' | jq -e '.enabled==true and .consentAt!=null' >/dev/null || { echo "enable failed"; exit 1; }
+# no provider yet -> 200 with ok:false and a plain digest fallback
+aj -X POST "$W/ai/chat" -d '{"message":"what is due"}' | jq -e '.ok==false and (.fallback.dueToday!=null)' >/dev/null || { echo "no-provider fallback wrong"; exit 1; }
+# SSRF guards: cloud metadata, plain http for a non-local provider
+[ "$(aj -o /dev/null -w '%{http_code}' -X POST "$AIU/providers" -d '{"preset":"custom","tier":"local","baseUrl":"http://169.254.169.254/v1","apiKey":"k"}')" = 400 ] || { echo "metadata url allowed"; exit 1; }
+[ "$(aj -o /dev/null -w '%{http_code}' -X POST "$AIU/providers" -d '{"preset":"custom","tier":"free","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/good/v1","apiKey":"k"}')" = 400 ] || { echo "http non-local url allowed"; exit 1; }
+[ "$(aj -o /dev/null -w '%{http_code}' -X POST "$AIU/providers" -d '{"preset":"groq"}')" = 400 ] || { echo "keyless groq accepted"; exit 1; }
+PBAD=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Limited","tier":"local","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/bad/v1","apiKey":"secret-key-1111","model":"m1","priority":10}' | jq -r .id)
+PAUTH=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Wrong key","tier":"local","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/auth/v1","apiKey":"secret-key-2222","model":"m2","priority":15}' | jq -r .id)
+PGOOD=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Works","tier":"local","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/good/v1","apiKey":"secret-key-3333","priority":20}' | jq -r .id)
+aj "$AIU/providers" | jq -e 'tostring|contains("secret-key")|not' >/dev/null || { echo "API key leaked in provider list"; exit 1; }
+aj "$AIU/providers" | jq -e '(map(select(.name=="Works"))[0].keyHint=="…3333") and (map(select(.name=="Works"))[0].model=="llama-3.3-70b-instruct")' >/dev/null || { echo "model auto-pick or key hint wrong"; exit 1; }
+aj "$AIU/providers/$PGOOD/models" | jq -e 'index("fake-small")!=null' >/dev/null || { echo "model list failed"; exit 1; }
+aj -X POST "$AIU/providers/$PGOOD/test" | jq -e '.ok==true' >/dev/null || { echo "test connection failed"; exit 1; }
+aj -X POST "$AIU/providers/$PBAD/test" | jq -e '.ok==false' >/dev/null || { echo "bad provider test should fail"; exit 1; }
+# failover: Limited (429) and Wrong key (401) are skipped, Works answers; failing providers rest
+aj -X POST "$W/ai/chat" -d '{"message":"what is due this week?"}' | jq -e '.ok==true and .provider=="Works" and (.answer|length>0)' >/dev/null || { echo "failover failed"; exit 1; }
+aj "$AIU/providers" | jq -e '(map(select(.name=="Limited"))[0].cooldownUntil!=null) and (map(select(.name=="Wrong key"))[0].cooldownUntil!=null)' >/dev/null || { echo "cooldown not set"; exit 1; }
+aj "$AIU/activity" | jq -e 'tostring|contains("what is due")|not' >/dev/null || { echo "prompt text found in activity log"; exit 1; }
+# proposals: nothing is created until approved
+NT=$(get tasks | jq 'length'); RUN=$(aj -X POST "$W/ai/run" -d '{"task":"extract_actions","input":"Please draft the outline and review the draft by March"}')
+PID=$(echo "$RUN" | jq -r .proposal.id); echo "$RUN" | jq -e '.proposal.tasks|length==2' >/dev/null || { echo "proposal not produced"; exit 1; }
+[ "$(get tasks | jq 'length')" = "$NT" ] || { echo "AI created tasks without approval"; exit 1; }
+aj -X POST "$W/ai/proposals/$PID/decision" -d '{"decision":"approve","keep":[1]}' | jq -e '.status=="approved" and (.created|length==1)' >/dev/null || { echo "approve failed"; exit 1; }
+[ "$(get tasks | jq 'length')" = "$((NT+1))" ] || { echo "approved task missing"; exit 1; }
+[ "$(aj -o /dev/null -w '%{http_code}' -X POST "$W/ai/proposals/$PID/decision" -d '{"decision":"approve"}')" = 404 ] || { echo "proposal applied twice"; exit 1; }
+# another user cannot see or touch my providers; workspace isolation for chat
+aj_b() { curl -s -H "$(auth "$TB")" -H 'Content-Type: application/json' "$@"; }
+aj_b "$AIU/providers" | jq -e 'length==0' >/dev/null || { echo "providers visible to another user"; exit 1; }
+[ "$(aj_b -o /dev/null -w '%{http_code}' -X DELETE "$AIU/providers/$PGOOD")" = 404 ] || { echo "foreign provider deletable"; exit 1; }
+[ "$(aj_b -o /dev/null -w '%{http_code}' -X POST "$W/ai/chat" -d '{"message":"hi"}')" = 404 ] || { echo "foreign workspace chat allowed"; exit 1; }
+# limits
+aj -X PUT "$AIU" -d '{"dailyRequestLimit":0}' >/dev/null; [ "$(aj -o /dev/null -w '%{http_code}' -X POST "$W/ai/chat" -d '{"message":"hi"}')" = 429 ] || { echo "daily limit not enforced"; exit 1; }
+aj -X PUT "$AIU" -d '{"dailyRequestLimit":200,"enabled":false}' | jq -e '.enabled==false' >/dev/null
+aj -X DELETE "$AIU/activity" -o /dev/null; aj "$AIU/activity" | jq -e 'length==0' >/dev/null || { echo "activity not cleared"; exit 1; }
 echo "smoke OK"
 
