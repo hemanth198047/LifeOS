@@ -1,12 +1,15 @@
 # Project State (single source for "where are we")
 
-_Last updated: 2026-12-19 (session 1)_
+_Last updated: 2026-12-19 (session 1, batch B1 done)_
 
 ## Snapshot
 - Repo: github.com/hemanth198047/LifeOS, branch `main`. Everything is pushed to `main` at the end of each session.
 - Phase: **P1 in progress.** Foundation + infra done; research and design docs next.
 - Verified features: **0**. Implemented/tested skeleton only (see tracker). Completion of master spec: ~0% of product features (infra only).
 - Runnable: `./lifeos up` brings up db + backend + web (compose not yet executed end-to-end — see KNOWN_ISSUES).
+
+## Working mode
+Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batch B1 Implemented; **next: B2** (inbox/quick capture/NL parsing, tasks). Research docs and architecture docs continue in parallel as time allows.
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).

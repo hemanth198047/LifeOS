@@ -38,6 +38,7 @@ Act as a professional technical project manager + engineering team: track everyt
 - Infra must start/stop everything with one command on any platform.
 - **Secrets**: never commit tokens/keys. `.env` is gitignored and auto-generated. The user once pasted a GitHub PAT in chat — it must be treated as compromised and revoked/rotated; never write it to files or git config.
 - **Don't reinvent the wheel (user rule):** use mature, license-compatible existing libraries/components for UI and common features wherever applicable (saves tokens). Check `docs/state/DECISIONS.md` ADR-006 for the chosen stack before writing any custom component.
+- **Code first, test at the end (user rule):** build in batches per `docs/DEVELOPMENT_BATCHES.md`; do not run a test phase until the user declares coding complete. Never mark Tested/Verified before then.
 - Key spec constraints: native-first, AI optional (deterministic engine works without AI), strict workspace isolation, no fake/mock features marked complete, honest status (Implemented ≠ Verified).
 
 ## Status snapshot

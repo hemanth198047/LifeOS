@@ -28,6 +28,7 @@ services:
       DB_USER: ${DB_USER:-lifeos}
       DB_PASSWORD: ${DB_PASSWORD}
       LIFEOS_PRODUCT_NAME: ${LIFEOS_PRODUCT_NAME:-LifeOS}
+      JWT_SECRET: ${JWT_SECRET:?run ./lifeos up (it generates .env)}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     healthcheck:

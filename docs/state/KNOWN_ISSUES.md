@@ -6,6 +6,9 @@
 | KI-002 | Resolved | Compose stack + `./lifeos up` + Flyway V1 against real Postgres now verified on Linux by CI (run 50452341446 green: app, API and schema v1 checked). | macOS/Windows paths still unverified (see KI-003). |
 | KI-003 | Low | `lifeos.ps1` untested (no PowerShell in sandbox). | Verify on Windows or via CI windows runner (add later). |
 | KI-004 | Info | "LifeOS" name may collide with existing trademarks. | Trademark/domain search before commercial launch (spec §2). |
+| KI-005 | Medium | Web stores JWT access+refresh tokens in localStorage (XSS-exposed). | Before launch (B9): move refresh token to httpOnly SameSite cookie with CSRF handling, keep access token in memory; add CSP headers in nginx. |
+| KI-006 | Low | No login rate limiting or email verification/password reset yet (spec §45, §50). | Planned B9 (rate limit) and with email service in B2/B3. |
+| KI-007 | Low | Web bundle ~617 kB (no code splitting). | B9 performance pass. |
 
 ## Notes
 - Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).

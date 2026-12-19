@@ -17,8 +17,8 @@ function Doctor {
 }
 function EnsureEnv {
   if (-not (Test-Path .env)) {
-    (Get-Content .env.example) -replace '^DB_PASSWORD=.*', "DB_PASSWORD=$(Rand)" | Set-Content .env -Encoding ascii
-    Write-Host 'Created .env with a generated database password (never committed).' -ForegroundColor Cyan
+    (Get-Content .env.example) -replace '^DB_PASSWORD=.*', "DB_PASSWORD=$(Rand)" -replace '^JWT_SECRET=.*', "JWT_SECRET=$(Rand)$(Rand)" | Set-Content .env -Encoding ascii
+    Write-Host 'Created .env with generated secrets (never committed).' -ForegroundColor Cyan
   }
 }
 function EnvVal($k, $d) {

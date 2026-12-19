@@ -17,3 +17,12 @@ Spec §69 prefers pgvector; avoids a later DB swap. Extensions created in Flyway
 
 ## ADR-006 Reuse existing component libraries; do not hand-build UI primitives (accepted, user rule)
 Default candidates (confirm in `UX_DESIGN_SYSTEM.md` before first use, check license/maintenance): Radix UI primitives + shadcn/ui (Tailwind) for base components and accessibility; FullCalendar for calendar views; dnd-kit for drag-and-drop; TipTap for rich-text notes; Recharts (or visx) for charts; TanStack Query/Table/Virtual for data, tables, virtualized lists; react-hook-form + zod for forms/validation; cmdk for the command palette; i18next for localization; date-fns/Temporal polyfill for time. Backend likewise: prefer Spring ecosystem and proven libs (e.g. ical4j, Timefold/OR-Tools) over custom code. Write custom code only where no suitable library exists, and record why.
+
+## ADR-007 UI library: Mantine (accepted)
+One cohesive, accessible library covering core components, forms, dates, notifications, spotlight (command palette), charts (recharts-based), tiptap rich text and dropzone — least custom UI code (ADR-006). Add FullCalendar (calendar), dnd-kit (drag/drop), TanStack Query + react-router. Theming via Mantine theme tokens from spec §46 palette.
+
+## ADR-008 Code first, test at the end (accepted, user directive 2026-12-19)
+See `docs/DEVELOPMENT_BATCHES.md`. Features cap at Implemented until the test phase. Risk: late defect discovery; mitigated by CI build + stack smoke check each push and by the spec's tenant-isolation tests being written in the test phase's first week.
+
+## ADR-009 Auth design (accepted)
+Spring Security resource server; HS256 JWT access tokens (15 min) signed with `JWT_SECRET` from `.env`; opaque 256-bit refresh tokens stored as SHA-256 hashes, rotated on every use with reuse detection (family revocation); BCrypt passwords. Web keeps tokens in localStorage for now (see KNOWN_ISSUES KI-005). No custom crypto.

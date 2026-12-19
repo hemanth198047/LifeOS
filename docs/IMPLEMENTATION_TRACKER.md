@@ -6,7 +6,7 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | Phase | Scope | Status |
 |---|---|---|
 | P1 | Research, requirements, architecture, design system, infra foundation | **In Progress** — infra + repo memory done; research/docs pending |
-| P2 | Auth, workspaces, DB, sync foundation | Not started |
+| P2 | Auth, workspaces, DB, sync foundation | **B1 Implemented (partial)**; sync foundation pending (B8) |
 | P3 | Dashboard, inbox, tasks, calendar, daily planner | Not started |
 | P4 | Projects, goals, habits, routines, focus | Not started |
 | P5 | Notes, journaling, reviews | Not started |
@@ -29,3 +29,12 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | P1-08 | Competitor research + master feature inventory (§4) | In Progress | Batch 1: 8 of ~80 products researched (Todoist, TickTick, Motion, Sunsama, Reclaim, Obsidian, Habitica, Day One); 42 inventory rows; remaining queue listed in `docs/COMPETITOR_RESEARCH.md` |
 | P1-09 | PRD, system architecture, ERD, UX design system, AI architecture docs (§4 list) | Discovered | |
 | P1-10 | Trademark/domain check for "LifeOS" before commercial branding | Discovered | needs user involvement; "LifeOS" is a generic name, likely contested |
+
+## Batch B1 items (coding-first; nothing is Tested/Verified until test phase)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B1-01 | Registration, login, refresh rotation w/ reuse detection, logout, /me | Implemented | BCrypt, HS256 JWT; CI smoke script exercises it |
+| B1-02 | Workspaces (personal/work/business/family/shared), membership roles | Implemented | Isolation via `WorkspaceService.requireRole` (404 on foreign workspace) |
+| B1-03 | Life areas CRUD (18 defaults seeded, nesting, archive) | Implemented | |
+| B1-04 | Web shell: Mantine theme, auth screens, workspace switcher, Today v0, Life Areas page | Implemented | Mantine 9 + React 19 (ADR-007) |
+| B1-05 | Email verification, password reset, MFA, passkeys, session/device management, invitations | Discovered | later batches |

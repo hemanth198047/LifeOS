@@ -29,8 +29,8 @@ doctor() {
 
 ensure_env() {
   if [ ! -f .env ]; then
-    sed "s/^DB_PASSWORD=.*/DB_PASSWORD=$(rand)/" .env.example > .env
-    c_info "Created .env with a generated database password (never committed)."
+    sed -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(rand)/" -e "s/^JWT_SECRET=.*/JWT_SECRET=$(rand)$(rand)/" .env.example > .env
+    c_info "Created .env with generated secrets (never committed)."
   fi
 }
 

@@ -1,0 +1,18 @@
+# Development Batches (coding first, testing at the end)
+
+**Working agreement (user, 2026-12-19):** finish all coding in batches; once the user declares coding complete, a dedicated test phase runs (unit/integration/e2e/a11y/perf/security per spec §54-55). Until then features reach at most **Implemented** (compiles, wired end to end). CI still builds backend + web and runs a smoke check of the Docker stack on every push as a guard against broken builds; this does not upgrade any feature to Tested/Verified.
+
+| Batch | Scope (spec §) | Status |
+|---|---|---|
+| B1 | Accounts, JWT auth, workspaces, life areas, web shell (§9, §45 partial, §47) | **Implemented** (email verification, password reset, MFA/passkeys, device list, invitations, workspace member management, mobile nav deferred to later batches) |
+| B2 | Inbox + quick capture + NL parsing, tasks (all fields, subtasks, recurrence, views), tags (§10, §11) | Planned |
+| B3 | Calendar (native, ICS, recurrence), daily planner, deterministic scheduler, reminders/notifications (§13-15, §36) | Planned |
+| B4 | Projects, goals, vision board, habits, routines, focus timer, time tracking (§16-22) | Planned |
+| B5 | Notes/PKM, journaling, wellbeing, reviews, analytics, gamification, search + command palette, templates (§23-25, §37-41) | Planned |
+| B6 | Family, relationships, finance, learning, career, documents, travel (§26-32) | Planned |
+| B7 | AI gateway, RAG, memory, agents, assistant UI, automation engine (§33-35, §64-99) | Planned |
+| B8 | Offline-first sync, PWA, import/export, integrations, mobile app (Expo) (§5, §42-44) | Planned |
+| B9 | Admin tools, feature flags/entitlements, security hardening, i18n/RTL/a11y polish, deployment docs (§50-53, §56) | Planned |
+| B10 | Declare coding complete -> TEST PHASE (§54-55, §99) -> fixes -> release readiness | Planned |
+
+Each batch ends with: build passes, tracker + state docs updated, pushed to `main`.

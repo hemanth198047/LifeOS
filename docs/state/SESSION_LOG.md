@@ -11,3 +11,8 @@
 ## Session 1 (cont.) — 2026-12-19
 **Done:** start/stop wrapper scripts (`start.sh`, `stop.sh`, `start.cmd`, `stop.cmd`); CI verified green (fixed web healthcheck IPv6 bug, bumped actions); ADR-006 reuse component libraries; competitor research batch 1 (8 products) + 42-row feature inventory.
 **Next:** research batch 2 (task managers/PKM: Things, OmniFocus, Notion, Akiflow, Tana, Capacities, Reflect, Heptabase), then AI tools, then PRD/architecture docs.
+
+## Session 1 (cont. 2) — batch B1
+**Done:** batch plan + ADR-007/008/009; Flyway V2 (users, refresh_tokens, workspaces, members, life_areas); Spring Security JWT auth; workspace + life-area APIs; Mantine web shell with auth, Today v0, Life Areas; CI smoke script (`scripts/smoke.sh`) covering register, default areas, cross-user isolation, 401, refresh reuse.
+**State:** backend + web compile; runtime check pending CI.
+**Next:** B2.
