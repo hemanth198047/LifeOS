@@ -9,10 +9,9 @@
 | KI-005 | Medium | Web stores JWT access+refresh tokens in localStorage (XSS-exposed). | Before launch (B9): move refresh token to httpOnly SameSite cookie with CSRF handling, keep access token in memory; add CSP headers in nginx. |
 | KI-006 | Low | No login rate limiting or email verification/password reset yet (spec §45, §50). | Planned B9 (rate limit) and with email service in B2/B3. |
 | KI-007 | Low | Web bundle ~617 kB (no code splitting). | B9 performance pass. |
-
-## Notes
-- Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).
-
 | KI-008 | Medium | Reminders are in-app only (no push, email, SMS, escalation); engine scans reminder rows each 30 s. | B7/B9 notifications channels + index-driven scan. |
 | KI-009 | Low | Single-occurrence edit of repeating events and ICS EXDATE/RECURRENCE-ID not supported. | B4+ calendar polish. |
 | KI-010 | Low | `max_consecutive_meetings` / `no_meetings_after` preferences are stored but not enforced by the scheduler. | Scheduler v2. |
+
+## Notes
+- Git auth: in Claude sessions, pushes go through the session git proxy once the repo is attached via `add_repo` (access=push); the pasted PAT is **not needed** and was not used for the successful push. Revoke it (KI-001).
