@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { ActionIcon, AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
+import { ActionIcon, AppShell, Box, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
@@ -11,6 +11,8 @@ import { SearchSpotlight, openSearch } from './components/SearchSpotlight';
 import { QuickCapture } from './components/QuickCapture';
 import { logout } from './api';
 import { Logo } from './components/Logo';
+import { Reveal } from './components/Motion';
+import { navAllowed, useExperience } from './experience';
 import { useWorkspaces } from './workspace';
 
 // Only implemented destinations are listed (no dead links). More arrive per docs/DEVELOPMENT_BATCHES.md.
@@ -47,6 +49,8 @@ const NAV = [
   { to: '/automations', label: 'Automations', icon: IconBolt },
   { to: '/settings/data', label: 'Data & admin', icon: IconDatabase },
   { to: '/life-areas', label: 'Life Areas', icon: IconCategory },
+  { to: '/settings/appearance', label: 'Appearance', icon: IconPalette },
+  { to: '/settings/learning-profile', label: 'Learner profile', icon: IconUserCog },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -55,14 +59,15 @@ export function Shell({ children }: { children: ReactNode }) {
   useHotkeys([['q', openCapture], ['mod+shift+A', openCapture]]);
   const { pathname } = useLocation();
   const { workspaces, current, setCurrent } = useWorkspaces();
+  const { prefs } = useExperience();
   const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`/workspaces/${current!.id}/inbox`) });
   return (
     <AppShell header={{ height: 56 }} navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }} padding="lg">
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Group>
+        <Group h="100%" px={{ base: "xs", sm: "md" }} justify="space-between" wrap="nowrap">
+          <Group wrap="nowrap" gap="xs">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
-            <Logo height={30} />
+            <Box visibleFrom="xs"><Logo height={30} /></Box><Box hiddenFrom="xs"><Logo variant="mark" height={28} /></Box>
           </Group>
           <Group gap="xs" wrap="nowrap">
             <Button visibleFrom="sm" variant="default" size="xs" leftSection={<IconSearch size={14} />} onClick={openSearch} aria-label="Search (Ctrl+K)">Search</Button>
@@ -70,7 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <NotificationBell />
             <Button visibleFrom="sm" size="xs" leftSection={<IconPlus size={14} />} onClick={openCapture} aria-keyshortcuts="q">Capture</Button>
             <ActionIcon hiddenFrom="sm" size="lg" onClick={openCapture} aria-label="Quick capture"><IconPlus size={16} /></ActionIcon>
-            <Select aria-label="Workspace" size="xs" w={{ base: 88, sm: 180 }} allowDeselect={false}
+            <Select aria-label="Workspace" size="xs" w={{ base: 76, sm: 180 }} allowDeselect={false}
               data={workspaces.map((w) => ({ value: w.id, label: w.name }))} value={current?.id ?? null} onChange={(v) => v && setCurrent(v)} />
             <Button visibleFrom="sm" variant="subtle" size="xs" leftSection={<IconLogout size={14} />} onClick={() => logout()}>Sign out</Button>
             <ActionIcon hiddenFrom="sm" variant="subtle" size="lg" onClick={() => logout()} aria-label="Sign out"><IconLogout size={16} /></ActionIcon>
@@ -78,12 +83,12 @@ export function Shell({ children }: { children: ReactNode }) {
         </Group>
       </AppShell.Header>
       <AppShell.Navbar p="sm">
-        {NAV.map((n) => (
+        {NAV.filter((n) => navAllowed(prefs.experience_mode, n.to)).map((n) => (
           <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)}
             leftSection={<n.icon size={18} />} onClick={() => opened && toggle()} />
         ))}
       </AppShell.Navbar>
-      <AppShell.Main>{children}<SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
+      <AppShell.Main className="alive-main"><Reveal k={pathname}>{children}</Reveal><SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
     </AppShell>
   );
 }

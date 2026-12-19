@@ -31,6 +31,8 @@ const CareerPage = lazy(() => import('./pages/CareerPage').then((m) => ({ defaul
 const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
 const TravelPage = lazy(() => import('./pages/TravelPage').then((m) => ({ default: m.TravelPage })));
 const AssistantPage = lazy(() => import('./pages/AssistantPage').then((m) => ({ default: m.AssistantPage })));
+const AppearancePage = lazy(() => import('./pages/AppearancePage').then((m) => ({ default: m.AppearancePage })));
+const LearnerProfilePage = lazy(() => import('./pages/LearnerProfilePage').then((m) => ({ default: m.LearnerProfilePage })));
 const AiSettingsPage = lazy(() => import('./pages/AiSettingsPage').then((m) => ({ default: m.AiSettingsPage })));
 const AutomationsPage = lazy(() => import('./pages/AutomationsPage').then((m) => ({ default: m.AutomationsPage })));
 const DataPage = lazy(() => import('./pages/DataPage').then((m) => ({ default: m.DataPage })));
@@ -71,6 +73,8 @@ export function App() {
           <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/travel" element={<TravelPage />} />
           <Route path="/assistant" element={<AssistantPage />} />
+          <Route path="/settings/appearance" element={<AppearancePage />} />
+          <Route path="/settings/learning-profile" element={<LearnerProfilePage />} />
           <Route path="/settings/ai" element={<AiSettingsPage />} />
           <Route path="/automations" element={<AutomationsPage />} />
           <Route path="/settings/data" element={<DataPage />} />

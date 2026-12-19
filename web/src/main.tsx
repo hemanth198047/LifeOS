@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MantineProvider, createTheme, type CSSVariablesResolver } from '@mantine/core';
+import { MantineProvider, type CSSVariablesResolver } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
@@ -11,29 +11,30 @@ import '@mantine/tiptap/styles.css';
 import '@mantine/charts/styles.css';
 import '@mantine/spotlight/styles.css';
 import { App } from './App';
+import { DayNight, buildTheme, useApplyExperience, useExperience } from './experience';
 
-// Palette from master prompt section 46 (starting palette).
 // Accessibility: Mantine's default 'dimmed' grey fails WCAG AA contrast on white; use a darker grey for secondary text.
 const resolver: CSSVariablesResolver = () => ({ variables: {}, light: { '--mantine-color-dimmed': 'var(--mantine-color-gray-7)' }, dark: {} });
 
-const theme = createTheme({
-  primaryColor: 'indigo',
-  fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
-  headings: { fontWeight: '650' },
-  defaultRadius: 'md',
-  colors: {
-    indigo: ['#EEF0FF', '#DDE0FB', '#BDC1F5', '#9AA0EF', '#7C82EA', '#6469E8', '#4F46E5', '#4339CA', '#382FB0', '#2A2390'],
-  },
-});
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: false } } });
+
+/** Theme comes from the user's saved experience (ALIVE A1), so it lives inside the query client but outside Mantine. */
+function Themed() {
+  const { prefs } = useExperience();
+  useApplyExperience(prefs);
+  const theme = useMemo(() => buildTheme(prefs), [prefs.theme, prefs.experience_mode]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <MantineProvider theme={theme} cssVariablesResolver={resolver} defaultColorScheme="light">
+      <DayNight on={prefs.day_night} />
+      <Notifications position="top-right" />
+      <BrowserRouter><App /></BrowserRouter>
+    </MantineProvider>
+  );
+}
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <MantineProvider theme={theme} cssVariablesResolver={resolver} defaultColorScheme="light">
-      <Notifications position="top-right" />
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: false } } })}>
-        <BrowserRouter><App /></BrowserRouter>
-      </QueryClientProvider>
-    </MantineProvider>
+    <QueryClientProvider client={queryClient}><Themed /></QueryClientProvider>
   </React.StrictMode>,
 );
 

@@ -42,3 +42,6 @@
 - **KI-034 (ALIVE legal):** legal review needed before any release to minors. India DPDP (under-18 = child, verifiable parental consent, ban on behavioural monitoring of children; commencement about May 2027), COPPA retention policy, GDPR-K not researched. Adaptive learner profiling for minors is an open question. See CHILD_SAFETY_AND_PRIVACY.md.
 - **KI-035 (ALIVE licences):** many registry entries are unverified (U); competitor research covers only round 1 (Khanmigo, Duolingo, Finch, Habitica); Classcraft, Crossref, Open Library, arXiv, Europe PMC not verified.
 - **KI-036 (ALIVE terms drift):** free AI tier quotas/training terms, YouTube and OpenAlex quotas change; do not hardcode, re-check at adoption.
+
+- **KI-037 (A1 safety):** age group is self-declared and unverified. A minor account cannot move itself to adult or loosen safety (deliberate lock) and there is no guardian flow yet, so a wrongly-set age needs a DB edit until A11. Safe-mode provider exclusion is a deny-list of presets (pollinations, llm7, gemini, openrouter); custom endpoints are not classified.
+- **KI-038 (A1 gaps):** themes/modes apply to web only; mobile still uses the old theme. Dark mode per theme not contrast-audited. Animations are CSS-only (no character/avatar yet, A3).

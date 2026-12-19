@@ -36,6 +36,10 @@ public class AiGateway {
         long cap = ((Number) s.get("monthly_token_limit")).longValue();
         if (cap > 0 && jdbc.sql("select coalesce(sum(prompt_tokens + completion_tokens),0) from ai_usage where user_id = ? and created_at >= date_trunc('month', now())").param(user).query(Long.class).single() >= cap) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Monthly AI token limit reached. Raise it in Settings > AI.");
         var all = jdbc.sql("select * from ai_providers where user_id = ? and enabled and model is not null and model <> '' order by priority, created_at").param(user).query().listOfRows();
+        if (app.lifeos.experience.ExperienceController.safeMode(jdbc, user)) {   // ALIVE safe mode: local or no-training, non-public providers only
+            Set<String> risky = Set.of("pollinations", "llm7", "gemini", "openrouter");
+            all = all.stream().filter(p -> "local".equals(p.get("tier")) || !risky.contains(String.valueOf(p.get("preset")))).toList();
+        }
         List<Map<String, Object>> free = all.stream().filter(p -> !"paid".equals(p.get("tier"))).toList(), paid = all.stream().filter(p -> "paid".equals(p.get("tier"))).toList();
         boolean paidFirst = power || "paid_first".equals(s.get("mode")); List<Map<String, Object>> chain = new ArrayList<>();
         if (paidFirst) { chain.addAll(paid); chain.addAll(free); } else { chain.addAll(free); if (Boolean.TRUE.equals(s.get("paid_fallback"))) chain.addAll(paid); }
