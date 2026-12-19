@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ActionIcon, AppShell, Box, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconChartDots } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
@@ -43,6 +43,8 @@ const NAV = [
   { to: '/curriculum', label: 'Curriculum', icon: IconSitemap },
   { to: '/study-plan', label: 'Study plan', icon: IconCalendarStats },
   { to: '/games', label: 'Games', icon: IconPuzzle },
+  { to: '/visuals', label: 'Maths pictures', icon: IconChartDots },
+  { to: '/rooms', label: 'Study rooms', icon: IconUsersGroup },
   { to: '/library', label: 'Library', icon: IconBooks },
   { to: '/insights', label: 'Insights', icon: IconHeartHandshake },
   { to: '/career', label: 'Career', icon: IconBriefcase },

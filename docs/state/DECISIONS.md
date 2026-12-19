@@ -102,3 +102,6 @@ Decision: store the ALIVE spec in `docs/ALIVE_MASTER_PROMPT.md`; implement as ba
 - Avatar: own SVG/CSS state machine first (zero cost); Rive optional (paid export). TTS: kokoro-js candidate, platform speech fallback; STT: browser API first, then Vosk/whisper.cpp/sherpa-onnx. Games: purpose-built SVG/DOM templates first; chess.js + own simple AI. Whiteboard: Excalidraw candidate (verify). Realtime: Yjs/Socket.IO candidates (verify).
 - Entries marked U in `docs/OPEN_SOURCE_RESOURCE_REGISTRY.md` must be verified (licence file, maintenance, vulnerabilities) before adoption.
 - Child-safe AI mode excludes providers that may train on prompts (see `docs/CHILD_SAFETY_AND_PRIVACY.md`).
+
+## ADR-022: Study rooms use polling, not websockets (A10)
+Rooms refresh chat every 3 s, board 5 s and notes on save, only while the tab is visible. Shared notes use a version number: a stale save gets 409 with the current text rather than silently overwriting. Reason: rooms are small (up to 12), it needs no extra service, it works behind any proxy and is easy to test. Yjs/WebSocket CRDT editing, LiveKit/Jitsi voice and a freehand canvas are deferred until polling is shown to be a problem (KI-063). Self-hosted realtime is not free to run, so that decision needs real usage numbers.

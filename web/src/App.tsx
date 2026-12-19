@@ -35,6 +35,9 @@ const CurriculumPage = lazy(() => import('./pages/CurriculumPage').then((m) => (
 const StudyPlanPage = lazy(() => import('./pages/StudyPlanPage').then((m) => ({ default: m.StudyPlanPage })));
 const GamesPage = lazy(() => import('./pages/GamesPage').then((m) => ({ default: m.GamesPage })));
 const LibraryPage = lazy(() => import('./pages/LibraryPage').then((m) => ({ default: m.LibraryPage })));
+const RoomsPage = lazy(() => import('./pages/RoomsPage').then((m) => ({ default: m.RoomsPage })));
+const RoomPage = lazy(() => import('./pages/RoomPage').then((m) => ({ default: m.RoomPage })));
+const VisualsPage = lazy(() => import('./pages/VisualsPage').then((m) => ({ default: m.VisualsPage })));
 const InsightsPage = lazy(() => import('./pages/InsightsPage').then((m) => ({ default: m.InsightsPage })));
 const AppearancePage = lazy(() => import('./pages/AppearancePage').then((m) => ({ default: m.AppearancePage })));
 const LearnerProfilePage = lazy(() => import('./pages/LearnerProfilePage').then((m) => ({ default: m.LearnerProfilePage })));
@@ -84,6 +87,9 @@ export function App() {
           <Route path="/study-plan" element={<StudyPlanPage />} />
           <Route path="/games" element={<GamesPage />} />
           <Route path="/library" element={<LibraryPage />} />
+          <Route path="/visuals" element={<VisualsPage />} />
+          <Route path="/rooms" element={<RoomsPage />} />
+          <Route path="/rooms/:id" element={<RoomPage />} />
           <Route path="/insights" element={<InsightsPage />} />
           <Route path="/curriculum" element={<CurriculumPage />} />
           <Route path="/companion" element={<CompanionPage />} />

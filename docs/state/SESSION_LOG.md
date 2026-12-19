@@ -114,3 +114,6 @@ V19, `Scales`/`Tips`/`InsightsController`, `/insights` page, Today nudge card. S
 
 ## 2026-12-20 - ALIVE A9 (resource discovery)
 V20, `ResourceSources`/`DiscoveryController` (note: `ResourceController` already existed in `common`; do not reuse the name), `/library` page, fake source server. ResourceSourcesTest 9/9; live API against the fake sources (dedupe by DOI, free filter, type filter, caching, validation, library CRUD, link check ok/flagged/unverified, AI order/compare with fake LLM, child curated-only, isolation) pass; browser + axe pass after fixing a badge contrast failure. Fixed: text[] column serialised as a JDBC array (500). CI schemaVersion 20. A8 push fbe568f CI: check `gh run list`.
+
+## 2026-12-20 - ALIVE A10 (study rooms)
+V21, `rooms/RoomController`, `/rooms`, `/rooms/:id`, `/visuals`. Live API checks (membership isolation, child approval rules, scrub and crisis support, note conflicts, mute/promote/permissions, report/block, silent rooms, rate limit, AI with and without model, private AI idea) pass. Two-browser test (owner and member, polling sync, mute, report, block) + axe pass. Found: ApiException cannot carry a body, so the 409 notes reply uses ResponseEntity. CI schemaVersion 21. A9 CI: check `gh run list`.
