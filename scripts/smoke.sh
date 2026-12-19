@@ -300,7 +300,7 @@ get story/gaps | jq -e '(.tasksWithoutWhy|map(.id)|index("'"$ST"'"))==null' >/de
 get "search?q=Home%20office" | jq -e '[.[]|.type]|index("place")!=null' >/dev/null || { echo "place search failed"; exit 1; }
 
 # ---- B7: AI gateway (uses a local fake OpenAI-compatible server; no real provider or key is touched)
-FAKE_PORT=${FAKE_LLM_PORT:-9911}; python3 "$(dirname "$0")/fake_llm.py" "$FAKE_PORT" & FAKE_PID=$!; trap 'kill $FAKE_PID 2>/dev/null || true' EXIT; sleep 1
+FAKE_PORT=${FAKE_LLM_PORT:-9911}; FH=${FAKE_LLM_HOST:-127.0.0.1}; python3 "$(dirname "$0")/fake_llm.py" "$FAKE_PORT" "${FAKE_LLM_BIND:-127.0.0.1}" & FAKE_PID=$!; trap 'kill $FAKE_PID 2>/dev/null || true' EXIT; sleep 1
 AIU="$BASE/api/v1/me/ai"; aj() { curl -s -H "$(auth "$TA")" -H 'Content-Type: application/json' "$@"; }
 aj "$AIU/catalog" | jq -e '(map(.id)|index("groq")!=null) and (map(.id)|index("ollama")!=null) and (map(select(.tier=="free"))|length>=5)' >/dev/null || { echo "catalog wrong"; exit 1; }
 aj "$AIU" | jq -e '.enabled==false' >/dev/null || { echo "AI must default to off"; exit 1; }
@@ -312,9 +312,9 @@ aj -X POST "$W/ai/chat" -d '{"message":"what is due"}' | jq -e '.ok==false and (
 [ "$(aj -o /dev/null -w '%{http_code}' -X POST "$AIU/providers" -d '{"preset":"custom","tier":"local","baseUrl":"http://169.254.169.254/v1","apiKey":"k"}')" = 400 ] || { echo "metadata url allowed"; exit 1; }
 [ "$(aj -o /dev/null -w '%{http_code}' -X POST "$AIU/providers" -d '{"preset":"custom","tier":"free","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/good/v1","apiKey":"k"}')" = 400 ] || { echo "http non-local url allowed"; exit 1; }
 [ "$(aj -o /dev/null -w '%{http_code}' -X POST "$AIU/providers" -d '{"preset":"groq"}')" = 400 ] || { echo "keyless groq accepted"; exit 1; }
-PBAD=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Limited","tier":"local","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/bad/v1","apiKey":"secret-key-1111","model":"m1","priority":10}' | jq -r .id)
-PAUTH=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Wrong key","tier":"local","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/auth/v1","apiKey":"secret-key-2222","model":"m2","priority":15}' | jq -r .id)
-PGOOD=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Works","tier":"local","baseUrl":"http://127.0.0.1:'$FAKE_PORT'/good/v1","apiKey":"secret-key-3333","priority":20}' | jq -r .id)
+PBAD=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Limited","tier":"local","baseUrl":"http://'$FH':'$FAKE_PORT'/bad/v1","apiKey":"secret-key-1111","model":"m1","priority":10}' | jq -r .id)
+PAUTH=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Wrong key","tier":"local","baseUrl":"http://'$FH':'$FAKE_PORT'/auth/v1","apiKey":"secret-key-2222","model":"m2","priority":15}' | jq -r .id)
+PGOOD=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Works","tier":"local","baseUrl":"http://'$FH':'$FAKE_PORT'/good/v1","apiKey":"secret-key-3333","priority":20}' | jq -r .id)
 aj "$AIU/providers" | jq -e 'tostring|contains("secret-key")|not' >/dev/null || { echo "API key leaked in provider list"; exit 1; }
 aj "$AIU/providers" | jq -e '(map(select(.name=="Works"))[0].keyHint=="…3333") and (map(select(.name=="Works"))[0].model=="llama-3.3-70b-instruct")' >/dev/null || { echo "model auto-pick or key hint wrong"; exit 1; }
 aj "$AIU/providers/$PGOOD/models" | jq -e 'index("fake-small")!=null' >/dev/null || { echo "model list failed"; exit 1; }

@@ -22,4 +22,4 @@ class H(BaseHTTPRequestHandler):
         else: text = "You have records to look at [1]."
         self._send(200, {"choices": [{"message": {"content": text}}], "usage": {"prompt_tokens": 20, "completion_tokens": 8}})
 
-HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+HTTPServer((sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1", int(sys.argv[1])), H).serve_forever()

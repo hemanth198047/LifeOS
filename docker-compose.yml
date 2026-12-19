@@ -20,6 +20,8 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the backend reach Ollama or another local model on the host
     depends_on:
       db:
         condition: service_healthy
