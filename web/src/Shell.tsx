@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
@@ -18,6 +18,13 @@ const NAV = [
   { to: '/tasks', label: 'Tasks', icon: IconChecklist },
   { to: '/calendar', label: 'Calendar', icon: IconCalendar },
   { to: '/planner', label: 'Planner', icon: IconLayoutList },
+  { to: '/projects', label: 'Projects', icon: IconFolders },
+  { to: '/goals', label: 'Goals', icon: IconTarget },
+  { to: '/vision', label: 'Vision', icon: IconSparkles },
+  { to: '/habits', label: 'Habits', icon: IconFlame },
+  { to: '/routines', label: 'Routines', icon: IconListCheck },
+  { to: '/focus', label: 'Focus', icon: IconClockPlay },
+  { to: '/time', label: 'Time', icon: IconStopwatch },
   { to: '/life-areas', label: 'Life Areas', icon: IconCategory },
 ];
 

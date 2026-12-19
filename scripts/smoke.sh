@@ -92,4 +92,67 @@ ok=0; for i in $(seq 1 24); do
 [ "$ok" = 1 ] || { echo "reminder notification never generated"; exit 1; }
 sleep 35
 [ "$(j -H "$(auth "$TA")" "$BASE/api/v1/me/notifications" | jq '[.items[]|select(.title=="Reminder probe")]|length')" = 1 ] || { echo "reminder duplicated"; exit 1; }
+
+# ---- Batch 4: projects, goals, vision, habits, routines, focus, time ----
+patch() { j -H "$(auth "$TA")" -X PATCH "$W/$1" -d "$2"; }
+put() { j -H "$(auth "$TA")" -X PUT "$W/$1" -d "$2"; }
+P=$(post projects '{"name":"Kitchen renovation","status":"active","startDate":"2030-01-01","targetDate":"2030-06-30","budget":5000}' | jq -r .id)
+PT=$(post tasks '{"title":"Pick tiles","estimateMinutes":90}' | jq -r .id)
+post "projects/$P/tasks/$PT" >/dev/null
+post "projects/$P/milestones" '{"title":"Demolition done","dueDate":"2030-02-01"}' >/dev/null
+post "projects/$P/entries" '{"kind":"risk","title":"Permit delay","severity":3}' >/dev/null
+get "projects/$P" | jq -e '.taskCount==1 and .milestoneCount==1 and (.entries|length)==1 and .health=="green"' >/dev/null || { echo "project detail wrong"; exit 1; }
+P2=$(post projects '{"name":"Follow-up"}' | jq -r .id)
+post "projects/$P2/dependencies/$P" >/dev/null
+[ "$(status "projects/$P/dependencies/$P2")" = 409 ] || { echo "project dependency cycle accepted"; exit 1; }
+get "projects/workload" | jq -e '.openMinutes>=90' >/dev/null || { echo "workload wrong"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/projects/$P")" = 404 ] || { echo "project isolation failure"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/projects" -d '{"name":"x","status":"bogus"}')" = 400 ] || { echo "bad status not rejected with 400"; exit 1; }
+
+G=$(post goals '{"title":"Run 200 km","horizon":"annual","startValue":0,"targetValue":200,"currentValue":0,"unit":"km"}' | jq -r .id)
+get goals | jq -e --arg g "$G" '.[]|select(.id==$g)|.noActions==true' >/dev/null || { echo "goal without actions not flagged"; exit 1; }
+post "goals/$G/updates" '{"value":50,"note":"first month"}' >/dev/null
+get "goals/$G" | jq -e '.progressPct==25 and (.updates|length)==1' >/dev/null || { echo "goal progress wrong"; exit 1; }
+G2=$(post goals "{\"title\":\"Sub goal\",\"parentId\":\"$G\"}" | jq -r .id)
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X PATCH "$W/goals/$G" -d "{\"parentId\":\"$G2\"}")" = 409 ] || { echo "goal cycle accepted"; exit 1; }
+
+V=$(post vision '{"kind":"dream","title":"Learn to sail","body":"Get a licence"}' | jq -r .id)
+post "vision/$V/convert?to=goal" | jq -e '.kind=="goal"' >/dev/null || { echo "vision convert failed"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/vision" -d '{"kind":"dream","title":"x","imageUrl":"javascript:alert(1)"}')" = 400 ] || { echo "unsafe image url accepted"; exit 1; }
+
+H=$(post habits '{"name":"Read 20 pages","target":1,"period":"day"}' | jq -r .id)
+TODAY=$(date -u +%F)
+for d in 1 2 3; do put "habits/$H/log" "{\"date\":\"$(date -u -d "$d day ago" +%F)\"}" >/dev/null; done
+put "habits/$H/log" "{\"date\":\"$TODAY\"}" | jq -e '.stats.currentStreak>=1 and .todayMet==true' >/dev/null || { echo "habit streak wrong"; exit 1; }
+get habits | jq -e '.[0].stats.longestStreak>=1 and (.[0].stats.message|length)>0' >/dev/null || { echo "habit stats missing"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X PUT "$W/habits/$H/log" -d '{"date":"2099-01-01"}')" = 400 ] || { echo "future habit log accepted"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" -H 'Content-Type: application/json' -X PUT "$BASE/api/v1/workspaces/$WS_A/habits/$H/log" -d '{}')" = 404 ] || { echo "habit isolation failure"; exit 1; }
+
+H2=$(post habits '{"name":"Stretch","target":1,"period":"day"}' | jq -r .id)
+R=$(put routines "{\"name\":\"Morning\",\"steps\":[{\"title\":\"Stretch\",\"minutes\":5,\"habitId\":\"$H2\"},{\"title\":\"Plan the day\",\"minutes\":10,\"optional\":true,\"checklist\":[\"top 3\",\"calendar\"]}]}" | jq -r .id)
+get "routines/$R" | jq -e '(.steps|length)==2 and (.steps[1].checklist|length)==2' >/dev/null || { echo "routine steps wrong"; exit 1; }
+S1=$(get "routines/$R" | jq -r '.steps[0].id')
+post "routines/$R/runs" "{\"done\":[\"$S1\"],\"skipped\":[]}" | jq -e '.habitsLogged==1' >/dev/null || { echo "routine run did not log habit"; exit 1; }
+post "routines/$R/duplicate" | jq -e .id >/dev/null || { echo "routine duplicate failed"; exit 1; }
+
+F=$(post focus "{\"mode\":\"pomodoro\",\"plannedMinutes\":25,\"taskId\":\"$PT\"}" | jq -r .id)
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/focus" -d '{"mode":"pomodoro"}')" = 409 ] || { echo "second focus session allowed"; exit 1; }
+get focus/current | jq -e --arg f "$F" '.id==$f' >/dev/null || { echo "focus recovery failed"; exit 1; }
+post "focus/$F/interrupt" '{"note":"phone"}' | jq -e '.interruptions==1' >/dev/null || { echo "interrupt failed"; exit 1; }
+post "focus/$F/end" '{"status":"abandoned"}' | jq -e '.status=="abandoned"' >/dev/null || { echo "focus end failed"; exit 1; }
+get focus/current | jq -e 'length==0' >/dev/null || { echo "focus still running"; exit 1; }
+
+C=$(post time/categories '{"name":"Deep work","productive":true}' | jq -r .id)
+post time/start "{\"taskId\":\"$PT\",\"categoryId\":\"$C\"}" >/dev/null
+get time/running | jq -e '.categoryName=="Deep work"' >/dev/null || { echo "timer not running"; exit 1; }
+post time/start '{"note":"second"}' >/dev/null
+get time/running | jq -e '.note=="second"' >/dev/null || { echo "second timer did not replace first"; exit 1; }
+post time/stop '{}' | jq -e 'has("minutes")' >/dev/null || { echo "stop failed"; exit 1; }
+[ "$(status time/stop)" = 409 ] || { echo "stop with no timer not 409"; exit 1; }
+NOW=$(date -u +%s); S=$(date -u -d "@$((NOW-7200))" +%FT%TZ); E=$(date -u -d "@$((NOW-3600))" +%FT%TZ); S2=$(date -u -d "@$((NOW-5400))" +%FT%TZ); E2=$(date -u -d "@$((NOW-1800))" +%FT%TZ)
+post time/entries "{\"startedAt\":\"$S\",\"endedAt\":\"$E\",\"note\":\"=HYPERLINK(1)\",\"categoryId\":\"$C\"}" >/dev/null
+post time/entries "{\"startedAt\":\"$S2\",\"endedAt\":\"$E2\"}" | jq -e '(.overlaps|length)==1' >/dev/null || { echo "overlap not detected"; exit 1; }
+FROM=$(date -u -d '-1 day' +%FT%TZ); TO=$(date -u -d '+1 day' +%FT%TZ)
+get "time/report?from=$FROM&to=$TO&tz=UTC" | jq -e '.totalMinutes>=60 and (.byCategory|length)>=1' >/dev/null || { echo "time report wrong"; exit 1; }
+curl -fsS -H "$(auth "$TA")" "$W/time/export.csv?from=$FROM&to=$TO" | grep -q "\"'=HYPERLINK" || { echo "csv formula not neutralised"; exit 1; }
 echo "smoke OK"
