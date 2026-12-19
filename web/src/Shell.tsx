@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { AppShell, Burger, Group, NavLink, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 import { NotificationBell } from './components/NotificationBell';
+import { SearchSpotlight, openSearch } from './components/SearchSpotlight';
 import { QuickCapture } from './components/QuickCapture';
 import { logout } from './api';
 import { useWorkspaces } from './workspace';
@@ -24,7 +25,14 @@ const NAV = [
   { to: '/habits', label: 'Habits', icon: IconFlame },
   { to: '/routines', label: 'Routines', icon: IconListCheck },
   { to: '/focus', label: 'Focus', icon: IconClockPlay },
-  { to: '/time', label: 'Time', icon: IconStopwatch },
+  { to: '/time', label: 'Time', icon: IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch },
+  { to: '/notes', label: 'Notes', icon: IconNotebook },
+  { to: '/journal', label: 'Journal', icon: IconBook2 },
+  { to: '/wellbeing', label: 'Wellbeing', icon: IconHeartbeat },
+  { to: '/reviews', label: 'Reviews', icon: IconClipboardCheck },
+  { to: '/analytics', label: 'Analytics', icon: IconChartBar },
+  { to: '/progress', label: 'Progress', icon: IconTrophy },
+  { to: '/templates', label: 'Templates', icon: IconTemplate },
   { to: '/life-areas', label: 'Life Areas', icon: IconCategory },
 ];
 
@@ -44,6 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Title order={4} c="indigo.6">LifeOS</Title>
           </Group>
           <Group>
+            <Button variant="default" size="xs" leftSection={<IconSearch size={14} />} onClick={openSearch} aria-label="Search (Ctrl+K)">Search</Button>
             <NotificationBell />
             <Button size="xs" leftSection={<IconPlus size={14} />} onClick={openCapture} aria-keyshortcuts="q">Capture</Button>
             <Select aria-label="Workspace" size="xs" w={180} allowDeselect={false}
@@ -54,12 +63,12 @@ export function Shell({ children }: { children: ReactNode }) {
       </AppShell.Header>
       <AppShell.Navbar p="sm">
         {NAV.map((n) => (
-          <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={pathname === n.to}
+          <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)}
             leftSection={<n.icon size={18} />} onClick={() => opened && toggle()} />
         ))}
         <Text size="xs" c="dimmed" mt="auto" p="xs">More modules arrive in upcoming batches.</Text>
       </AppShell.Navbar>
-      <AppShell.Main>{children}<QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
+      <AppShell.Main>{children}<SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
     </AppShell>
   );
 }

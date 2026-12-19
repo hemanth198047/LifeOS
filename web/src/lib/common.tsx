@@ -16,3 +16,10 @@ export function useTaskOptions() {
   const q = useList<{ id: string; title: string; status: string }[]>('tasks', '/tasks?view=all');
   return (q.data ?? []).filter((t) => t.status !== 'done' && t.status !== 'cancelled').map((t) => ({ value: t.id, label: t.title }));
 }
+
+/** Authenticated download saved as a file in the browser. */
+export async function saveFile(path: string, filename: string, mime = 'text/plain') {
+  const { download } = await import('../api');
+  const t = await download(path); const u = URL.createObjectURL(new Blob([t], { type: mime }));
+  const a = document.createElement('a'); a.href = u; a.download = filename.replace(/[^\p{L}\p{N} ._-]/gu, '_'); a.click(); URL.revokeObjectURL(u);
+}

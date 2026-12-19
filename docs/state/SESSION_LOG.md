@@ -34,3 +34,10 @@
 **Process fix:** the B3 doc update accidentally emptied `docs/state/PROJECT_STATE.md` (file opened for write before it was read). Restored from git history and updated in this batch. Doc edits now read first, then write.
 **Known gaps:** see IMPLEMENTATION_TRACKER B4 notes.
 **Next:** B5.
+
+## Session 1 (cont. 6) — batch B5
+**Done:** time-zone fix (UserZone) and habit streak-start fix; Flyway V6; notes, journal, wellbeing, reviews, analytics, progress/rewards, search, templates backends; habit/routine reminder delivery; web pages (Notes with Tiptap, Journal, Wellbeing with charts, Reviews, Analytics, Progress, Templates, Ctrl/Cmd+K spotlight); route-level lazy loading; smoke script extended; CI schema check bumped to 6.
+**Verification:** real PostgreSQL 16 sandbox: V6 applied on top of V5 data; full smoke (B1-B5) passed after fixing a reward-claim lock query; habit reminder checked manually. Web build OK.
+**Known gaps:** see IMPLEMENTATION_TRACKER B5 notes, KI-014, KI-015.
+**Next:** B6 (needs file-upload infrastructure: volume, multipart limits, nginx body size).
+

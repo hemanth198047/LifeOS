@@ -75,3 +75,21 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B4-08 | Time tracking: one running timer, manual entries, categories (productive flag, billable default, weekly budget), overlap warnings, idle discard, task actual-minutes sync, reports (category/project/day/timesheet/estimate vs actual/budgets/leakage/focus/calendar busy), CSV export with formula neutralisation | Implemented | No automatic/device tracking (by design: must be opt-in); calendar-based entry creation not built |
 | B4-09 | Generic whitelist CRUD helper (`common/Crud`) + DB constraint violations mapped to 400/409 | Implemented | |
 | B4-10 | Smoke script extended for all B4 modules | Implemented | Passed locally against real Postgres; CI to confirm |
+
+## Batch B5 items (Implemented, not Tested)
+| ID | Item | Status | Notes |
+|---|---|---|---|
+| B5-01 | Flyway V6 (notes, folders, tags/links/refs/versions, journal, wellness, wheel snapshots, reviews, user settings, rewards, saved searches, custom templates) | Implemented | Applied on top of existing V5 data on a real PostgreSQL 16 (upgrade path exercised) |
+| B5-02 | Time-zone fix: `UserZone` (planning prefs, else user, else UTC) used for habit/routine/journal/review/analytics day boundaries; existing prefs seeded from user zone; streak start fix | Implemented | Fixes a defect found while reviewing B4 |
+| B5-03 | Notes: folders (cycle-checked), rich text (Mantine Tiptap), server-side HTML sanitising (jsoup), `[[Title]]` backlinks, tags, pin, lock, version history (restore), daily note, meeting kind, duplicate, archive, links to tasks/goals/projects, Markdown import/export, full-text search | Implemented | No graph view UI (API `/notes/graph` only); attachments arrive with B6 file storage |
+| B5-04 | Journal: private per user (not workspace-shared), kinds, mood, hide-content flag (excluded from search), prompts, on-this-day, calendar API, Markdown export | Implemented | Hidden entries are not encrypted at rest (see KI-014) |
+| B5-05 | Wellbeing: configurable metrics (10 defaults), daily logging with range validation, trends, descriptive associations, Wheel of Life snapshots + radar chart | Implemented | Descriptive only; no medical claims |
+| B5-06 | Reviews: 16 kinds, prepared data from your own records, guided questions, drafts, search, findings to tasks | Implemented | |
+| B5-07 | Analytics: tasks, priorities, deadlines, estimate vs actual, focus, time by category, habit consistency, routines, mood/energy/stress; CSV export | Implemented | Charts via Mantine Charts |
+| B5-08 | Progress/rewards: derived XP, level, achievements, personal records, user-defined rewards claimed with points; off by default | Implemented | No streak-loss penalties by design |
+| B5-09 | Universal search + Ctrl/Cmd+K spotlight, saved searches API | Implemented | Keyword + prefix + trigram only; semantic search in B7 |
+| B5-10 | Template library: 16 built-in + custom, instantiate into real records | Implemented | |
+| B5-11 | Habit and routine reminder delivery (idempotent per item/day, skips logged days and pauses, honours quiet hours) | Implemented | Closes KI-012 |
+| B5-12 | Web: route-level lazy loading for all pages except Today (main bundle 2.8 MB to 0.9 MB minified) | Implemented | |
+| B5-13 | Smoke script extended for all B5 modules incl. sanitising, backlinks, locking, journal privacy, search isolation, rewards guard | Implemented | Passed locally against real Postgres; CI to confirm |
+

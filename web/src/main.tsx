@@ -7,6 +7,9 @@ import { BrowserRouter } from 'react-router-dom';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import '@mantine/dates/styles.css';
+import '@mantine/tiptap/styles.css';
+import '@mantine/charts/styles.css';
+import '@mantine/spotlight/styles.css';
 import { App } from './App';
 
 // Palette from master prompt section 46 (starting palette).

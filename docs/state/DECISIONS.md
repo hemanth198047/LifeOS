@@ -41,3 +41,16 @@ The authoring sandbox has PostgreSQL 16 server binaries but no pgvector; a stub 
 
 ## ADR-014 Whitelist CRUD helper for plain resources (accepted)
 `common/Crud` builds inserts/updates from declared `column:sqltype` lists and binds text with SQL casts, so Postgres validates dates/uuids/numerics and violations become 400/409 via `ApiExceptionHandler`. Used for B4 resources with simple fields; domain-heavy modules (tasks, calendar, planner) keep dedicated services.
+
+## ADR-015 User time zone as the day boundary (accepted)
+Anything keyed by "a day" for a person (habit logs, routine runs, journal date, reviews, analytics buckets, reminders) uses `common/UserZone`: planning prefs zone, else the user's zone, else UTC. Server time zone is never used.
+
+## ADR-016 Journal privacy (accepted)
+Journal entries are scoped by `user_id`, not just workspace, so workspace admins and members never see them. "Hidden" entries return an empty body unless explicitly revealed and are excluded from search. They are not encrypted at rest yet (KI-014). The AI gateway (B7) must not read journal content unless the user opts in per feature.
+
+## ADR-017 Rich text storage and sanitising (accepted)
+Notes store HTML from Tiptap plus a plain-text copy for search. All HTML is sanitised server-side with jsoup (relaxed safelist, images removed, forced `rel=noopener noreferrer nofollow`) on every write, regardless of what the client sends. Search uses Postgres tsvector + GIN with pg_trgm for title fuzziness; semantic search is B7.
+
+## ADR-018 Gamification is derived and opt-in (accepted)
+XP, level and achievements are computed from existing records (no separate ledger to cheat or lose); points spent are the only stored state (`reward_claims`). Off by default; no loss mechanics. Claims are serialised per user.
+

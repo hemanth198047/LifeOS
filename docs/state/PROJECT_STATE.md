@@ -1,15 +1,15 @@
 # Project State (single source for "where are we")
 
-_Last updated: 2026-12-19 (session 1, batch B4 done)_
+_Last updated: 2026-12-19 (session 1, batch B5 done)_
 
 ## Snapshot
 - Repo: github.com/hemanth198047/LifeOS, branch `main`. Everything is pushed to `main` at the end of each session.
 - Phase: **P1 in progress.** Foundation + infra done; research and design docs next.
-- Verified features: **0** (no test phase yet, by design). Implemented: auth/workspaces, inbox/tasks, calendar/planner/reminders, projects/goals/vision/habits/routines/focus/time (see tracker).
+- Verified features: **0** (no test phase yet, by design). Implemented: auth/workspaces, inbox/tasks, calendar/planner/reminders, projects/goals/vision/habits/routines/focus/time, notes/journal/wellbeing/reviews/analytics/progress/search/templates (see tracker).
 - Runnable: `./lifeos up` brings up db + backend + web; CI runs the full smoke script against that stack on every push.
 
 ## Working mode
-Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1, B2, B3, B4 Implemented; **next: B5** (notes/PKM, journaling, wellbeing, reviews, analytics, gamification, search + command palette, templates). Research docs and architecture docs continue in parallel as time allows.
+Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B5 Implemented; **next: B6** (family, relationships, finance, learning, career, documents with file uploads, travel). B7 will need the user to choose an AI provider and supply a key. Research docs and architecture docs continue in parallel as time allows.
 
 ## Next actions (ordered)
 1. (Done) CI green: compose stack verified on Linux. Add Windows/macOS CI jobs for the CLI later (KI-003).
