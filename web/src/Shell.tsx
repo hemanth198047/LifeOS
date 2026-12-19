@@ -10,6 +10,7 @@ import { NotificationBell } from './components/NotificationBell';
 import { SearchSpotlight, openSearch } from './components/SearchSpotlight';
 import { QuickCapture } from './components/QuickCapture';
 import { logout } from './api';
+import { Logo } from './components/Logo';
 import { useWorkspaces } from './workspace';
 
 // Only implemented destinations are listed (no dead links). More arrive per docs/DEVELOPMENT_BATCHES.md.
@@ -61,7 +62,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Group h="100%" px="md" justify="space-between">
           <Group>
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
-            <Title order={4} c="indigo.6" visibleFrom="xs">LifeOS</Title>
+            <Logo height={30} />
           </Group>
           <Group gap="xs" wrap="nowrap">
             <Button visibleFrom="sm" variant="default" size="xs" leftSection={<IconSearch size={14} />} onClick={openSearch} aria-label="Search (Ctrl+K)">Search</Button>

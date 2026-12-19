@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Anchor, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Anchor, Button, Container, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { ApiError, login, register } from '../api';
+import { Logo } from '../components/Logo';
 
 export function AuthPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -30,7 +31,7 @@ export function AuthPage() {
 
   return (
     <Container size={420} my={80}>
-      <Title ta="center" c="indigo.6">LifeOS</Title>
+      <Group justify="center" mb="xs"><Logo height={72} /></Group>
       <Text c="dimmed" ta="center" mb="lg">Organize Your Day. Transform Your Life.</Text>
       <Paper withBorder p="xl" radius="md">
         <form onSubmit={form.onSubmit(submit)}>

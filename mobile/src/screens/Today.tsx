@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 import { Appbar, Banner, Button, Card, Checkbox, Chip, Dialog, FAB, List, Portal, Text, TextInput } from 'react-native-paper';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
@@ -22,7 +22,7 @@ export function TodayScreen({ navigation }: any) {
   const toggleHabit = async (hid: string, done: boolean) => { const id = `${hid}|${today()}`; if (done) await store.remove('habit_logs', id); else await store.create('habit_logs', { habit_id: hid, log_date: today(), value: 1 }, id); };
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header><Appbar.Content title="Today" subtitle={new Date().toDateString()} />
+      <Appbar.Header><Image source={require('../../assets/splash-icon.png')} style={{ width: 36, height: 36, marginLeft: 12 }} accessibilityLabel="LifeOS" /><Appbar.Content title="Today" subtitle={new Date().toDateString()} />
         {signedIn && <Appbar.Action icon={syncing ? 'sync' : 'cloud-sync-outline'} accessibilityLabel="Sync now" onPress={async () => setMsg((await syncNow()) ?? 'Up to date')} />}</Appbar.Header>
       <ScrollView contentContainerStyle={{ paddingBottom: 96 }}>
         <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>
