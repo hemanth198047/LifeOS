@@ -54,3 +54,15 @@ Notes store HTML from Tiptap plus a plain-text copy for search. All HTML is sani
 ## ADR-018 Gamification is derived and opt-in (accepted)
 XP, level and achievements are computed from existing records (no separate ledger to cheat or lose); points spent are the only stored state (`reward_claims`). Off by default; no loss mechanics. Claims are serialised per user.
 
+## ADR-019 Family members are records, not app users (accepted)
+Household members (children, relatives) are plain records in a workspace. Adults who should share the household calendar/tasks join the workspace as normal members with a role. Personal modules (journal, finance, documents, contacts, learning, career) are scoped to their owner and are never readable through the family workspace.
+
+## ADR-020 Story model: Who / What / When / Where / Why / How, and linked concepts (accepted, user directive 2026-12-19)
+Every meaningful record should answer the six questions and be linkable to others so the app tells a story (for example: a goal is the WHY, a project is the HOW, tasks are the WHAT, people are the WHO, places are the WHERE, dates are the WHEN).
+Implementation plan (batch B6S, right after B6 and before B7):
+1. A universal `entity_links(from_type, from_id, to_type, to_id, relation, note)` table, workspace scoped, with owner checks so a link can never point to a record the user cannot read (personal records only link within the owner's own data).
+2. A `places` table (Where) and `people` linking through contacts/family members (Who). Existing date fields supply When.
+3. A "Story" API returning the linked graph around any record, grouped by the six questions, plus a Story panel in the UI on every detail view and a "Link to..." picker (reuse the search endpoint).
+4. Capture and review flows ask the six questions where they apply (quick capture adds optional who/where/why; reviews and journal prompts reference linked records).
+5. New modules built from now on expose the six facets where natural. AI (B7) uses the link graph as context for retrieval and explanations.
+

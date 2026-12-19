@@ -10,6 +10,7 @@
 | B4 | Projects, goals, vision board, habits, routines, focus timer, time tracking (§16-22) | Implemented (not Tested) — deferred: see IMPLEMENTATION_TRACKER B4 |
 | B5 | Notes/PKM, journaling, wellbeing, reviews, analytics, gamification, search + command palette, templates (§23-25, §37-41) | Implemented (not Tested) — see IMPLEMENTATION_TRACKER B5 |
 | B6 | Family, relationships, finance, learning, career, documents, travel (§26-32) | Planned |
+| B6S | Story layer: universal links, places, Story panel, Who/What/When/Where/Why/How across modules (ADR-020) | Planned (user directive 2026-12-19) |
 | B7 | AI gateway, RAG, memory, agents, assistant UI, automation engine (§33-35, §64-99) | Planned |
 | B8 | Offline-first sync, PWA, import/export, integrations, mobile app (Expo) (§5, §42-44) | Planned |
 | B9 | Admin tools, feature flags/entitlements, security hardening, i18n/RTL/a11y polish, deployment docs (§50-53, §56) | Planned |

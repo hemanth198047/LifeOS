@@ -43,3 +43,7 @@ Act as a professional technical project manager + engineering team: track everyt
 
 ## Status snapshot
 See `docs/state/PROJECT_STATE.md` (single source for "where are we").
+
+## Standing directive: story model
+Build and revamp the app around Who / What / When / Where / Why / How and link concepts to one another so the data tells a meaningful story (ADR-020, batch B6S). New features should expose the six facets and links where natural.
+
