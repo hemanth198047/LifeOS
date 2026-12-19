@@ -19,17 +19,23 @@ import org.springframework.web.bind.annotation.*;
 public class HabitController {
     static final List<String> COLS = List.of("name:text", "description:text", "direction:text", "measure:text", "unit:text", "target:numeric", "period:text", "times_per_period:int",
         "schedule_days:text", "grp:text", "stack_after_id:uuid", "reminder_time:time", "difficulty:smallint", "notes:text", "life_area_id:uuid");
-    private final JdbcClient jdbc; private final WorkspaceService workspaces;
-    public HabitController(JdbcClient jdbc, WorkspaceService workspaces) { this.jdbc = jdbc; this.workspaces = workspaces; }
+    private final JdbcClient jdbc; private final WorkspaceService workspaces; private final app.lifeos.common.UserZone zones;
+    public HabitController(JdbcClient jdbc, WorkspaceService workspaces, app.lifeos.common.UserZone zones) { this.jdbc = jdbc; this.workspaces = workspaces; this.zones = zones; }
 
-    private ZoneId zone(UUID u) { try { return ZoneId.of(jdbc.sql("select timezone from planning_prefs where user_id = ?").param(u).query(String.class).optional().orElse("UTC")); } catch (Exception e) { return ZoneOffset.UTC; } }
+    private ZoneId zone(UUID u) { return zones.of(u); }
     private LocalDate today(UUID u, String date) { return date != null ? LocalDate.parse(date) : LocalDate.now(zone(u)); }
 
-    private Def def(Map<String, Object> h) {
+    private Def def(Map<String, Object> h) { return def(h, Map.of()); }
+    /** Streaks start at the habit's creation day or its earliest log, whichever is earlier (so backfilled history counts). */
+    private Def def(Map<String, Object> h, Map<LocalDate, BigDecimal> logs) {
         String sd = (String) h.get("schedule_days");
         Set<DayOfWeek> days = sd == null || sd.isBlank() ? null : Arrays.stream(sd.split(",")).map(s -> Arrays.stream(DayOfWeek.values()).filter(d -> d.name().startsWith(s.trim())).findFirst().orElseThrow()).collect(Collectors.toSet());
         return new Def((String) h.get("direction"), (BigDecimal) h.get("target"), (String) h.get("period"), ((Number) h.get("times_per_period")).intValue(), days,
-            ((java.sql.Timestamp) h.get("created_at")).toInstant().atZone(ZoneOffset.UTC).toLocalDate(), ((Number) h.get("difficulty")).intValue());
+            start(h, logs), ((Number) h.get("difficulty")).intValue());
+    }
+    private LocalDate start(Map<String, Object> h, Map<LocalDate, BigDecimal> logs) {
+        LocalDate c = ((java.sql.Timestamp) h.get("created_at")).toInstant().atZone(ZoneOffset.UTC).toLocalDate();
+        return logs.keySet().stream().min(Comparator.naturalOrder()).filter(d -> d.isBefore(c)).orElse(c);
     }
     private List<Range> pauses(UUID u, UUID habit) {
         return jdbc.sql("select from_date, to_date from habit_pauses where user_id = ? and (habit_id is null or habit_id = ?)").param(u).param(habit).query().listOfRows().stream()
@@ -48,9 +54,9 @@ public class HabitController {
         List<Map<String, Object>> out = new ArrayList<>();
         for (var h : raw) {
             UUID id = (UUID) h.get("id");
-            var lg = logs(id, today.minusYears(2)); var st = HabitStats.compute(def(h), lg, pauses(u, id), today);
+            var lg = logs(id, today.minusYears(2)); var st = HabitStats.compute(def(h, lg), lg, pauses(u, id), today);
             var m = new LinkedHashMap<>(Crud.rows(List.of(h)).get(0));
-            m.remove("userId"); m.put("todayValue", lg.get(today)); m.put("todayMet", HabitStats.met(def(h), lg.get(today))); m.put("stats", st);
+            m.remove("userId"); m.put("todayValue", lg.get(today)); m.put("todayMet", HabitStats.met(def(h, lg), lg.get(today))); m.put("stats", st);
             m.put("pausedToday", pauses(u, id).stream().anyMatch(r -> r.from().compareTo(today) <= 0 && r.to().compareTo(today) >= 0));
             out.add(m);
         }
@@ -90,7 +96,7 @@ public class HabitController {
         var raw = jdbc.sql("select * from habits where workspace_id = ? and user_id = ? order by created_at").param(ws).param(u).query().listOfRows();
         LocalDate today = today(u, date); List<Map<String, Object>> out = new ArrayList<>();
         for (var h : raw) { UUID id = (UUID) h.get("id"); var lg = logs(id, today.minusYears(2)); var m = new LinkedHashMap<>(Crud.rows(List.of(h)).get(0)); m.remove("userId");
-            m.put("todayValue", lg.get(today)); m.put("todayMet", HabitStats.met(def(h), lg.get(today))); m.put("stats", HabitStats.compute(def(h), lg, pauses(u, id), today)); out.add(m); }
+            m.put("todayValue", lg.get(today)); m.put("todayMet", HabitStats.met(def(h, lg), lg.get(today))); m.put("stats", HabitStats.compute(def(h, lg), lg, pauses(u, id), today)); out.add(m); }
         return out;
     }
 

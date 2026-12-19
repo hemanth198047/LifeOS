@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/workspaces/{ws}/routines")
 public class RoutineController {
-    private final JdbcClient jdbc; private final WorkspaceService workspaces;
-    public RoutineController(JdbcClient jdbc, WorkspaceService workspaces) { this.jdbc = jdbc; this.workspaces = workspaces; }
+    private final JdbcClient jdbc; private final WorkspaceService workspaces; private final app.lifeos.common.UserZone zones;
+    public RoutineController(JdbcClient jdbc, WorkspaceService workspaces, app.lifeos.common.UserZone zones) { this.jdbc = jdbc; this.workspaces = workspaces; this.zones = zones; }
 
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> steps(UUID routine) {
@@ -90,7 +90,7 @@ public class RoutineController {
     @Transactional
     Map<String, Object> finish(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable UUID id, @RequestBody Map<String, Object> b) {
         UUID u = uid(j); workspaces.requireRole(ws, u, "member"); own(ws, u, id);
-        LocalDate date = b.get("date") == null ? LocalDate.now() : LocalDate.parse(b.get("date").toString());
+        LocalDate date = b.get("date") == null ? zones.today(u) : LocalDate.parse(b.get("date").toString());
         Set<UUID> valid = new HashSet<>(jdbc.sql("select id from routine_steps where routine_id = ?").param(id).query(UUID.class).list());
         List<UUID> done = ids(b.get("done"), valid), skipped = ids(b.get("skipped"), valid);
         UUID run = jdbc.sql("insert into routine_runs(routine_id, user_id, run_date, finished_at, steps_done, steps_total, skipped) values (?,?,?,now(),?,?,?) returning id")

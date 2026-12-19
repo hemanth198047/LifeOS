@@ -155,4 +155,60 @@ post time/entries "{\"startedAt\":\"$S2\",\"endedAt\":\"$E2\"}" | jq -e '(.overl
 FROM=$(date -u -d '-1 day' +%FT%TZ); TO=$(date -u -d '+1 day' +%FT%TZ)
 get "time/report?from=$FROM&to=$TO&tz=UTC" | jq -e '.totalMinutes>=60 and (.byCategory|length)>=1' >/dev/null || { echo "time report wrong"; exit 1; }
 curl -fsS -H "$(auth "$TA")" "$W/time/export.csv?from=$FROM&to=$TO" | grep -q "\"'=HYPERLINK" || { echo "csv formula not neutralised"; exit 1; }
+
+WS_B=$(j -H "$(auth "$TB")" "$BASE/api/v1/workspaces" | jq -r '.[0].id')
+# ---------- B5: notes, journal, wellbeing, reviews, search, templates, progress ----------
+N=$(post notes '{"title":"Plan","body":"<p>Hello <b>world</b></p><script>alert(1)</script><img src=x onerror=alert(1)><a href=\"javascript:alert(1)\">x</a> see [[Ideas]]"}' | jq -r .id)
+get "notes/$N" | jq -e '(.body|test("script|onerror|javascript:")|not) and (.body|test("world"))' >/dev/null || { echo "note HTML not sanitised"; exit 1; }
+N2=$(post notes '{"title":"Ideas","body":"<p>Some ideas</p>"}' | jq -r .id)
+patch "notes/$N" '{"body":"<p>Plan v2 [[Ideas]]</p>"}' >/dev/null
+get "notes/$N2" | jq -e '(.backlinks|length)==1' >/dev/null || { echo "backlink missing"; exit 1; }
+patch "notes/$N" '{"locked":true}' >/dev/null
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X PATCH "$W/notes/$N" -d '{"body":"<p>x</p>"}')" -ge 400 ] || { echo "locked note was edited"; exit 1; }
+get "notes?q=ideas" | jq -e 'length>=1' >/dev/null || { echo "note search failed"; exit 1; }
+post notes/daily | jq -e .id >/dev/null || { echo "daily note failed"; exit 1; }
+D1=$(post notes/daily | jq -r .id); D2=$(post notes/daily | jq -r .id); [ "$D1" = "$D2" ] || { echo "daily note not idempotent"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/notes/$N")" = 404 ] || { echo "note isolation failure"; exit 1; }
+
+JID=$(post journal '{"kind":"morning","title":"Day","body":"secret thoughts about quokkas","mood":4}' | jq -r .id)
+HID=$(post journal '{"body":"hidden walrus entry","hidden":true}' | jq -r .id)
+get "journal?q=quokkas" | jq -e 'length==1' >/dev/null || { echo "journal search failed"; exit 1; }
+get "journal?q=walrus" | jq -e 'length==0' >/dev/null || { echo "hidden entry searchable"; exit 1; }
+get "journal/$HID" | jq -e '.body==""' >/dev/null || { echo "hidden body leaked"; exit 1; }
+get "journal/$HID?reveal=true" | jq -e '.body|test("walrus")' >/dev/null || { echo "reveal failed"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" "$W/journal/$JID")" = 404 ] || { echo "journal cross-workspace read"; exit 1; }
+curl -fsS -H "$(auth "$TA")" "$W/journal/export.md" | grep -q quokkas || { echo "journal export failed"; exit 1; }
+
+M=$(get wellbeing/metrics | jq -r '.[]|select(.code=="mood").id')
+j -H "$(auth "$TA")" -X PUT "$W/wellbeing/logs" -d "{\"metricId\":\"$M\",\"value\":4}" >/dev/null || { echo "wellness log failed"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X PUT "$W/wellbeing/logs" -d "{\"metricId\":\"$M\",\"value\":9}")" = 400 ] || { echo "out-of-range wellness value accepted"; exit 1; }
+get wellbeing/day | jq -e '[.[]|select(.code=="mood")][0].value==4' >/dev/null || { echo "wellness day wrong"; exit 1; }
+get "wellbeing/trends?days=30" | jq -e 'length>=1' >/dev/null || { echo "trends failed"; exit 1; }
+post wellbeing/wheel '{"scores":{"career":7,"finances":5,"family":8,"relationships":6,"health":4,"learning":6,"recreation":5,"growth":7,"spirituality":5}}' >/dev/null
+get wellbeing/wheel | jq -e '(.snapshots|length)==1' >/dev/null || { echo "wheel snapshot failed"; exit 1; }
+
+get "reviews/prepare?kind=weekly" | jq -e '(.questions|length)>0 and (.data|has("tasksCompleted"))' >/dev/null || { echo "review prepare failed"; exit 1; }
+PS=$(get "reviews/prepare?kind=weekly" | jq -r .periodStart); PE=$(get "reviews/prepare?kind=weekly" | jq -r .periodEnd)
+post reviews "{\"kind\":\"weekly\",\"periodStart\":\"$PS\",\"periodEnd\":\"$PE\",\"answers\":{\"wins\":\"shipped zebra feature\"},\"complete\":true}" >/dev/null
+get "reviews?q=zebra" | jq -e 'length==1' >/dev/null || { echo "review search failed"; exit 1; }
+post reviews/tasks '{"title":"Follow up from review"}' | jq -e .id >/dev/null || { echo "review->task failed"; exit 1; }
+
+post templates/use?id=builtin:project-plan | jq -e '.kind=="project"' >/dev/null || { echo "project template failed"; exit 1; }
+post templates/use?id=builtin:morning-routine | jq -e '.kind=="routine"' >/dev/null || { echo "routine template failed"; exit 1; }
+post templates/use?id=builtin:habit-tracker | jq -e '.kind=="habit"' >/dev/null || { echo "habit template failed"; exit 1; }
+post templates/use?id=builtin:goal-plan | jq -e '.kind=="goal"' >/dev/null || { echo "goal template failed"; exit 1; }
+post templates/use?id=builtin:meeting-notes | jq -e '.kind=="note"' >/dev/null || { echo "note template failed"; exit 1; }
+post templates '{"kind":"note","name":"Mine","payload":{"title":"T","body":"<p>x</p>"}}' | jq -e .id >/dev/null || { echo "custom template failed"; exit 1; }
+
+get "search?q=quokkas" | jq -e '[.[]|.type]|index("journal")!=null' >/dev/null || { echo "global search missed journal"; exit 1; }
+get "search?q=ideas" | jq -e '[.[]|.type]|index("note")!=null' >/dev/null || { echo "global search missed note"; exit 1; }
+curl -fsS -H "$(auth "$TB")" "$BASE/api/v1/workspaces/$WS_B/search?q=quokkas" | jq -e 'length==0' >/dev/null || { echo "search leaked across users"; exit 1; }
+
+get progress | jq -e '.enabled==false' >/dev/null || { echo "gamification not off by default"; exit 1; }
+j -H "$(auth "$TA")" -X PUT "$BASE/api/v1/me/settings" -d '{"gamification":true}' >/dev/null
+get progress | jq -e '.enabled==true and .level>=1' >/dev/null || { echo "progress failed"; exit 1; }
+RW=$(post rewards '{"name":"Coffee out","cost":99999}' | jq -r .id)
+[ "$(status rewards/$RW/claim)" = 409 ] || { echo "reward claim without points allowed"; exit 1; }
+get "analytics/summary" | jq -e 'has("tasksCompletedPerDay") and has("habitConsistency")' >/dev/null || { echo "analytics failed"; exit 1; }
+curl -fsS -H "$(auth "$TA")" "$W/analytics/export.csv" | head -1 | grep -q metric || { echo "analytics csv failed"; exit 1; }
 echo "smoke OK"

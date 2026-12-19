@@ -18,7 +18,7 @@ public class PlannerService {
     public PlannerService(JdbcClient jdbc, EventService events) { this.jdbc = jdbc; this.events = events; }
 
     public Map<String, Object> prefs(UUID user) {
-        jdbc.sql("insert into planning_prefs(user_id) values (?) on conflict do nothing").param(user).update();
+        jdbc.sql("insert into planning_prefs(user_id, timezone) select id, coalesce(timezone, 'UTC') from users where id = ? on conflict do nothing").param(user).update();
         return jdbc.sql("""
             select working_days "workingDays", work_start::text "workStart", work_end::text "workEnd", lunch_start::text "lunchStart", lunch_minutes "lunchMinutes",
                    buffer_minutes "bufferMinutes", max_focus_block_minutes "maxFocusBlockMinutes", max_consecutive_meetings "maxConsecutiveMeetings",

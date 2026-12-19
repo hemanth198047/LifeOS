@@ -63,7 +63,35 @@ public class NotificationService {
                 }
             }
         }
+        created += habitAndRoutineReminders(now);
         return created;
+    }
+
+    /** Habits/routines with a reminder_time: fire at that local time on scheduled days unless already done today. One per (item, local date). */
+    private int habitAndRoutineReminders(Instant now) {
+        int created = 0;
+        var habits = jdbc.sql("select id, workspace_id, user_id, name, reminder_time, schedule_days, period from habits where archived_at is null and reminder_time is not null").query().listOfRows();
+        for (var h : habits) {
+            UUID user = (UUID) h.get("user_id"); var prefs = prefsFor(user); ZoneId z = zone(null, prefs.zone); LocalDate today = now.atZone(z).toLocalDate();
+            if (!"day".equals(h.get("period")) || !onDay((String) h.get("schedule_days"), today)) continue;
+            if (jdbc.sql("select count(*) from habit_logs where habit_id = ? and log_date = ?").param(h.get("id")).param(today).query(Long.class).single() > 0) continue;
+            if (jdbc.sql("select count(*) from habit_pauses where user_id = ? and (habit_id is null or habit_id = ?) and ? between from_date and to_date").param(user).param(h.get("id")).param(today).query(Long.class).single() > 0) continue;
+            Instant fire = today.atTime(((Time) h.get("reminder_time")).toLocalTime()).atZone(z).toInstant();
+            created += emit(now, fire, prefs, user, (UUID) h.get("workspace_id"), "habit_reminder", (String) h.get("name"), "Habit check-in", "habit", (UUID) h.get("id"), "habit:" + h.get("id") + ":" + today);
+        }
+        var routines = jdbc.sql("select id, workspace_id, user_id, name, reminder_time, days from routines where archived_at is null and reminder_time is not null").query().listOfRows();
+        for (var r : routines) {
+            UUID user = (UUID) r.get("user_id"); var prefs = prefsFor(user); ZoneId z = zone(null, prefs.zone); LocalDate today = now.atZone(z).toLocalDate();
+            if (!onDay((String) r.get("days"), today)) continue;
+            Instant fire = today.atTime(((Time) r.get("reminder_time")).toLocalTime()).atZone(z).toInstant();
+            created += emit(now, fire, prefs, user, (UUID) r.get("workspace_id"), "routine_reminder", (String) r.get("name"), "Time for your routine", "routine", (UUID) r.get("id"), "routine:" + r.get("id") + ":" + today);
+        }
+        return created;
+    }
+    private static boolean onDay(String days, LocalDate d) {
+        if (days == null || days.isBlank()) return true;
+        String code = d.getDayOfWeek().name().substring(0, 2);
+        return java.util.Arrays.asList(days.toUpperCase().split("\\s*,\\s*")).contains(code);
     }
 
     private int emit(Instant now, Instant fire, Prefs prefs, UUID user, UUID ws, String kind, String title, String body, String refType, UUID refId, String key) {
@@ -89,7 +117,7 @@ public class NotificationService {
 
     record Prefs(String zone, LocalTime quietStart, LocalTime quietEnd) {}
     private Prefs prefsFor(UUID user) {
-        return jdbc.sql("select timezone, quiet_start, quiet_end from planning_prefs where user_id = ?").param(user).query().listOfRows().stream().findFirst()
+        return jdbc.sql("select coalesce(p.timezone, u.timezone) timezone, p.quiet_start, p.quiet_end from users u left join planning_prefs p on p.user_id = u.id where u.id = ?").param(user).query().listOfRows().stream().findFirst()
             .map(r -> new Prefs((String) r.get("timezone"), r.get("quiet_start") == null ? null : ((Time) r.get("quiet_start")).toLocalTime(), r.get("quiet_end") == null ? null : ((Time) r.get("quiet_end")).toLocalTime()))
             .orElse(new Prefs("UTC", null, null));
     }
