@@ -1,0 +1,86 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, useColorScheme } from 'react-native';
+import { MD3DarkTheme, MD3LightTheme, PaperProvider, configureFonts } from 'react-native-paper';
+import { useApp } from './app';
+import { secrets } from './platform/secrets';
+
+/** ALIVE on mobile: same age-adaptive experience as web (server-stored, cached on device so it applies before sign-in finishes). */
+export type Mode = 'child' | 'teen' | 'young_adult' | 'professional' | 'lifelong';
+export type ThemeId = 'sunrise' | 'ocean' | 'forest' | 'space' | 'adventure' | 'creative' | 'scholar' | 'calm' | 'professional' | 'minimalist';
+export type Motion = 'auto' | 'full' | 'reduced' | 'off';
+export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean };
+export const DEFAULTS: Prefs = { age_group: 'adult', experience_mode: 'professional', theme: 'professional', motion: 'auto', intensity: 2, focus_mode: false, text_scale: 100, day_night: false };
+
+// Primary colours chosen so white text on them meets WCAG AA (same Tailwind-derived hues as the web themes).
+export const THEMES: Record<ThemeId, { label: string; primary: string; darkPrimary: string; blurb: string }> = {
+  sunrise: { label: 'Sunrise', primary: '#C2410C', darkPrimary: '#FDBA74', blurb: 'Warm and energetic' },
+  ocean: { label: 'Ocean', primary: '#0E7490', darkPrimary: '#67E8F9', blurb: 'Fresh and clear' },
+  forest: { label: 'Forest', primary: '#15803D', darkPrimary: '#86EFAC', blurb: 'Grounded and natural' },
+  space: { label: 'Space Explorer', primary: '#7C3AED', darkPrimary: '#C4B5FD', blurb: 'Curious and bold' },
+  adventure: { label: 'Adventure', primary: '#B91C1C', darkPrimary: '#FCA5A5', blurb: 'Playful and daring' },
+  creative: { label: 'Creative Studio', primary: '#BE185D', darkPrimary: '#F9A8D4', blurb: 'Expressive and bright' },
+  scholar: { label: 'Scholar', primary: '#1D4ED8', darkPrimary: '#93C5FD', blurb: 'Focused and studious' },
+  calm: { label: 'Calm', primary: '#0F766E', darkPrimary: '#5EEAD4', blurb: 'Quiet and soft' },
+  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', blurb: 'The classic LifeOS look' },
+  minimalist: { label: 'Minimalist', primary: '#374151', darkPrimary: '#D1D5DB', blurb: 'Plain and distraction-free' },
+};
+export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {
+  child: { label: 'Children (about 6-12)', blurb: 'Big controls, simple menu, friendly colours', theme: 'sunrise', scale: 115 },
+  teen: { label: 'Teen (about 13-17)', blurb: 'Energetic, study and goals first', theme: 'space', scale: 100 },
+  young_adult: { label: 'Young adult', blurb: 'College, career and skills', theme: 'ocean', scale: 100 },
+  professional: { label: 'Professional', blurb: 'Full dashboard for work and life', theme: 'professional', scale: 100 },
+  lifelong: { label: 'Lifelong learner', blurb: 'Any age, learning-first', theme: 'scholar', scale: 100 },
+};
+
+/** Same allow-lists as web (`experience.tsx`). Keys are web paths; ROUTE_PATH maps mobile route names onto them. */
+const CHILD_NAV = ['/', '/tasks', '/habits', '/goals', '/learning', '/curriculum', '/study-plan', '/games', '/insights', '/library', '/rooms', '/guardian', '/visuals', '/focus', '/notes', '/progress', '/companion', '/assistant', '/settings/appearance', '/settings/learning-profile'];
+const TEEN_HIDE = ['/finance', '/career', '/documents', '/travel', '/family', '/people', '/automations', '/settings/data', '/templates', '/projects', '/vision'];
+export const ROUTE_PATH: Record<string, string> = {
+  Calendar: '/calendar', Planner: '/planner', Projects: '/projects', Vision: '/vision', Routines: '/routines', Reviews: '/reviews', TasksPlus: '/tasks', NotesPlus: '/notes', HabitsPlus: '/habits', GoalsPlus: '/goals',
+  Focus: '/focus', Time: '/time', Family: '/family', Finance: '/finance', Learning: '/learning', Career: '/career', Travel: '/travel', Documents: '/documents', PeopleHub: '/people', Journal: '/journal', Wellbeing: '/wellbeing',
+  StudyToday: '/study-plan', StudyPlan: '/study-plan', LibraryM: '/library', Rooms: '/rooms', Room: '/rooms', Insights: '/insights', GuardianM: '/guardian', Analytics: '/analytics', Progress: '/progress', Templates: '/templates', Story: '/story',
+  LifeAreas: '/life-areas', Assistant: '/assistant', AiSettings: '/settings/ai', Automations: '/automations', Notifications: '/notifications', Data: '/settings/data', Games: '/games', Curriculum: '/curriculum', Companion: '/companion',
+  Visuals: '/visuals', Appearance: '/settings/appearance', LearnerProfile: '/settings/learning-profile', Inbox: '/inbox', Goals: '/goals', People: '/people', Places: '/places',
+};
+export function navAllowed(mode: Mode, path: string): boolean {
+  if (mode === 'child') return CHILD_NAV.includes(path);
+  if (mode === 'teen') return !TEEN_HIDE.includes(path);
+  return true;
+}
+/** Items with no web path (Settings, Search, Server inbox) are always shown. */
+export function routeAllowed(mode: Mode, route: string): boolean { const p = ROUTE_PATH[route]; return p === undefined ? ['Settings', 'Search', 'ServerInbox'].includes(route) || mode !== 'child' : navAllowed(mode, p); }
+
+export function effectiveMotion(p: Prefs, reduceOs: boolean): 'full' | 'reduced' | 'off' { if (p.focus_mode) return 'off'; if (p.motion !== 'auto') return p.motion; return reduceOs ? 'reduced' : 'full'; }
+
+type Ctx = { prefs: Prefs; motion: 'full' | 'reduced' | 'off'; mode: Mode; minor: boolean; save: (patch: Partial<Prefs>) => Promise<string | null>; reload: () => void };
+const C = createContext<Ctx>({ prefs: DEFAULTS, motion: 'full', mode: 'professional', minor: false, save: async () => null, reload: () => {} });
+export const useExperience = () => useContext(C);
+const KEY = 'lifeos.experience';
+
+/** Wraps the app: loads prefs, builds the Paper theme from them, and applies text size, colour scheme and mode. */
+export function ExperienceProvider({ children }: { children: React.ReactNode }) {
+  const { session, signedIn } = useApp(); const sys = useColorScheme(); const [prefs, setPrefs] = useState<Prefs>(DEFAULTS); const [reduceOs, setReduceOs] = useState(false); const [tick, setTick] = useState(0); const [hour, setHour] = useState(new Date().getHours());
+  useEffect(() => { secrets.get(KEY).then((v) => { if (v) try { setPrefs({ ...DEFAULTS, ...JSON.parse(v) }); } catch { /* ignore */ } }).catch(() => {}); }, []);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setReduceOs).catch(() => {}); const s = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceOs); return () => s.remove(); }, []);
+  useEffect(() => { if (!prefs.day_night) return; const id = setInterval(() => setHour(new Date().getHours()), 10 * 60_000); return () => clearInterval(id); }, [prefs.day_night]);
+  useEffect(() => {
+    if (!signedIn) return; let live = true;
+    session.request<any>('GET', '/me/experience').then((r) => { if (!live) return; const { options: _o, ...p } = r; setPrefs({ ...DEFAULTS, ...p }); secrets.set(KEY, JSON.stringify(p)).catch(() => {}); }).catch(() => { /* offline: keep cached */ });
+    return () => { live = false; };
+  }, [signedIn, session, tick]);
+  const save = useCallback(async (patch: Partial<Prefs>) => {
+    const prev = prefs; const next = { ...prefs, ...patch }; setPrefs(next);
+    try { const { options: _o, ...p } = await session.request<any>('PUT', '/me/experience', patch); setPrefs({ ...DEFAULTS, ...p }); secrets.set(KEY, JSON.stringify(p)).catch(() => {}); return null; }
+    catch (e: any) { setPrefs(prev); return e?.message ?? 'Could not save'; }
+  }, [prefs, session]);
+  const dark = prefs.day_night ? (hour >= 19 || hour < 6) : sys === 'dark';
+  const theme = useMemo(() => {
+    const base = dark ? MD3DarkTheme : MD3LightTheme; const t = THEMES[prefs.theme]; const s = prefs.text_scale / 100;
+    const fonts = configureFonts({ config: Object.fromEntries(Object.entries(base.fonts).map(([k, f]: any) => [k, { ...f, fontSize: f.fontSize ? Math.round(f.fontSize * s) : f.fontSize, lineHeight: f.lineHeight ? Math.round(f.lineHeight * s) : f.lineHeight }])) as any });
+    const primary = dark ? t.darkPrimary : t.primary;
+    return { ...base, fonts, roundness: prefs.experience_mode === 'child' ? 6 : prefs.experience_mode === 'teen' ? 4 : 3, colors: { ...base.colors, primary, onPrimary: dark ? '#111827' : '#FFFFFF', primaryContainer: dark ? t.primary : t.darkPrimary + '55', onPrimaryContainer: dark ? '#FFFFFF' : '#111827' } };
+  }, [dark, prefs.theme, prefs.text_scale, prefs.experience_mode]);
+  const value = useMemo<Ctx>(() => ({ prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, minor: prefs.age_group !== 'adult', save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save]);
+  return <C.Provider value={value}><PaperProvider theme={theme}>{children}</PaperProvider></C.Provider>;
+}
+export { MD3LightTheme };

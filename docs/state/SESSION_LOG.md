@@ -123,3 +123,6 @@ V22, `Guardian` limits helper wired into AiGateway, games, rooms, resource searc
 
 ## 2026-12-20 - ALIVE A12 (mobile, integration, performance) - coding complete
 V23, `StudyIntegrationController` (plan to calendar, item to time entry, room to calendar), web buttons, mobile `Alive.tsx` online-only screens, docs/ALIVE_PERFORMANCE_AND_COST.md, CI schemaVersion 23. Checks: mobile tsc and sync test, web tsc/build, integration API test, plan UI test. All ALIVE batches now Implemented; nothing is Tested or Verified yet.
+
+## 2026-12-20 - ALIVE mobile parity
+User asked for every ALIVE web feature on mobile. Added `mobile/src/experience.tsx` (age mode, themes, child nav filter), `src/alive/{parts,voice,Explain}.tsx`, screens `AliveSettings/Companion/Curriculum/StudyPlan/Games/Insights/Library/Rooms/Guardian.tsx`, Today greeting/study/nudge cards, More menu, packages expo-speech, react-native-svg, slider. Checks: tsc clean, Metro bundle ok, sync test pass, `test/alive-contract.test.ts` 100+ server-call checks pass. Parity table in docs/ALIVE_MOBILE_PARITY.md. Not run on a device.

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
-import { MD3DarkTheme, MD3LightTheme, PaperProvider } from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
+import { ExperienceProvider } from './src/experience';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NavigationContainer, DarkTheme as NavDark, DefaultTheme as NavLight } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -27,7 +28,16 @@ import { LearningScreen, PeopleHubScreen, CareerScreen, TravelScreen, DocumentsS
 import { RoutinesScreen } from './src/screens/modules/Routines';
 import { FocusScreen, TimeScreen } from './src/screens/modules/Time';
 import { CalendarScreen } from './src/screens/modules/Calendar';
-import { StudyTodayScreen, InsightsScreen, LibraryMobileScreen, RoomsMobileScreen, RoomMobileScreen, GuardianMobileScreen } from './src/screens/modules/Alive';
+import { StudyTodayScreen } from './src/screens/modules/Alive';
+import { InsightsScreen, VisualsScreen } from './src/screens/modules/AliveInsights';
+import { LibraryMobileScreen } from './src/screens/modules/AliveLibrary';
+import { RoomsMobileScreen, RoomMobileScreen } from './src/screens/modules/AliveRooms';
+import { GuardianMobileScreen } from './src/screens/modules/AliveGuardian';
+import { AppearanceScreen, LearnerProfileScreen } from './src/screens/modules/AliveSettings';
+import { CompanionScreen } from './src/screens/modules/AliveCompanion';
+import { CurriculumScreen } from './src/screens/modules/AliveCurriculum';
+import { StudyPlanScreen } from './src/screens/modules/AliveStudyPlan';
+import { GamesScreen } from './src/screens/modules/AliveGames';
 import { JournalScreen, WellbeingScreen, AnalyticsScreen, ProgressScreen, TemplatesScreen, ReviewsScreen } from './src/screens/modules/Insight';
 import { ProjectsScreen, VisionScreen, PlannerScreen } from './src/screens/modules/Plan';
 
@@ -43,11 +53,18 @@ function Tabs() {
 }
 
 export default function App() {
-  const dark = useColorScheme() === 'dark'; const theme = dark ? MD3DarkTheme : MD3LightTheme;
   const spinner = <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
   return (
-    <SafeAreaProvider><PaperProvider theme={theme}>
-      <AppProvider fallback={spinner}>
+    <SafeAreaProvider>
+      <AppProvider fallback={spinner}><ExperienceProvider><Themed /></ExperienceProvider></AppProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function Themed() {
+  const t = useTheme(); const dark = t.dark;
+  return (
+    <>
         <NavigationContainer theme={dark ? NavDark : NavLight}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Tabs" component={Tabs} />
@@ -70,6 +87,7 @@ export default function App() {
             <Stack.Screen name="Finance" component={FinanceScreen} />
             <Stack.Screen name="Learning" component={LearningScreen} />
             <Stack.Screen name="StudyToday" component={StudyTodayScreen} /><Stack.Screen name="Insights" component={InsightsScreen} /><Stack.Screen name="LibraryM" component={LibraryMobileScreen} /><Stack.Screen name="Rooms" component={RoomsMobileScreen} /><Stack.Screen name="Room" component={RoomMobileScreen} /><Stack.Screen name="GuardianM" component={GuardianMobileScreen} />
+            <Stack.Screen name="Companion" component={CompanionScreen} /><Stack.Screen name="Curriculum" component={CurriculumScreen} /><Stack.Screen name="StudyPlan" component={StudyPlanScreen} /><Stack.Screen name="Games" component={GamesScreen} /><Stack.Screen name="Visuals" component={VisualsScreen} /><Stack.Screen name="Appearance" component={AppearanceScreen} /><Stack.Screen name="LearnerProfile" component={LearnerProfileScreen} />
             <Stack.Screen name="PeopleHub" component={PeopleHubScreen} />
             <Stack.Screen name="Career" component={CareerScreen} />
             <Stack.Screen name="Travel" component={TravelScreen} />
@@ -90,7 +108,6 @@ export default function App() {
           </Stack.Navigator>
         </NavigationContainer>
         <StatusBar style="auto" />
-      </AppProvider>
-    </PaperProvider></SafeAreaProvider>
+    </>
   );
 }

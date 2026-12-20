@@ -1,0 +1,90 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import { Button, Card, Checkbox, IconButton, Text, useTheme } from 'react-native-paper';
+import { useAct } from '../online';
+import { useNavigation } from '@react-navigation/native';
+import { useGet } from '../online';
+import { useExperience } from '../experience';
+import { useSpeaker, type Viseme } from './voice';
+import { secrets } from '../platform/secrets';
+
+export type AvatarState = 'idle' | 'thinking' | 'speaking' | 'happy' | 'listening' | 'resting' | 'celebrating';
+export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud';
+
+/** Companion face: the same SVG shapes as web, drawn with react-native-svg. With motion off it is a still picture. */
+export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme }: { kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
+  const fill = useTheme().colors.primary;
+  const shape = kind === 'star' ? <Path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill={fill} />
+    : kind === 'leaf' ? <Path d="M50 8C80 14 92 44 84 70 76 90 52 94 30 86 10 76 8 44 24 26 32 16 40 10 50 8z" fill={fill} />
+    : kind === 'cloud' ? <Path d="M28 78a20 20 0 01-2-40 24 24 0 0146-6 22 22 0 0112 44z" fill={fill} />
+    : <Circle cx="50" cy="50" r="42" fill={fill} />;
+  const w = '#fff';
+  const mouth = state === 'speaking' ? (viseme === 'open' ? <Ellipse cx="50" cy="66" rx="8" ry="7" fill={w} /> : viseme === 'wide' ? <Ellipse cx="50" cy="65" rx="12" ry="3.5" fill={w} /> : viseme === 'round' ? <Ellipse cx="50" cy="66" rx="5" ry="5.5" fill={w} /> : <Path d="M42 66h16" stroke={w} strokeWidth="4" strokeLinecap="round" />)
+    : state === 'happy' || state === 'celebrating' ? <Path d="M38 62q12 16 24 0" stroke={w} strokeWidth="4" fill="none" strokeLinecap="round" />
+    : state === 'thinking' ? <Path d="M42 67h16" stroke={w} strokeWidth="4" strokeLinecap="round" />
+    : state === 'listening' ? <Ellipse cx="50" cy="66" rx="4" ry="3.5" fill={w} />
+    : <Path d="M40 63q10 9 20 0" stroke={w} strokeWidth="4" fill="none" strokeLinecap="round" />;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}`}>
+      <Svg width={size} height={size} viewBox="0 0 100 100">
+        {state === 'listening' && <Circle cx="50" cy="50" r="46" fill="none" stroke={fill} strokeWidth="3" opacity={0.5} />}
+        <G>{shape}
+          {state === 'resting' ? <Path d="M30 47q7 6 14 0M56 47q7 6 14 0" stroke={w} strokeWidth="4" fill="none" strokeLinecap="round" /> : <><Ellipse cx="37" cy="46" rx="5" ry="6" fill={w} /><Ellipse cx="63" cy="46" rx="5" ry="6" fill={w} /><Circle cx={state === 'thinking' ? 39 : 37} cy={state === 'thinking' ? 43 : 47} r="2.6" fill="#1f2937" /><Circle cx={state === 'thinking' ? 65 : 63} cy={state === 'thinking' ? 43 : 47} r="2.6" fill="#1f2937" /></>}
+          {mouth}</G>
+      </Svg>
+    </View>
+  );
+}
+
+type Greeting = { speak: boolean; show: boolean; frequency: string; text: string; companion: string; avatar: AvatarKind; date: string; type: string };
+/** One short greeting from the companion; dismissal remembered per day on this device. */
+export function CompanionGreeting() {
+  const nav = useNavigation<any>(); const { prefs, mode, motion } = useExperience(); const g = useGet<Greeting>('/companion/greeting'); const prof = useGet<any>('/me/companion'); const sp = useSpeaker(); const auto = useRef(false);
+  const [dismissed, setDismissed] = useState<boolean | null>(null); const d = g.data;
+  useEffect(() => { if (d) secrets.get(`lifeos.greeting.${d.date}`).then((v) => setDismissed(v === '1' && d.frequency === 'daily')).catch(() => setDismissed(false)); }, [d?.date, d?.frequency]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const vo = { voice: prof.data?.tts_voice, rate: prof.data?.tts_rate, pitch: prof.data?.tts_pitch, lipSync: motion !== 'off' };
+  useEffect(() => { if (d?.show && d.speak && prof.data?.tts_enabled && dismissed === false && !auto.current) { auto.current = true; sp.speak(d.text, vo); } }, [d, prof.data, dismissed]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!d || !d.show || dismissed !== false) return null;
+  const dismiss = () => { sp.stop(); setDismissed(true); secrets.set(`lifeos.greeting.${d.date}`, '1').catch(() => {}); };
+  return (
+    <Card style={{ margin: 12 }}><Card.Content style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <CompanionAvatar kind={d.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking ? sp.viseme : undefined} size={mode === 'child' ? 72 : 52} label={d.companion} />
+      <View style={{ flex: 1 }}>
+        <Text variant="titleSmall">{d.companion} <Text variant="bodySmall">· AI companion</Text></Text>
+        <Text>{d.text}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          <Button compact onPress={() => nav.navigate('Companion')}>Talk to {d.companion}</Button>
+          <Button compact onPress={() => (sp.speaking ? sp.stop() : sp.speak(d.text, vo))}>{sp.speaking ? 'Stop' : 'Listen'}</Button>
+        </View>
+      </View>
+      <IconButton icon="close" accessibilityLabel="Dismiss greeting" onPress={dismiss} />
+    </Card.Content></Card>
+  );
+}
+
+/** Calm, optional suggestions and one tip. Hidden when empty, switched off, or in quiet hours. */
+export function NudgeCard() {
+  const nav = useNavigation<any>(); const n = useGet<{ nudges: { kind: string; text: string; path: string }[] }>('/nudges'); const t = useGet<{ tips: { id: string; text: string }[] }>('/tips');
+  const nudges = n.data?.nudges ?? []; const tip = t.data?.tips?.[0]; if (!nudges.length && !tip) return null;
+  const go = (path: string) => { const m: Record<string, string> = { '/study-plan': 'StudyToday', '/library': 'LibraryM', '/insights': 'Insights', '/rooms': 'Rooms', '/games': 'Games', '/curriculum': 'Curriculum', '/companion': 'Companion', '/learning': 'Learning', '/focus': 'Focus', '/habits': 'HabitsPlus', '/goals': 'GoalsPlus', '/tasks': 'TasksPlus', '/wellbeing': 'Wellbeing' }; nav.navigate(m[path] ?? 'More'); };
+  return (
+    <Card style={{ margin: 12 }}><Card.Content style={{ gap: 6 }}>
+      {nudges.map((x) => <Text key={x.kind}>{x.text} <Text style={{ textDecorationLine: 'underline' }} onPress={() => go(x.path)} accessibilityRole="link">Open</Text></Text>)}
+      {tip && <Text variant="bodySmall">Tip: {tip.text}</Text>}
+    </Card.Content></Card>
+  );
+}
+
+type StudyIt = { id: string; title: string; minutes: number; kind: string; status: string; plan: string };
+const SKIND: Record<string, string> = { learn: 'Learn', practice: 'Practise', revise: 'Revise', mock: 'Mock test' };
+/** Today's study sessions from the active study plans (nothing is shown when there are none). */
+export function StudyTodayCard() {
+  const nav = useNavigation<any>(); const q = useGet<{ today: StudyIt[]; tomorrow: StudyIt[] }>('/me/study-plans/today'); const { act } = useAct(); const t = q.data?.today ?? []; if (!t.length) return null;
+  const mark = async (id: string, status: string) => { await act('PATCH', `/me/study-plans/items/${id}`, { status }); q.reload(); };
+  return (
+    <Card style={{ margin: 12 }}><Card.Title title="Study today" right={() => <Button compact onPress={() => nav.navigate('StudyPlan')}>Open plan</Button>} /><Card.Content>
+      {t.map((i) => <Checkbox.Item key={i.id} position="leading" labelStyle={{ textAlign: 'left' }} status={i.status === 'done' ? 'checked' : 'unchecked'} onPress={() => mark(i.id, i.status === 'done' ? 'planned' : 'done')} label={`${SKIND[i.kind] ?? i.kind}: ${i.title} (${i.minutes} min)`} />)}
+      <Text variant="bodySmall">Missing a session is fine. Re-plan from the plan screen and nothing piles up.</Text></Card.Content></Card>
+  );
+}

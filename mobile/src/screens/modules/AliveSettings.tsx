@@ -1,0 +1,100 @@
+import React, { useState } from 'react';
+import { Alert, View } from 'react-native';
+import { DateField } from '../../components/ui';
+import { Banner, Button, Card, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from 'react-native-paper';
+import Slider from '@react-native-community/slider';
+import { OnlineScreen, useAct, useGet } from '../../online';
+import { MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
+
+type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => <Card style={{ marginHorizontal: 12, marginVertical: 6 }}><Card.Title title={title} /><Card.Content style={{ gap: 8 }}>{children}</Card.Content></Card>;
+
+/** Appearance and experience: same choices as web (style, age group, theme, text size, motion, focus, safety). */
+export function AppearanceScreen() {
+  const { prefs, save } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
+  const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
+  const set = async (patch: Partial<Prefs>) => { const e = await save(patch); if (e) setMsg(e); };
+  const setSafety = async (b: Partial<Safety>) => { const r = await act<Safety>('PUT', '/me/safety', b); if (r) safety.setData(r); };
+  const changeMode = (m: string) => { const mm = MODES[m as keyof typeof MODES]; setSize(mm.scale); set({ experience_mode: m as Prefs['experience_mode'], theme: mm.theme, text_scale: mm.scale }); };
+  const changeAge = (a: string) => set({ age_group: a as Prefs['age_group'], ...(a !== 'adult' && prefs.experience_mode === 'professional' ? { experience_mode: 'teen', theme: MODES.teen.theme, text_scale: 100 } : {}) });
+  return (
+    <OnlineScreen title="Appearance and experience">
+      <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>{banner}
+      <Text style={{ margin: 12 }}>Pick how LifeOS looks and feels. Your age group does not limit what you can do; a style is just a starting point.</Text>
+      <Section title="Style">
+        <RadioButton.Group value={prefs.experience_mode} onValueChange={changeMode}>
+          {Object.entries(MODES).map(([v, m]) => <RadioButton.Item key={v} value={v} label={`${m.label}\n${m.blurb}`} />)}
+        </RadioButton.Group>
+        <Text variant="titleSmall">Age group (self-declared, not verified)</Text>
+        <RadioButton.Group value={prefs.age_group} onValueChange={changeAge}>
+          <RadioButton.Item value="under13" label="Under 13" /><RadioButton.Item value="teen" label="13 to 17" /><RadioButton.Item value="adult" label="18 or over" />
+        </RadioButton.Group>
+        {prefs.age_group !== 'adult' && <HelperText type="info" visible>Safe mode is on for your age group. It cannot be switched off from this account.</HelperText>}
+      </Section>
+      <Section title="Theme">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {(Object.entries(THEMES) as [ThemeId, (typeof THEMES)[ThemeId]][]).map(([id, th]) => (
+            <Chip key={id} selected={prefs.theme === id} showSelectedCheck onPress={() => set({ theme: id })} accessibilityLabel={`${th.label} theme`} icon="circle" textStyle={{ color: t.colors.onSurface }}>{th.label}</Chip>))}
+        </View>
+        <Text variant="bodySmall">{THEMES[prefs.theme].blurb}</Text>
+        <Switch value={prefs.day_night} onValueChange={(v) => set({ day_night: v })} accessibilityLabel="Day and night" />
+        <Text variant="bodySmall">Day and night: dark between 7 pm and 6 am. Off follows your phone's setting.</Text>
+        <Text>Text size ({size}%)</Text>
+        <Slider minimumValue={80} maximumValue={150} step={5} value={size} onValueChange={setSize} onSlidingComplete={(v) => set({ text_scale: v })} accessibilityLabel="Text size" />
+      </Section>
+      <Section title="Motion and focus">
+        <RadioButton.Group value={prefs.motion} onValueChange={(v) => set({ motion: v as Prefs['motion'] })}>
+          <RadioButton.Item value="auto" label="Follow my phone's setting (recommended)" /><RadioButton.Item value="full" label="Full" /><RadioButton.Item value="reduced" label="Reduced (fades only)" /><RadioButton.Item value="off" label="Off" />
+        </RadioButton.Group>
+        <Text>Animation intensity: {['', 'Gentle', 'Normal', 'Lively'][prefs.intensity]}</Text>
+        <Slider minimumValue={1} maximumValue={3} step={1} value={prefs.intensity} onSlidingComplete={(v) => set({ intensity: v })} accessibilityLabel="Animation intensity" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={prefs.focus_mode} onValueChange={(v) => set({ focus_mode: v })} accessibilityLabel="Distraction-free mode" /><Text style={{ flex: 1 }}>Distraction-free mode: no decorative animation or celebrations.</Text></View>
+      </Section>
+      <Section title="Safety">
+        {s?.safe_mode && <Chip icon="shield-check">Safe mode on</Chip>}
+        {s && <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.safe_mode} disabled={s.locked} onValueChange={(v) => setSafety({ safe_mode: v })} accessibilityLabel="Safe mode" /><Text style={{ flex: 1 }}>Safe mode: AI stays on local or no-training providers. Always on for under-18 age groups.</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.allow_external_links} disabled={s.locked} onValueChange={(v) => setSafety({ allow_external_links: v })} accessibilityLabel="Allow links to outside websites" /><Text style={{ flex: 1 }}>Allow links to outside websites</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.allow_group_study} disabled={s.locked} onValueChange={(v) => setSafety({ allow_group_study: v })} accessibilityLabel="Allow group study" /><Text style={{ flex: 1 }}>Allow group study</Text></View>
+          <TextInput mode="outlined" label="Gentle break reminder (minutes, 0 = off)" keyboardType="number-pad" defaultValue={String(s.session_nudge_minutes)} onEndEditing={(e) => { const n = parseInt(e.nativeEvent.text, 10); if (!isNaN(n)) setSafety({ session_nudge_minutes: Math.max(0, Math.min(240, n)) }); }} />
+          <Text variant="bodySmall">{s.note}</Text></>}
+      </Section>
+    </OnlineScreen>
+  );
+}
+
+/* ---------------- Learner profile ---------------- */
+type Exam = { name: string; date: string };
+type LP = { grade?: string; standard?: string; class_name?: string; board?: string; country?: string; curriculum?: string; academic_year?: string; explanation_language?: string; goals?: string; notes?: string; weekly_study_minutes?: number | null; subjects?: string[]; languages?: string[]; preferred_activities?: string[]; accessibility?: string[]; exams?: Exam[] };
+const BOARDS = ['CBSE', 'ICSE', 'ISC', 'State board (India)', 'Cambridge (IGCSE/A-Level)', 'International Baccalaureate', 'GCSE / A-Level (UK)', 'US K-12', 'University', 'Professional certification', 'Homeschooling', 'Self-directed', 'Custom'];
+const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
+
+export function LearnerProfileScreen() {
+  const q = useGet<LP>('/me/learner-profile'); const { act, banner } = useAct(); const [f, setF] = useState<LP>({}); const [tags, setTags] = useState<Record<string, string>>({}); const [loaded, setLoaded] = useState(false);
+  React.useEffect(() => { if (q.data && !loaded) { setLoaded(true); setF(q.data); setTags({ subjects: (q.data.subjects ?? []).join(', '), languages: (q.data.languages ?? []).join(', '), preferred_activities: (q.data.preferred_activities ?? []).join(', '), accessibility: (q.data.accessibility ?? []).join(', ') }); } }, [q.data, loaded]);
+  const txt = (k: keyof LP, label: string, ph?: string) => <TextInput mode="outlined" label={label} placeholder={ph} value={(f[k] as string) ?? ''} onChangeText={(v) => setF({ ...f, [k]: v })} />;
+  const tg = (k: string, label: string, hint?: string) => <TextInput mode="outlined" label={`${label} (comma separated)`} placeholder={hint} value={tags[k] ?? ''} onChangeText={(v) => setTags({ ...tags, [k]: v })} />;
+  const exams = f.exams ?? [];
+  const save = async () => { const body = { ...f, subjects: list(tags.subjects ?? ''), languages: list(tags.languages ?? ''), preferred_activities: list(tags.preferred_activities ?? ''), accessibility: list(tags.accessibility ?? ''), exams: exams.filter((e) => e.name || e.date), weekly_study_minutes: f.weekly_study_minutes ?? null }; const r = await act<LP>('PUT', '/me/learner-profile', body, 'Learner profile saved'); if (r) setF(r); };
+  const del = () => Alert.alert('Delete profile', 'Delete your learner profile? This removes everything on this page and cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { const r = await act('DELETE', '/me/learner-profile', undefined, 'Learner profile deleted'); if (r) { setF({}); setTags({}); } } }]);
+  return (
+    <OnlineScreen title="Learner profile">{banner}
+      <Text style={{ margin: 12 }}>Tell LifeOS what and how you study so plans and explanations fit you. Every field is optional. This stays in your account, is never used for advertising, and you can delete it any time. Nothing here labels you as strong or weak.</Text>
+      <Section title="School or course">
+        <Text variant="titleSmall">Board or system</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{BOARDS.map((b) => <Chip key={b} selected={f.board === b} onPress={() => setF({ ...f, board: f.board === b ? '' : b })}>{b}</Chip>)}</View>
+        {txt('country', 'Country')}{txt('grade', 'Grade or year', 'e.g. 8')}{txt('standard', 'Standard / level')}{txt('class_name', 'Class or section')}{txt('academic_year', 'Academic year', '2026-27')}{txt('curriculum', 'Curriculum or syllabus', 'e.g. NCERT')}{tg('subjects', 'Subjects')}
+      </Section>
+      <Section title="Languages and accessibility">{tg('languages', 'Languages I know')}{txt('explanation_language', 'Preferred language for explanations')}{tg('accessibility', 'Accessibility needs', 'larger text, dyslexia-friendly, screen reader')}</Section>
+      <Section title="Goals and time">
+        <TextInput mode="outlined" label="Learning goals" multiline value={f.goals ?? ''} onChangeText={(v) => setF({ ...f, goals: v })} />
+        <TextInput mode="outlined" label="Study time per week (minutes)" keyboardType="number-pad" value={f.weekly_study_minutes == null ? '' : String(f.weekly_study_minutes)} onChangeText={(v) => setF({ ...f, weekly_study_minutes: v === '' ? null : Math.min(10080, parseInt(v, 10) || 0) })} />
+        {tg('preferred_activities', 'Ways I like to learn', 'reading, videos, practice questions, games')}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text variant="titleSmall">Upcoming exams</Text><Button compact icon="plus" onPress={() => setF({ ...f, exams: [...exams, { name: '', date: '' }] })}>Add exam</Button></View>
+        {exams.map((e, i) => <View key={i} style={{ gap: 4 }}><TextInput mode="outlined" dense label="Exam name" placeholder="JEE Main, Unit test..." value={e.name} onChangeText={(v) => setF({ ...f, exams: exams.map((x, j) => (j === i ? { ...x, name: v } : x)) })} />
+          <DateField label="Date" value={e.date || null} onChange={(v) => setF({ ...f, exams: exams.map((x, j) => (j === i ? { ...x, date: v ?? '' } : x)) })} /><Button compact textColor="#B91C1C" onPress={() => setF({ ...f, exams: exams.filter((_, j) => j !== i) })}>Remove exam</Button></View>)}
+        <TextInput mode="outlined" label="Anything else" multiline value={f.notes ?? ''} onChangeText={(v) => setF({ ...f, notes: v })} />
+      </Section>
+      <View style={{ flexDirection: 'row', gap: 8, margin: 12 }}><Button mode="contained" onPress={save}>Save profile</Button><Button textColor="#B91C1C" onPress={del}>Delete my profile</Button></View>
+    </OnlineScreen>
+  );
+}

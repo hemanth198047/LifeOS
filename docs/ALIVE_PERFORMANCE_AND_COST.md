@@ -22,8 +22,8 @@ Honest scope: figures below were measured on a 2-core sandbox with a local Postg
 
 ## Offline and mobile (spec 60, 61)
 - Existing offline-first core (tasks, notes, calendar etc. with sync) is unchanged and its sync test passes.
-- New mobile ALIVE screens (Study today, Insights, Library, Rooms, Room, Guardian) are **online-only** by design: rooms, discovery and guardian controls need the server. They show a clear offline message through the shared online helpers.
-- Not on mobile: games, curriculum editing, voice/avatar. Games exist on web only.
+- Every ALIVE screen on the phone (see `ALIVE_MOBILE_PARITY.md`) is **online-only**: rooms, discovery, guardian controls, curriculum, plans and games all need the server. They show a clear "connect your server" message offline. Games are generated and checked on the server on web as well, so there is no offline game play anywhere yet.
+- Voice: phone text-to-speech works (expo-speech); built-in push-to-talk does not (use keyboard dictation).
 - Not tested on a physical device (KI-027/032).
 
 ## Integration (spec 62)
