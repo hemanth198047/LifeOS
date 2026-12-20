@@ -13,6 +13,15 @@ import { pickVoice, pitchFor, type VoiceKind } from './voiceGender';
 export type SpeakOpts = { clone?: (text: string) => Promise<string | null>; voice?: string | null; rate?: number; pitch?: number; lipSync?: boolean; gender?: VoiceKind };
 let cachedVoices: { name: string; lang: string; identifier: string; localService?: boolean }[] = [];
 Speech.getAvailableVoicesAsync().then((v) => { cachedVoices = v.map((x) => ({ name: `${x.name} ${x.identifier}`, lang: x.language, identifier: x.identifier, localService: true })); }).catch(() => undefined);
+/** Splits into whole sentences grouped up to `max` characters (a very long sentence is cut at a comma or space). */
+export function sentences(t: string, max: number): string[] {
+  const out: string[] = []; let cur = ''; const push = (x: string) => { if (x.trim()) out.push(x.trim()); };
+  for (const s of t.split(/(?<=[.!?])\s+/)) {
+    if (s.length > max) { push(cur); cur = ''; let rest = s; while (rest.length > max) { const cut = Math.max(rest.lastIndexOf(', ', max), rest.lastIndexOf(' ', max)); const at = cut > max * 0.4 ? cut + 1 : max; push(rest.slice(0, at)); rest = rest.slice(at); } cur = rest; continue; }
+    if (cur && (cur + ' ' + s).length > max) { push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+  }
+  push(cur); return out;
+}
 export function useSpeaker() {
   const [speaking, setSpeaking] = useState(false); const [viseme, setViseme] = useState<Viseme>('closed'); const timer = useRef<ReturnType<typeof setInterval> | null>(null); const my = useRef(0);
   const stopTimer = () => { if (timer.current) { clearInterval(timer.current); timer.current = null; } };
@@ -38,11 +47,13 @@ export function useSpeaker() {
     }
     const done = () => { if (my.current !== id) return; stopTimer(); setSpeaking(false); setViseme('closed'); onEnd?.(); };
     const found = o.voice ? undefined : pickVoice(cachedVoices, o.gender ?? 'neutral', 'en-US');
-    Speech.speak(clean, {
-      voice: o.voice ?? found?.identifier ?? undefined, rate: o.rate ?? 1, pitch: o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!found),
-      onStart: () => { if (o.lipSync !== false && my.current === id) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; stopTimer(); timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 140); } },
-      onDone: done, onStopped: done, onError: done,
-    });
+    // Whole sentences, all handed to the phone's own speech queue at once: the engine joins them without gaps, and no sentence is ever cut mid-word.
+    const pieces = sentences(clean, 400); const voice = o.voice ?? found?.identifier ?? undefined; const rate = o.rate ?? 1; const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!found);
+    const lip = () => { if (o.lipSync !== false && my.current === id && !timer.current) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 140); } };
+    setTimeout(() => {   // a short beat after any earlier speech was stopped, or the first words can be swallowed
+      if (my.current !== id) return;
+      pieces.forEach((p, i) => Speech.speak(p, { voice, rate, pitch, onStart: i === 0 ? lip : undefined, onDone: i === pieces.length - 1 ? done : undefined, onStopped: done, onError: done }));
+    }, 60);
     return true;
   }, [stop]);
   self.current = speak;
