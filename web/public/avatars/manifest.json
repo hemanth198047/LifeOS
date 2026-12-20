@@ -1,5 +1,58 @@
 {
-  "models": [
-    { "id": "mia", "name": "Mia", "file": "mia.glb", "gender": "feminine", "license": "CC0 (MPFB / MakeHuman community), via github.com/met4citizen/TalkingHead", "hair": "ponytail" }
-  ]
+ "models": [
+  {
+   "id": "rosie",
+   "name": "Rosie",
+   "type": "video",
+   "idle": "rosie-idle.mp4",
+   "poster": "rosie.jpg",
+   "gender": "feminine",
+   "license": "Supplied by the project owner; rights to be confirmed by owner",
+   "talk": "rosie-talk.mp4"
+  },
+  {
+   "id": "bao",
+   "name": "Bao",
+   "type": "video",
+   "idle": "bao-idle.mp4",
+   "poster": "bao.jpg",
+   "gender": "feminine",
+   "license": "Supplied by the project owner; rights to be confirmed by owner"
+  },
+  {
+   "id": "anika",
+   "name": "Anika",
+   "type": "video",
+   "idle": "anika-idle.mp4",
+   "poster": "anika.jpg",
+   "gender": "feminine",
+   "license": "Supplied by the project owner; rights to be confirmed by owner"
+  },
+  {
+   "id": "mateo",
+   "name": "Mateo",
+   "type": "video",
+   "idle": "mateo-idle.mp4",
+   "poster": "mateo.jpg",
+   "gender": "masculine",
+   "license": "Supplied by the project owner; rights to be confirmed by owner"
+  },
+  {
+   "id": "leo",
+   "name": "Leo",
+   "type": "video",
+   "idle": "leo-idle.mp4",
+   "poster": "leo.jpg",
+   "gender": "masculine",
+   "license": "Supplied by the project owner; rights to be confirmed by owner"
+  },
+  {
+   "id": "mia",
+   "name": "Mia",
+   "file": "mia.glb",
+   "gender": "feminine",
+   "license": "CC0 (MPFB / MakeHuman community), via github.com/met4citizen/TalkingHead",
+   "hair": "ponytail"
+  }
+ ]
 }
