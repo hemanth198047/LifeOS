@@ -204,8 +204,10 @@ getent hosts YOUR_DOMAIN
 
 Why: sslip.io is a free service that turns an IP address into a name. If your IP is 203.0.113.10, the name 203-0-113-10.sslip.io points to it. Replace each dot with a dash and add .sslip.io.
 
+For the example IP the name would be 203-0-113-10.sslip.io, but use YOUR own IP written the same way. To check it, replace YOUR-IP-WITH-DASHES in this command:
+
 ```bash
-getent hosts 203-0-113-10.sslip.io
+getent hosts YOUR-IP-WITH-DASHES.sslip.io
 ```
 
 > **Note:** This trick is shared by many people, so the free certificate can sometimes be refused. I could not test it. If the padlock never appears (Part F), buy a cheap domain; Way 1 is more reliable.
@@ -438,7 +440,7 @@ gunzip -c /root/backups/db-DATE.sql.gz | docker compose exec -T db psql -U lifeo
 
 **Two ways. You can use both.**
 
-- **Way 1, the quick one (Android and iPhone): the website as an app.** On your phone open https://YOUR_DOMAIN in Chrome (Android) or Safari (iPhone). Android: tap the three dots, then "Install app" or "Add to Home screen". iPhone: tap the Share button, then "Add to Home Screen". It gets an icon like a real app. Voice and microphone work because the address is https.
+- **Way 1, the quick one (Android and iPhone): the website as an app.** On your phone open https://YOUR_DOMAIN in Chrome (Android) or Safari (iPhone). Android: tap the three dots, then "Install app" or "Add to Home screen". iPhone: tap the Share button, then "Add to Home Screen". It gets an icon like a real app. The app can speak out loud. Listening with the microphone works on Android; on an iPhone, listening inside a home-screen web app is unreliable and I have not verified it, so if it does not work, use the same page in the Safari browser instead.
 - **Way 2, the real Android app (APK).** It works without internet for your own notes and tasks, and syncs with your server when it can. Steps E1 to E8 below.
 - **iPhone real app:** an installable iPhone build needs a paid Apple Developer membership and extra steps (TestFlight). I do not recommend that for now. Use Way 1 on iPhone.
 
@@ -551,7 +553,18 @@ Why: the phone app works alone, but connecting it keeps phone and web in step.
 
 #### Step E9. Updating the phone app later
 
-When I change the app, you rebuild: in PowerShell go to LifeOS\mobile, run git pull, npm install, then eas build --platform android --profile preview again, and install the new APK over the old one. Your data stays.
+When I change the app, you rebuild. Step E5 changed one file on your computer (app.json), so first put your change aside, update, then put it back. In PowerShell:
+
+```bash
+cd $HOME\Documents\LifeOS\mobile
+git stash
+git pull
+git stash pop
+npm install
+eas build --platform android --profile preview
+```
+
+Then install the new APK over the old one. Your data stays. If git stash pop complains, send me the message.
 
 Animated characters need their video files on the server. Put them in web/public/avatars as described in docs/AVATAR_VIDEO_PROMPTS.md, then run git pull and ./lifeos up on the server.
 

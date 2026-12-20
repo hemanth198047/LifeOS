@@ -43,14 +43,14 @@ export function useSpeaker() {
           const uri = await o.clone!(clean); if (my.current !== id) return; if (!uri) return fallback();
           await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }); if (my.current !== id) return;
           const pl = createAudioPlayer({ uri }); player.current = pl;
-          pl.addListener('playbackStatusUpdate', (s: any) => { if (s?.didJustFinish && my.current === id) { stopTimer(); try { pl.remove(); } catch { /* ok */ } player.current = null; setSpeaking(false); setViseme('closed'); onEnd?.(); } });
+          pl.addListener('playbackStatusUpdate', (s: any) => { if (s?.didJustFinish && my.current === id) { if (engineOwner === me.current) engineOwner = null; stopTimer(); try { pl.remove(); } catch { /* ok */ } player.current = null; setSpeaking(false); setViseme('closed'); onEnd?.(); } });
           pl.play();
           if (o.lipSync !== false) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; stopTimer(); timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 150); }
         } catch { fallback(); }
       })();
       return true;
     }
-    const done = () => { if (my.current !== id) return; stopTimer(); setSpeaking(false); setViseme('closed'); onEnd?.(); };
+    const done = () => { if (my.current !== id) return; if (engineOwner === me.current) engineOwner = null; stopTimer(); setSpeaking(false); setViseme('closed'); onEnd?.(); };
     const found = o.voice ? undefined : pickVoice(cachedVoices, o.gender ?? 'neutral', 'en-US');
     // Whole sentences, all handed to the phone's own speech queue at once: the engine joins them without gaps, and no sentence is ever cut mid-word.
     const pieces = sentences(clean, 400); const voice = o.voice ?? found?.identifier ?? undefined; const rate = o.rate ?? 1; const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!found);

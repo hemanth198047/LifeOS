@@ -90,7 +90,7 @@ export function useSpeaker() {
     const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!voice); const offline = voice?.localService === true;   // unknown default voice is treated as online (the cautious case)
     const pieces = offline ? sentences(clean, 900) : sentences(clean, 150); const rate = o.rate ?? 1;
     let gotBoundary = false, finished = false, idx = 0; setSpeaking(true);
-    const finish = () => { if (token.current !== my || finished) return; finished = true; clear(); live.current = []; setSpeaking(false); setViseme('closed'); onEnd?.(); };
+    const finish = () => { if (token.current !== my || finished) return; finished = true; clear(); live.current = []; if (engineOwner === me.current) engineOwner = null; setSpeaking(false); setViseme('closed'); onEnd?.(); };
     // if the browser never says it finished (it sometimes does not), end the turn after a generous estimate
     dog.current = setTimeout(finish, Math.max(6000, (clean.length / (14 * rate)) * 1000 * 2 + 4000));
     const lip = () => { if (o.lipSync === false || timer.current || gotBoundary) return; const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 150); };
