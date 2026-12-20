@@ -34,7 +34,7 @@ export function CompanionDock() {
   useEffect(() => { const f = () => { gesture.current = true; }; window.addEventListener('pointerdown', f, { once: true }); window.addEventListener('keydown', f, { once: true }); return () => { window.removeEventListener('pointerdown', f); window.removeEventListener('keydown', f); }; }, []);
 
   const ctx = useCallback((mode: 'voice' | 'text') => { const pc = currentPageContext(); return { screen: pc.screen ?? screenForPath(pathname), entity_type: pc.entity_type, entity_id: pc.entity_id, recent_events: recentEvents(), mode }; }, [pathname]);
-  const speakOut = useCallback((t: string, then?: () => void) => { if (!p) return; speaker.speak(t, { voice: p.tts_voice, rate: p.tts_rate, pitch: p.tts_pitch, gender: voiceKind(p), cloned: p.voice_source === 'cloned' }, then); }, [p, speaker]);
+  const speakOut = useCallback((t: string, then?: () => void, polite?: boolean) => { if (!p) return; speaker.speak(t, { polite, voice: p.tts_voice, rate: p.tts_rate, pitch: p.tts_pitch, gender: voiceKind(p), cloned: p.voice_source === 'cloned' }, then); }, [p, speaker]);
 
   const send = useCallback(async (raw: string) => {
     const q = raw.trim(); if (!q || !ws || !p) return; setErr(null); setText(''); setOpen(true); const hist = msgsRef.current.slice(-8); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true); speaker.stop();
@@ -65,7 +65,7 @@ export function CompanionDock() {
     return onCompanionEvent(async (kind, c) => {
       try {
         const r = await api<{ speak: boolean; text?: string }>(`/workspaces/${ws}/companion/event`, 'POST', { kind, context: { screen: c.screen ?? screenForPath(location.pathname), entity_type: c.entity_type, entity_id: c.entity_id } });
-        if (r.speak && r.text) { setCaption(r.text); setMsgs((m) => [...m, { role: 'assistant', content: r.text! }]); if (gesture.current && p.tts_enabled && !listener.listening) speakOut(r.text); }
+        if (r.speak && r.text) { setCaption(r.text); setMsgs((m) => [...m, { role: 'assistant', content: r.text! }]); if (gesture.current && p.tts_enabled && !listener.listening) speakOut(r.text, undefined, true); }
       } catch { /* a missed nudge is fine */ }
     });
   }, [ws, p, prefs.focus_mode, listener.listening, speakOut]);

@@ -9,6 +9,8 @@
 - Sign-in is limited to 8 wrong attempts per email per 15 minutes (in memory, per instance).
 
 ## Putting it on the internet
+Step-by-step for a Hostinger VPS and the Android app: [`DEPLOY_HOSTINGER.md`](DEPLOY_HOSTINGER.md) (also as `LifeOS_Deployment_Guide.docx`). In short: set `BIND_ADDR=127.0.0.1`, `DOMAIN=<your address>` and `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` in `.env`, then `./lifeos up` (Caddy gets the HTTPS certificate). Microphone and voice need HTTPS.
+
 LifeOS speaks plain HTTP on port 8088. Put it behind a reverse proxy that terminates HTTPS (Caddy, Traefik, nginx, a Cloudflare tunnel) and do not expose the database port. Keep `.env` private: `JWT_SECRET` signs sessions and, unless `LIFEOS_FILE_KEY` is set, also protects uploaded files and saved AI keys. Changing it makes stored AI keys and uploaded files unreadable.
 
 ## Backups

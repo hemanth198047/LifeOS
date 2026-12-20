@@ -44,7 +44,7 @@ export function CompanionDock({ route }: { route?: string }) {
 
   useEffect(() => {
     if (!o.ready || !p || prefs.focus_mode) return;
-    return onCompanionEvent(async (kind, c) => { try { const r = await o.send<any>('POST', '/companion/event', { kind, context: { screen: c.screen, entity_type: c.entity_type, entity_id: c.entity_id } }); if (r.speak && r.text) { setCaption(r.text); setMsgs((m) => [...m, { role: 'assistant', content: r.text }]); if (p.tts_enabled && !ls.listening) sp.speak(r.text, vo); } } catch { /* a missed nudge is fine */ } });
+    return onCompanionEvent(async (kind, c) => { try { const r = await o.send<any>('POST', '/companion/event', { kind, context: { screen: c.screen, entity_type: c.entity_type, entity_id: c.entity_id } }); if (r.speak && r.text) { setCaption(r.text); setMsgs((m) => [...m, { role: 'assistant', content: r.text }]); if (p.tts_enabled && !ls.listening) sp.speak(r.text, { ...vo, polite: true }); } } catch { /* a missed nudge is fine */ } });
   }, [o, p, prefs.focus_mode, ls.listening]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { resetSessionClock(); const t = setInterval(() => { if (minutesInSession() >= 45) { resetSessionClock(); emitCompanionEvent('long_session'); } }, 60_000); return () => clearInterval(t); }, []);
   useEffect(() => { if (!caption) return; const t = setTimeout(() => setCaption(null), 12_000); return () => clearTimeout(t); }, [caption]);
