@@ -7,6 +7,7 @@ import Slider from '@react-native-community/slider';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { useExperience } from '../../experience';
+import { useApp } from '../../app';
 import { AvatarPicker } from '../../alive/AvatarPicker';
 import { DEFAULT_LOOK, type Look } from '../../alive/personAvatar';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../../alive/parts';
@@ -32,12 +33,22 @@ export function CompanionScreen() {
     } catch (e: any) { setMsgs((m) => [...m, { role: 'assistant', content: e?.message ?? 'Failed', meta: 'unavailable' }]); } finally { setBusy(false); }
   };
   const state: AvatarState = busy ? 'thinking' : sp.speaking ? 'speaking' : 'idle';
+  const { store } = useApp(); const [askName, setAskName] = useState(false); const [nameDraft, setNameDraft] = useState('');
+  useEffect(() => { store.kvGet('name_prompt').then((v: string | null) => setAskName(v !== 'done')).catch(() => setAskName(false)); }, [store]);
+  const nameOk = nameDraft.trim().length > 0 && nameDraft.trim().length <= 24 && /^[\p{L}\p{N} '_-]+$/u.test(nameDraft.trim());
+  const finishName = (n?: string) => { store.kvSet('name_prompt', 'done'); setAskName(false); if (n) save({ name: n.trim() }); };
   return (
     <OnlineScreen title={p?.name ?? 'Companion'} scroll={false}>
       {!p ? <Text style={{ margin: 16 }}>Loading…</Text> : <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={64} label={`${p.name}, AI companion`} /><View style={{ flex: 1 }}><Text variant="titleMedium">{p.name}</Text><Text variant="bodySmall">Your AI companion. I'm an AI, not a person.</Text></View></View>
         <SegmentedButtons style={{ marginHorizontal: 12 }} value={tab} onValueChange={setTab} buttons={[{ value: 'chat', label: 'Chat' }, { value: 'settings', label: 'Settings' }]} />
         {banner}
+        {askName && p.name === 'Lumi' && <Card style={{ marginHorizontal: 12, marginBottom: 8 }}><View style={{ padding: 12, gap: 6 }}>
+          <Text variant="titleSmall">Give your companion a name</Text>
+          <Text variant="bodySmall">Pick any name you like. It is only a name: your companion is always an AI. You can change it any time in Settings.</Text>
+          <TextInput mode="outlined" dense label="Name" maxLength={24} value={nameDraft} onChangeText={setNameDraft} placeholder="For example Nova" error={!!nameDraft && !nameOk} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{['Sage', 'Nova', 'Aria', 'Milo', 'Zara', 'Kiran', 'Sunny', 'Ivy'].map((n) => <Chip key={n} compact onPress={() => setNameDraft(n)}>{n}</Chip>)}</View>
+          <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" disabled={!nameOk} onPress={() => finishName(nameDraft)}>Save name</Button><Button onPress={() => finishName()}>Keep {p.name}</Button></View></View></Card>}
         {tab === 'chat' ? <View style={{ flex: 1 }}>
           {ai.data && !ai.data.enabled && <Banner visible actions={[{ label: 'AI settings', onPress: () => nav.navigate('AiSettings') }]}>Turn AI on and connect a provider (free ones work) to chat with {p.name}. Greetings work without AI.</Banner>}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 10 }}>{p.roles.map((r) => <Chip key={r.id} selected={activeRole === r.id} onPress={() => setRole(r.id)}>{r.label}</Chip>)}</ScrollView>

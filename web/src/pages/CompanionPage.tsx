@@ -3,6 +3,7 @@ import { voiceKind, voiceGender } from '../voiceGender';
 import { DEFAULT_LOOK } from '../components/personAvatar';
 import { Alert, Anchor, Badge, Button, Card, Chip, Group, Paper, ScrollArea, Select, Slider, Stack, Switch, Tabs, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { NameCompanion, needsName } from '../components/NameCompanion';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api';
@@ -25,7 +26,7 @@ export function CompanionPage() {
   const ai = useQuery({ queryKey: ['ai', 'settings'], queryFn: () => api<any>('/me/ai') });
   const save = useMutation({ mutationFn: (b: Partial<Profile>) => api<Profile>('/me/companion', 'PUT', b), onSuccess: (d) => { qc.setQueryData(['companion', 'profile'], d); qc.invalidateQueries({ queryKey: ['companion', 'greeting'] }); }, onError: (e) => notifications.show({ color: 'red', message: (e as ApiError).message }) });
   const { prefs } = useExperience(); const sp = useSpeaker(); const voices = useVoices();
-  const p = prof.data; const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
+  const p = prof.data; const [nameDone, setNameDone] = useState(false); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null); useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy]);
   const activeRole = role ?? p?.role ?? 'teacher'; const speakOpts = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), cloned: p?.voice_source === 'cloned', lipSync: effectiveMotion(prefs) !== 'off' };
 
@@ -44,6 +45,7 @@ export function CompanionPage() {
   return (
     <Stack maw={860}>
       <Group><CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' && speakOpts.lipSync ? sp.viseme : undefined} size={72} label={`${p.name}, AI companion`} /><div><Title order={2}>{p.name}</Title><Text c="dimmed">Your AI companion. I'm an AI, not a person.</Text></div></Group>
+      {needsName(p.name) && !nameDone && <NameCompanion name={p.name} onSave={(n) => save.mutate({ name: n })} onDone={() => setNameDone(true)} />}
       <Tabs defaultValue="chat">
         <Tabs.List><Tabs.Tab value="chat">Chat</Tabs.Tab><Tabs.Tab value="settings">Settings</Tabs.Tab></Tabs.List>
         <Tabs.Panel value="chat" pt="md"><Stack>

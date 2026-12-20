@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceKind } from '../voiceGender';
 import { ActionIcon, Badge, Box, Group, Paper, ScrollArea, Switch, Text, TextInput, Tooltip } from '@mantine/core';
 import { IconMicrophone, IconPlayerStop, IconSend, IconX } from '@tabler/icons-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { NameCompanion, needsName } from './NameCompanion';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api';
 import { useExperience } from '../experience';
@@ -22,7 +23,8 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 export function CompanionDock() {
   const { pathname } = useLocation(); const { current } = useWorkspaces(); const { prefs } = useExperience();
   const prof = useQuery({ queryKey: ['companion-profile'], queryFn: () => api<Profile>('/me/companion'), staleTime: 60_000 });
-  const p = prof.data;
+  const p = prof.data; const qc = useQueryClient(); const [nameDone, setNameDone] = useState(false);
+  const saveName = (n: string) => { api('/me/companion', 'PUT', { name: n }).then(() => { qc.invalidateQueries({ queryKey: ['companion-profile'] }); qc.invalidateQueries({ queryKey: ['companion'] }); }).catch(() => { /* the name stays as it was */ }); };
   const [open, setOpen] = useState(false); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false);
   const [hands, setHands] = useState(false); const [caption, setCaption] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
   const gesture = useRef(false); const noSpeech = useRef(0); const handsRef = useRef(false); handsRef.current = hands; const msgsRef = useRef<Msg[]>([]); msgsRef.current = msgs;
@@ -76,6 +78,7 @@ export function CompanionDock() {
     <Box style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 300, maxWidth: 'min(380px, calc(100vw - 32px))' }} data-testid="companion-dock">
       {open ? (
         <Paper withBorder shadow="md" radius="md" p="sm" role="dialog" aria-label={`${p.name}, your AI companion`}>
+          {needsName(p.name) && !nameDone && <Box mb="xs"><NameCompanion name={p.name} onSave={saveName} onDone={() => setNameDone(true)} /></Box>}
           <Group justify="space-between" wrap="nowrap" mb={4}>
             <Group gap="xs" wrap="nowrap"><CompanionAvatar look={p.look} kind={p.avatar} state={state} size={40} label={p.name} viseme={speaker.viseme} /><div><Text fw={600} size="sm">{p.name}</Text><Badge size="xs" variant="light">AI companion</Badge></div></Group>
             <Group gap={4}>{speaker.speaking && <Tooltip label="Stop talking and listen"><ActionIcon variant="light" onClick={interrupt} aria-label="Interrupt and listen"><IconPlayerStop size={16} /></ActionIcon></Tooltip>}
