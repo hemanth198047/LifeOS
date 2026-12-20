@@ -22,6 +22,7 @@ class H(BaseHTTPRequestHandler):
         elif "JSON array" in sysmsg: text = '[{"title":"Draft outline","estimateMinutes":30,"priority":2},{"title":"Review draft","dueDate":"2027-03-01"}]'
         elif "Explain the topic" in sysmsg: text = "What it is: parts of a whole. 1/2 + 1/3 = 2/5 so you add. Also 2 + 3 = 5."
         elif "feedback on a learner" in sysmsg: text = "You explained the parts well. What happens if the denominators differ? Next, try an example."
+        elif any("echo-system" in m["content"] for m in body.get("messages", []) if m["role"] == "user"): text = "SYSTEM:: " + sysmsg
         else: text = "You have records to look at [1]."
         self._send(200, {"choices": [{"message": {"content": text}}], "usage": {"prompt_tokens": 20, "completion_tokens": 8}})
 
