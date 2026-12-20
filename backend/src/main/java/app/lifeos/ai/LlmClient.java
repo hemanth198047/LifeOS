@@ -37,7 +37,10 @@ public class LlmClient {
             JsonNode j = mapper.readTree(r.body()); String text; int pt = 0, ct = 0;
             if (protocol.equals("anthropic")) { StringBuilder sb = new StringBuilder(); for (JsonNode c : j.path("content")) if ("text".equals(c.path("type").asText())) sb.append(c.path("text").asText()); text = sb.toString(); pt = j.path("usage").path("input_tokens").asInt(0); ct = j.path("usage").path("output_tokens").asInt(0); }
             else { text = j.path("choices").path(0).path("message").path("content").asText(""); pt = j.path("usage").path("prompt_tokens").asInt(0); ct = j.path("usage").path("completion_tokens").asInt(0); }
-            if (text.isBlank()) throw new CallFailed(502, "empty", "The provider returned an empty answer", 30);
+            if (text.isBlank()) {
+                boolean thinking = !j.path("choices").path(0).path("message").path("reasoning").asText("").isBlank() || !j.path("choices").path(0).path("message").path("reasoning_content").asText("").isBlank() || "length".equals(j.path("choices").path(0).path("finish_reason").asText(""));
+                throw new CallFailed(502, "empty", thinking ? "The model used its whole answer budget thinking and sent no text. Choose a non-reasoning model, for example llama-3.3-70b-versatile on Groq" : "The provider returned an empty answer", 30);
+            }
             boolean est = pt == 0 && ct == 0; if (est) { pt = msgs.stream().mapToInt(x -> x.content().length()).sum() / 4; ct = text.length() / 4; }
             return new Result(text.strip(), pt, ct, est);
         } catch (CallFailed e) { throw e; }

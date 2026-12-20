@@ -118,9 +118,10 @@ public class AiSettingsController {
     }
     @DeleteMapping("/activity") void clear(@AuthenticationPrincipal Jwt j) { jdbc.sql("delete from ai_usage where user_id = ?").param(uid(j)).update(); jdbc.sql("delete from ai_cache where user_id = ?").param(uid(j)).update(); }
 
-    static final List<Pattern> PREF = List.of(Pattern.compile("gpt-oss-120b|gpt-oss"), Pattern.compile("llama[-_ ]?3\\.3.*70b|llama-3\\.3"), Pattern.compile("llama.*70b"), Pattern.compile("gemini.*flash"), Pattern.compile("mistral-(small|medium)"), Pattern.compile("qwen.*(32b|72b|235b)"), Pattern.compile("llama"), Pattern.compile("."));
+    /** Plain chat models first. "Thinking" models (gpt-oss, qwen3, r1...) spend the answer budget on hidden reasoning and can come back empty, so they are only a last resort. */
+    static final List<Pattern> PREF = List.of(Pattern.compile("llama[-_ ]?3\\.3.*70b|llama-3\\.3"), Pattern.compile("llama.*70b"), Pattern.compile("llama.*(8b|instruct)"), Pattern.compile("gemini.*flash"), Pattern.compile("mistral-(small|medium)"), Pattern.compile("llama"), Pattern.compile("gpt-oss"), Pattern.compile("."));
     static String pick(String preset, List<String> models) {
-        List<String> m = "openrouter".equals(preset) ? models.stream().filter(x -> x.endsWith(":free")).toList() : models; m = m.stream().filter(x -> !x.matches("(?i).*(embed|whisper|tts|guard|moderation|vision-only|image|rerank).*")).toList();
+        List<String> m = "openrouter".equals(preset) ? models.stream().filter(x -> x.endsWith(":free")).toList() : models; m = m.stream().filter(x -> !x.matches("(?i).*(embed|whisper|tts|guard|moderation|vision-only|image|rerank|prompt-guard|safeguard).*")).toList();
         for (Pattern p : PREF) for (String x : m) if (p.matcher(x.toLowerCase()).find()) return x; return "";
     }
 }
