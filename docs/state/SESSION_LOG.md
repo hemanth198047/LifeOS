@@ -126,3 +126,7 @@ V23, `StudyIntegrationController` (plan to calendar, item to time entry, room to
 
 ## 2026-12-20 - ALIVE mobile parity
 User asked for every ALIVE web feature on mobile. Added `mobile/src/experience.tsx` (age mode, themes, child nav filter), `src/alive/{parts,voice,Explain}.tsx`, screens `AliveSettings/Companion/Curriculum/StudyPlan/Games/Insights/Library/Rooms/Guardian.tsx`, Today greeting/study/nudge cards, More menu, packages expo-speech, react-native-svg, slider. Checks: tsc clean, Metro bundle ok, sync test pass, `test/alive-contract.test.ts` 100+ server-call checks pass. Parity table in docs/ALIVE_MOBILE_PARITY.md. Not run on a device.
+
+## 2026-12-20 - ALIVE companion presence
+User wanted a real conversation partner aware of what they do in the app, on web and phone. V24 (`sees_context`, `conversation_mode`, `companion_events`), `CompanionContext.java`, `/companion/chat` context + voice style, `POST /companion/event`; web `CompanionDock`, `companionBus.ts`; phone `alive/{Dock,bus,listen}`; `expo-speech-recognition` guarded. Tests: `scripts/test-companion-presence.sh`, `a13w.py`, `a13b.py`, mobile contract + Metro export. CI schemaVersion 24. KI-072..074, ADR-026.
+

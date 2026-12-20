@@ -9,7 +9,7 @@ import { CompanionAvatar, type AvatarKind, type AvatarState } from '../../alive/
 import { listVoices, useSpeaker } from '../../alive/voice';
 
 type Role = { id: string; label: string; blurb: string };
-type Profile = { name: string; avatar: AvatarKind; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
+type Profile = { name: string; avatar: AvatarKind; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionScreen() {
@@ -65,6 +65,7 @@ export function CompanionScreen() {
             <Text variant="titleSmall">How often</Text><SegmentedButtons value={p.greeting_frequency} onValueChange={(v) => save({ greeting_frequency: v })} buttons={[{ value: 'daily', label: 'Once a day' }, { value: 'every_visit', label: 'Every visit' }, { value: 'off', label: 'Never' }]} />
             <Text variant="titleSmall">Proactive messages (off also turns off greetings)</Text><SegmentedButtons value={p.proactivity} onValueChange={(v) => save({ proactivity: v })} buttons={[{ value: 'off', label: 'Off' }, { value: 'gentle', label: 'Gentle' }, { value: 'active', label: 'Active' }]} />
             <View style={{ flexDirection: 'row', gap: 8 }}><TextInput style={{ flex: 1 }} mode="outlined" label="Quiet from (HH:MM)" defaultValue={p.quiet_start?.slice(0, 5)} onEndEditing={(e) => /^\d\d:\d\d$/.test(e.nativeEvent.text) && save({ quiet_start: e.nativeEvent.text })} /><TextInput style={{ flex: 1 }} mode="outlined" label="Quiet until (HH:MM)" defaultValue={p.quiet_end?.slice(0, 5)} onEndEditing={(e) => /^\d\d:\d\d$/.test(e.nativeEvent.text) && save({ quiet_end: e.nativeEvent.text })} /></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={p.sees_context} onValueChange={(v) => save({ sees_context: v })} accessibilityLabel="Let my companion see which screen I am on" /><Text style={{ flex: 1 }}>Let my companion see which screen I am on, so it can talk about what you are doing (topic or game you have open). Your companion is an AI.</Text></View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={p.spoken_greeting} onValueChange={(v) => save({ spoken_greeting: v })} accessibilityLabel="Speak greetings aloud" /><Text style={{ flex: 1 }}>Speak greetings aloud (never during quiet hours)</Text></View>
             <Chip icon="robot-outline">{p.name} is always labelled as an AI</Chip>
           </Card.Content></Card>

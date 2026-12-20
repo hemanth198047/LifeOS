@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Button, Card, Chip, IconButton, Menu, RadioButton, SegmentedButtons, Text, TextInput } from 'react-native-paper';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { useExperience } from '../../experience';
+import { useCompanionContext, emitCompanionEvent } from '../../alive/bus';
 
 type Game = { id: string; name: string; category: string; blurb: string; levels: number; vsAi: boolean; interactive: boolean; how: string };
 type Custom = { id: string; type: string; title: string; source: string };
@@ -106,6 +107,8 @@ export function GamesScreen() {
   const start = async (b: { game: string; level: number; mode?: string; customId?: string }) => { setLast(b); const d = await act<Session>('POST', '/me/games/sessions', b); if (d) { setS(d); setRes(null); } };
   const submit = async (b: any) => { const r = await act<Result>('POST', `/me/games/sessions/${s!.sessionId}/submit`, b); if (r) { setRes(r); if (r.finished !== false) refresh(); } };
   const done = (r: Result) => { setRes(r); refresh(); }; const close = () => { setS(null); setRes(null); refresh(); };
+  useCompanionContext({ screen: s ? 'game' : 'games', entity_type: s ? 'game' : undefined, entity_id: s?.sessionId });
+  useEffect(() => { if (res && res.finished !== false && s) emitCompanionEvent('game_finished', { screen: 'game', entity_type: 'game', entity_id: s.sessionId }); }, [res]); // eslint-disable-line react-hooks/exhaustive-deps
   const setLimit = async (v: number) => { setLimMenu(false); await act('PUT', '/me/games/prefs', { daily_limit_minutes: v }); refresh(); };
   const toData = () => { const L = mk.lines.split('\n').map((x) => x.trim()).filter(Boolean); if (mk.type === 'quiz') return { items: L.map((l) => { const [prompt, answer, ...wrong] = l.split('|').map((x) => x.trim()); return { prompt, answer, choices: [answer, ...wrong] }; }) }; if (mk.type === 'pairs') return { pairs: L.map((l) => { const [a, b] = l.split('|').map((x) => x.trim()); return { a, b }; }) }; return { items: L }; };
   const create = async () => { const r = await act('POST', '/me/games/custom', { type: mk.type, title: mk.title, data: toData() }, 'Game saved'); if (r) { refresh(); setMk({ ...mk, title: '', lines: '' }); } };

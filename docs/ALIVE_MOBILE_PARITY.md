@@ -28,3 +28,6 @@ All ALIVE screens need a connection to the LifeOS server (they use `src/online.t
 - Push-to-talk speech input (see above).
 - Page-change animation (web `Reveal`); the phone uses the default screen transitions.
 - Offline games, offline AI.
+
+| `CompanionDock` (on every page) | `CompanionDock` (`src/alive/Dock.tsx`, overlay in `App.tsx`) | Same: context from the server, events, hands-free loop, AI label, focus-mode hiding. Difference: speech input needs a development/store build (KI-072); in Expo Go use the keyboard microphone key. |
+

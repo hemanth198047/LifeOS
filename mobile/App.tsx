@@ -3,7 +3,9 @@ import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { ExperienceProvider } from './src/experience';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { NavigationContainer, DarkTheme as NavDark, DefaultTheme as NavLight } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme as NavDark, DefaultTheme as NavLight, useNavigationContainerRef } from '@react-navigation/native';
+import { CompanionDock } from './src/alive/Dock';
+import { setRoute } from './src/alive/bus';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -62,10 +64,11 @@ export default function App() {
 }
 
 function Themed() {
-  const t = useTheme(); const dark = t.dark;
+  const t = useTheme(); const dark = t.dark; const navRef = useNavigationContainerRef(); const [routeName, setRouteName] = React.useState<string | undefined>();
+  const sync = () => { const r: any = navRef.getCurrentRoute(); setRoute(r?.name, r?.params); setRouteName(r?.name); };
   return (
     <>
-        <NavigationContainer theme={dark ? NavDark : NavLight}>
+        <NavigationContainer ref={navRef} theme={dark ? NavDark : NavLight} onReady={sync} onStateChange={sync}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="TaskEdit" component={TaskEditScreen} /><Stack.Screen name="NoteEdit" component={NoteEditScreen} /><Stack.Screen name="HabitEdit" component={HabitEditScreen} /><Stack.Screen name="GoalEdit" component={GoalEditScreen} />
@@ -106,6 +109,7 @@ function Themed() {
             <Stack.Screen name="Vision" component={VisionScreen} />
             <Stack.Screen name="Planner" component={PlannerScreen} />
           </Stack.Navigator>
+          <CompanionDock route={routeName} />
         </NavigationContainer>
         <StatusBar style="auto" />
     </>

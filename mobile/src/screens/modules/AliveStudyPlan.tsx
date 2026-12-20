@@ -4,6 +4,7 @@ import { Button, Card, Checkbox, Chip, Dialog, Menu, Portal, Text, TextInput } f
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { DateField, Empty } from '../../components/ui';
+import { useCompanionContext, emitCompanionEvent } from '../../alive/bus';
 
 type Scenario = { id: string; label: string; blurb: string }; type Cur = { id: string; title: string };
 type Summary = { id: string; title: string; scenario: string; start_date: string; end_date: string; exam_date?: string; version: number; coverage: number | null; done: number; total: number };
@@ -17,6 +18,7 @@ const KIND: Record<string, string> = { learn: 'Learn', practice: 'Practise', rev
 const nice = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
 export function StudyPlanScreen() {
+  useCompanionContext({ screen: 'study_plan' });
   const nav = useNavigation<any>(); const o = useOnline(); const { act, banner } = useAct(); const plans = useGet<Summary[]>('/me/study-plans'); const curricula = useGet<Cur[]>('/me/curricula'); const scen = useGet<Scenario[]>('/me/study-plans/scenarios');
   const [sel, setSel] = useState<string | null>(null); const id = sel ?? plans.data?.[0]?.id ?? null; const detail = useGet<Detail>(id ? `/me/study-plans/${id}` : null); const versions = useGet<{ version: number; reason: string; summary: string }[]>(id ? `/me/study-plans/${id}/versions` : null, [detail.data?.version]);
   const [creating, setCreating] = useState(false); const [pick, setPick] = useState(false);
@@ -24,7 +26,7 @@ export function StudyPlanScreen() {
   const [rp, setRp] = useState(false); const [reason, setReason] = useState('missed'); const [blocked, setBlocked] = useState(''); const [newExam, setNewExam] = useState<string | null>(null); const [prop, setProp] = useState<Proposal | null>(null);
   const d = detail.data; const refresh = () => { plans.reload(); detail.reload(); versions.reload(); };
   const create = async () => { const r = await act<{ id: string; warning?: string }>('POST', '/me/study-plans', { curriculumId: f.curriculumId || curricula.data?.[0]?.id, scenario: f.scenario, horizon: f.horizon, weekdayMinutes: Number(f.weekdayMinutes), weekendMinutes: Number(f.weekendMinutes), restDays: f.restDays, examDate: f.examDate || undefined, startDate: f.startDate || undefined, endDate: f.endDate || undefined, customFactor: Number(f.customFactor) / 100 }, 'Plan created. You can edit any session.'); if (r?.id) { setSel(r.id); setCreating(false); refresh(); } };
-  const mark = async (iid: string, status: string) => { await act('PATCH', `/me/study-plans/items/${iid}`, { status }); detail.reload(); plans.reload(); };
+  const mark = async (iid: string, status: string) => { await act('PATCH', `/me/study-plans/items/${iid}`, { status }); if (status === 'done') emitCompanionEvent('plan_item_done', { screen: 'study_plan' }); detail.reload(); plans.reload(); };
   const toCal = async () => { const r = await act<{ created: number; skipped: number }>('POST', `/study-plans/${id}/calendar`, { days: 14 }); if (r) { setSel(id); } };
   const rmCal = async () => { await act('DELETE', `/study-plans/${id}/calendar`, undefined, 'Study sessions removed from your calendar'); };
   const logTime = async (iid: string) => { await act('POST', `/study-plans/items/${iid}/log-time`, undefined, 'Time logged'); };

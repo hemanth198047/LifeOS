@@ -108,3 +108,9 @@ Rooms refresh chat every 3 s, board 5 s and notes on save, only while the tab is
 
 ## ADR-023: Guardian controls are ceilings, not surveillance (A11)
 A linked guardian can only make things stricter for a child (turn AI, games, rooms, link sharing or resource search off, lower daily AI or game limits, require approved contacts). They cannot unlock anything the app keeps off for children (paid AI, public matchmaking, unscrubbed contact details). The weekly summary is totals only and no endpoint reads messages, notes, journals, room chat or AI conversations. Teens control what they share and can remove the link; under-13 accounts cannot remove it alone. Both sides see the same disclosure text before linking (versioned) and the child sees a log of every change. Linking is by invite code and records mutual agreement only: it is not verified parental consent (KI-066).
+
+## ADR-026 (2026-12-20): Companion presence: server-resolved context and server-gated proactive speech
+- Context: users want to talk with the companion about what they are doing, not have text read aloud.
+- Decision: clients send only screen ids, entity ids and event codes. The server resolves entities for the signed-in user and builds the prompt block; the `sees_context` switch (default on, disclosed) turns it off. Proactive lines are decided by `POST /companion/event` (proactivity, focus mode, quiet hours, cool-down, hourly cap, guardian AI ceilings), default to free templated lines, and use AI only on "active" for non-minors. Voice mode has its own style rules. The companion stays labelled AI and the section 58 rules apply (no exclusivity, no secrecy, no "come back" pulls).
+- Consequences: no client-side content is trusted; works with AI off; one list of screens and events for both apps. Costs one lookup per chat. Hands-free is blocked for safe-mode accounts (like voice input).
+

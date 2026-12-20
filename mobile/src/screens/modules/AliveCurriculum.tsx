@@ -6,6 +6,7 @@ import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Empty } from '../../components/ui';
 import { ExplainDialog } from '../../alive/Explain';
+import { useCompanionContext, emitCompanionEvent, noteAnswer } from '../../alive/bus';
 
 type Summary = { id: string; title: string; board?: string; grade?: string; subject?: string; builtin: boolean; topics: number; assessed: number };
 type Node = { id: string; parent_id: string | null; kind: string; title: string; description?: string; position: number; mastery: number; effective: number; attempts: number; correct: number; confidence: number | null; status: string; corrected: boolean; label: string; questions: number };
@@ -26,8 +27,8 @@ function Quiz({ title, load, onClose }: { title: string; load: () => Promise<{ i
   const start = async () => { const d = await guard(load); if (!d) return; setStarted(true); if (d.id && d.next) setDiagId(d.id); reset(); setState(d.next ?? { question: d.question, done: !d.question }); };
   React.useEffect(() => { if (!started) { setStarted(true); start(); } }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const q = state?.question;
-  const getHint = async () => { const h = await guard(() => o.send<{ hint: string; eliminate?: string }>('POST', `/me/questions/${q!.id}/hint`, { rung: rung + 1 })); if (h) { setRung(rung + 1); setHint(h.hint); if (h.eliminate) setElim(h.eliminate); } };
-  const answer = async (c: string | null) => { const r = await guard(() => o.send<Result>('POST', `/me/questions/${q!.id}/answer`, { choice: c, diagnosticId: diagId, hints: rung })); if (r) setRes(r); };
+  const getHint = async () => { const h = await guard(() => o.send<{ hint: string; eliminate?: string }>('POST', `/me/questions/${q!.id}/hint`, { rung: rung + 1 })); if (h) { emitCompanionEvent('hint_used', { screen: 'quiz' }); setRung(rung + 1); setHint(h.hint); if (h.eliminate) setElim(h.eliminate); } };
+  const answer = async (c: string | null) => { const r = await guard(() => o.send<Result>('POST', `/me/questions/${q!.id}/answer`, { choice: c, diagnosticId: diagId, hints: rung })); if (r) { setRes(r); noteAnswer(state?.topic ?? 'q', r.correct, { screen: 'quiz' }); } };
   return (
     <Portal><Dialog visible onDismiss={onClose} style={{ maxHeight: '88%' }}><Dialog.Title>{title}</Dialog.Title>
       <Dialog.ScrollArea><ScrollView contentContainerStyle={{ padding: 8, gap: 10 }} accessibilityLiveRegion="polite">
@@ -69,6 +70,7 @@ function EditMastery({ n, onSave, onClose }: { n: Node; onSave: (b: { mastery: n
 }
 
 export function CurriculumScreen() {
+  useCompanionContext({ screen: 'curriculum' });
   const o = useOnline(); const { act, banner } = useAct(); const list = useGet<Summary[]>('/me/curricula'); const [sel, setSel] = useState<string | null>(null); const [pick, setPick] = useState(false);
   const id = sel ?? list.data?.[0]?.id ?? null; const detail = useGet<Detail>(id ? `/me/curricula/${id}` : null); const next = useGet<Suggest>(id ? `/me/curricula/${id}/next` : null); const materials = useGet<{ id: string; kind: string; title: string; body: string }[]>('/me/materials');
   const [run, setRun] = useState<null | { title: string; load: () => Promise<any> }>(null); const [edit, setEdit] = useState<Node | null>(null); const [exp, setExp] = useState<Node | null>(null); const [menu, setMenu] = useState<string | null>(null);

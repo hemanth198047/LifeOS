@@ -86,5 +86,15 @@ const today = new Date().toISOString().slice(0, 10);
   r = await call('PUT', '/me/safety', { safe_mode: false }, kid); ok('child cannot switch safe mode off', r.s === 403 || r.s === 400 || (r.s === 200 && r.b.safe_mode === true));
   r = await call('GET', '/me/guardian/overview', undefined, kid); ok('child guardian view', r.s === 200 && r.b.age_group === 'under13' && r.b.as_child.can_unlink !== undefined);
   r = await call('GET', '/me/scales', undefined, kid); r = await call('PUT', '/me/scales', { mode: 'numeric' }, kid); const kws = (await call('GET', '/workspaces', undefined, kid)).b[0].id; const sc2 = await fetch(`${API}/workspaces/${kws}/scores?period=week`, { headers: { Authorization: 'Bearer ' + kid } }); const sb: any = await sc2.json(); ok('child never gets numeric scores', sb.mode !== 'numeric', JSON.stringify(sb.mode));
+  // companion presence (Dock): context on chat, event gating, settings flags
+  r = await call('GET', '/me/companion'); ok('presence flags in profile', r.s === 200 && r.b.sees_context === true && 'conversation_mode' in r.b);
+  r = await call('POST', '/companion/chat', { message: 'hi', context: { screen: 'games', recent_events: ['game_finished'], mode: 'voice' } }); ok('chat accepts context (AI off message is fine)', r.s === 200 || r.s === 409);
+  r = await call('PUT', '/me/companion', { sees_context: false }); ok('sees_context can be switched off', r.s === 200 && r.b.sees_context === false); await call('PUT', '/me/companion', { sees_context: true });
+  r = await call('PUT', '/me/companion', { proactivity: 'off' }); r = await call('POST', '/companion/event', { kind: 'game_finished', context: { screen: 'game' } }); ok('event: proactivity off stays silent', r.s === 200 && r.b.speak === false && r.b.reason === 'proactivity_off');
+  r = await call('PUT', '/me/companion', { proactivity: 'gentle', quiet_start: '03:00', quiet_end: '03:01' }); r = await call('POST', '/companion/event', { kind: 'plan_item_done', context: { screen: 'study_plan' } }); ok('event: gentle speaks a templated line', r.s === 200 && r.b.speak === true && r.b.ai === false && typeof r.b.text === 'string');
+  r = await call('POST', '/companion/event', { kind: 'plan_item_done' }); ok('event: cooldown', r.s === 200 && r.b.speak === false && r.b.reason === 'cooldown');
+  r = await call('POST', '/companion/event', { kind: 'bogus' }); ok('event: unknown kind rejected', r.s === 400);
+  const kws2 = (await call('GET', '/workspaces', undefined, kid)).b[0].id; await call('PUT', '/me/companion', { proactivity: 'active', quiet_start: '03:00', quiet_end: '03:01' }, kid); r = await call('POST', `/workspaces/${kws2}/companion/event`, { kind: 'game_finished', context: { screen: 'game' } }, kid); ok('child event never uses AI', r.s === 200 && r.b.ai !== true);
+  r = await call('PUT', '/me/companion', { conversation_mode: true }, kid); ok('child cannot turn on hands-free', r.s === 403);
   void me; console.log(failed ? `\n${failed} FAILED` : '\nALL MOBILE ALIVE CONTRACT TESTS PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

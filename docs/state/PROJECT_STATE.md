@@ -8,6 +8,8 @@ _Last updated: 2026-12-19 (session 1, batch B7 done)_
 - Verified features: **0** (no test phase yet, by design). Implemented: auth/workspaces, inbox/tasks, calendar/planner/reminders, projects/goals/vision/habits/routines/focus/time, notes/journal/wellbeing/reviews/analytics/progress/search/templates, family/people/finance/learning/career/documents/travel (see tracker).
 - Runnable: `./lifeos up` brings up db + backend + web; CI runs the full smoke script against that stack on every push.
 
+- Latest: **companion presence** (ADR-026): companion on every screen with page context, gated proactive lines, hands-free voice loop on web and phone. Implemented, not Verified. See `docs/ALIVE_COMPANION_PRESENCE.md`.
+
 ## Working mode
 Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the user declares coding complete (ADR-008). Batches B1-B9 and **B11 (mobile app, `mobile/`)** Implemented (all planned coding done). **B10 test phase in progress**: see docs/TESTING.md for what is verified and what is not; **next: B8** (offline/PWA, import/export, integrations), then B9 (admin, hardening, i18n/a11y). AI works with any free provider the user connects in Settings > AI; keys are optional. Research docs and architecture docs continue in parallel as time allows.
 

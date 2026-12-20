@@ -24,4 +24,7 @@ Date: 2026-12-19. **Status:** the code path was tested only with a simulated spe
 | Piper (active fork), eSpeak NG | GPL | Not bundled (see OPEN_SOURCE_RESOURCE_REGISTRY.md) |
 
 ## Not built
-Continuous conversation, voice activity detection, interruption by speech (the Stop button interrupts), microphone/speaker selection, transcripts beyond the chat log, multi-language voice routing, real phoneme lip-sync, mobile voice.
+Voice activity detection, interruption by speaking over the companion (the interrupt button stops it and listens), microphone/speaker selection, transcripts beyond the chat log, multi-language voice routing, real phoneme lip-sync, mobile voice.
+
+## Conversation (added with companion presence)
+Hands-free loop (listen, think, speak, listen again) on web (browser recogniser) and phone (development or store build only). Context-aware through the server. See `ALIVE_COMPANION_PRESENCE.md`. Not Verified on a real device.
