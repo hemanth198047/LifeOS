@@ -14,11 +14,12 @@ import '@mantine/dates/styles.css';
 import '@mantine/tiptap/styles.css';
 import '@mantine/charts/styles.css';
 import '@mantine/spotlight/styles.css';
+import './styles.css';
 import { App } from './App';
 import { DayNight, buildTheme, useApplyExperience, useExperience } from './experience';
 
 // Accessibility: Mantine's default 'dimmed' grey fails WCAG AA contrast on white; use a darker grey for secondary text.
-const resolver: CSSVariablesResolver = () => ({ variables: {}, light: { '--mantine-color-dimmed': 'var(--mantine-color-gray-7)' }, dark: {} });
+const resolver: CSSVariablesResolver = () => ({ variables: {}, light: { '--mantine-color-dimmed': 'var(--mantine-color-gray-7)' }, dark: { '--mantine-color-dimmed': '#b4b9c4', '--mantine-color-anchor': '#a5acf5' } });
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: false } } });
 

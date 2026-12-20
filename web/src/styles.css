@@ -1,5 +1,4 @@
 :root { --bg:#FAFAF7; --surface:#fff; --primary:#4F46E5; --text:#172033; --muted:#64748B; --ok:#0D9488; --warn:#B45309; }
-body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 .shell { max-width: 40rem; margin: 18vh auto; padding: 0 1.5rem; }
 h1 { font-size: 2.5rem; margin: 0; color: var(--primary); }
 .tagline { color: var(--muted); margin-top: .25rem; }
@@ -19,8 +18,7 @@ html[data-motion='reduced'] .alive-reveal { animation: alive-reveal-soft 120ms l
 html[data-motion='reduced'] .alive-pop, html[data-motion='reduced'] .alive-float, html[data-motion='off'] .alive-pop, html[data-motion='off'] .alive-float { animation: none; }
 html[data-motion='off'] .alive-reveal { animation: none; }
 html[data-motion='off'] *, html[data-motion='reduced'] .alive-float { scroll-behavior: auto !important; }
-.alive-main { padding-bottom: 96px !important; background: linear-gradient(180deg, color-mix(in srgb, var(--mantine-primary-color-light) 70%, transparent), transparent 320px); }
-html[data-focus='true'] .alive-main, html[data-theme='minimalist'] .alive-main, html[data-theme='professional'] .alive-main { background: none; }
+.alive-main { padding-bottom: 96px !important; }
 
 /* ---- ALIVE A2: companion avatar motion ---- */
 @keyframes cmp-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
@@ -40,3 +38,42 @@ html[data-motion='off'] .cmp-body, html[data-motion='off'] .cmp-eye, html[data-m
 .cmp-resting .cmp-body { animation-duration: 7s; }
 html[data-motion='reduced'] .cmp-ring, html[data-motion='off'] .cmp-ring, html[data-motion='reduced'] .cmp-celebrating .cmp-body, html[data-motion='off'] .cmp-celebrating .cmp-body { animation: none; }
 html[data-motion='off'] .cmp-ring { display: none; }
+
+/* ---- Bright, raised look (all themes except Minimalist and focus mode). Central: no page edits needed. Motion-driven effects respect html[data-motion]. ---- */
+html[data-theme='sunrise'] { --lo-a2: var(--mantine-color-pink-5); } html[data-theme='ocean'] { --lo-a2: var(--mantine-color-blue-5); } html[data-theme='forest'] { --lo-a2: var(--mantine-color-teal-5); }
+html[data-theme='space'] { --lo-a2: var(--mantine-color-indigo-5); } html[data-theme='adventure'] { --lo-a2: var(--mantine-color-orange-5); } html[data-theme='creative'] { --lo-a2: var(--mantine-color-grape-5); }
+html[data-theme='scholar'] { --lo-a2: var(--mantine-color-indigo-5); } html[data-theme='calm'] { --lo-a2: var(--mantine-color-cyan-5); } html[data-theme='professional'] { --lo-a2: var(--mantine-color-violet-5); }
+html:not([data-theme='minimalist']):not([data-focus='true']) { --lo-a1: var(--mantine-primary-color-filled); --lo-shadow: 0 1px 2px rgba(20,20,60,.08), 0 6px 14px -4px rgba(20,20,60,.14), 0 18px 32px -14px color-mix(in srgb, var(--lo-a1) 38%, transparent); }
+html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='light'] body, html:not([data-theme='minimalist']):not([data-focus='true']) body[data-light] {
+  background: radial-gradient(900px 480px at 8% -8%, color-mix(in srgb, var(--lo-a1) 34%, transparent), transparent 72%), radial-gradient(800px 460px at 100% 0%, color-mix(in srgb, var(--lo-a2) 30%, transparent), transparent 72%), radial-gradient(700px 420px at 50% 110%, color-mix(in srgb, var(--mantine-color-yellow-4) 22%, transparent), transparent 70%), linear-gradient(180deg, #f3f4ff, #fff4fa) fixed; }
+html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='dark'] body { background: radial-gradient(900px 480px at 8% -8%, color-mix(in srgb, var(--lo-a1) 28%, transparent), transparent 70%), radial-gradient(800px 460px at 100% 0%, color-mix(in srgb, var(--lo-a2) 22%, transparent), transparent 70%), #12131c fixed; }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-AppShell-main { background: transparent; }
+/* raised cards and panels */
+html:not([data-theme='minimalist']):not([data-focus='true']) :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):not(.mantine-Popover-dropdown):not([class*='Modal-content']) {
+  box-shadow: var(--lo-shadow), inset 0 1px 0 rgba(255,255,255,.7); border-color: color-mix(in srgb, var(--lo-a1) 14%, #e5e7eb); transition: box-shadow .2s, transform .2s; }
+html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='light'] :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):not(.mantine-Popover-dropdown):not([class*='Modal-content']) { background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--lo-a1) 4%, #fbfbff)); }
+html[data-motion='full']:not([data-theme='minimalist']):not([data-focus='true']) :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):not(.mantine-Popover-dropdown):not([class*='Modal-content']):hover { transform: translateY(-2px); }
+/* chunky 3D buttons */
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-Button-root[data-variant='gradient'] { box-shadow: 0 3px 0 color-mix(in srgb, var(--lo-a1) 70%, #000), 0 10px 18px -8px color-mix(in srgb, var(--lo-a1) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .12s, box-shadow .12s; font-weight: 650; }
+html[data-motion='full']:not([data-theme='minimalist']):not([data-focus='true']) .mantine-Button-root[data-variant='gradient']:hover { transform: translateY(-1px); }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-Button-root[data-variant='gradient']:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--lo-a1) 70%, #000), inset 0 1px 0 rgba(255,255,255,.25); }
+html[data-motion='off'] .mantine-Button-root, html[data-motion='reduced'] .mantine-Button-root { transition: none !important; transform: none !important; }
+/* header and navigation */
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-AppShell-header { background: linear-gradient(90deg, color-mix(in srgb, var(--mantine-color-body) 62%, var(--lo-a1)), color-mix(in srgb, var(--mantine-color-body) 62%, var(--lo-a2))); backdrop-filter: blur(10px); border-bottom: 0; box-shadow: 0 2px 14px -6px color-mix(in srgb, var(--lo-a1) 50%, transparent); }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-AppShell-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--lo-a1), var(--lo-a2)); }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-AppShell-navbar { background: linear-gradient(180deg, color-mix(in srgb, var(--lo-a1) 7%, var(--mantine-color-body)), color-mix(in srgb, var(--lo-a2) 8%, var(--mantine-color-body))); border-right: 0; box-shadow: 4px 0 18px -10px color-mix(in srgb, var(--lo-a1) 45%, transparent); }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-NavLink-root { border-radius: 12px; margin-bottom: 2px; }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-NavLink-root[data-active] { background: linear-gradient(135deg, var(--lo-a1), color-mix(in srgb, var(--lo-a1) 70%, var(--lo-a2))); color: #fff; box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--lo-a1) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-NavLink-root[data-active] .nav-icon { background: rgba(255,255,255,.22); color: #fff; }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-NavLink-root[data-active] .mantine-NavLink-label { color: #fff; font-weight: 650; }
+.nav-icon { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 4px rgba(0,0,0,.08); }
+html:not([data-theme='minimalist']):not([data-focus='true']) :is(h1, h2, h3, .mantine-Title-root) { font-weight: 800; letter-spacing: -.01em; }
+html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-Badge-root { box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+html:not([data-theme='minimalist']):not([data-focus='true']) [data-testid='dock-open'] { box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--lo-a1) 60%, transparent), inset 0 2px 0 rgba(255,255,255,.7); background: linear-gradient(145deg, #fff, color-mix(in srgb, var(--lo-a1) 14%, #fff)); }
+
+/* colourful top edge on cards, cycling through bright accents */
+html:not([data-theme='minimalist']):not([data-focus='true']) main :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):not(.mantine-Popover-dropdown):not([class*='Modal-content']) { --edge: var(--lo-a1); box-shadow: var(--lo-shadow), inset 0 1px 0 rgba(255,255,255,.7); border-top: 4px solid var(--edge); }
+html:not([data-theme='minimalist']):not([data-focus='true']) main :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):nth-child(4n+2):not(.mantine-Popover-dropdown) { --edge: var(--lo-a2); }
+html:not([data-theme='minimalist']):not([data-focus='true']) main :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):nth-child(4n+3):not(.mantine-Popover-dropdown) { --edge: var(--mantine-color-orange-5); }
+html:not([data-theme='minimalist']):not([data-focus='true']) main :is(.mantine-Card-root, .mantine-Paper-root[data-with-border]):nth-child(4n+4):not(.mantine-Popover-dropdown) { --edge: var(--mantine-color-teal-5); }
+p a.mantine-Anchor-root, p a[class*='Text-root'], .mantine-Alert-message a { text-decoration: underline; }

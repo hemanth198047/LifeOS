@@ -20,7 +20,7 @@ export const THEMES: Record<ThemeId, { label: string; color: string; shade: numb
   creative: { label: 'Creative Studio', color: 'pink', shade: 7, blurb: 'Expressive and bright' },
   scholar: { label: 'Scholar', color: 'blue', shade: 8, blurb: 'Focused and studious' },
   calm: { label: 'Calm', color: 'teal', shade: 7, blurb: 'Quiet and soft' },
-  professional: { label: 'Professional', color: 'indigo', shade: 6, blurb: 'The classic LifeOS look' },
+  professional: { label: 'Professional', color: 'indigo', shade: 6, blurb: 'Bright and polished (the LifeOS look)' },
   minimalist: { label: 'Minimalist', color: 'dark', shade: 7, blurb: 'Plain and distraction-free' },
 };
 export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {
@@ -56,7 +56,7 @@ export function useExperience() {
   const user = useSyncExternalStore(auth.subscribe, () => auth.user);
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ['experience'], enabled: !!user, initialData: cached, staleTime: 60_000,
+    queryKey: ['experience'], enabled: !!user, initialData: cached, initialDataUpdatedAt: 0, staleTime: 60_000,
     queryFn: async () => { const { options: _o, ...p } = await api<Prefs & { options: unknown }>('/me/experience'); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* optional */ } return p as Prefs; },
   });
   const save = useMutation({
@@ -68,11 +68,18 @@ export function useExperience() {
   return { prefs: q.data ?? DEFAULTS, save };
 }
 
+/** Two-colour gradient per theme (used by buttons, the nav highlight and page accents). Minimalist stays flat on purpose. */
+export const GRADIENTS: Record<ThemeId, { from: string; to: string }> = {
+  sunrise: { from: 'orange', to: 'pink' }, ocean: { from: 'cyan', to: 'blue' }, forest: { from: 'green', to: 'teal' }, space: { from: 'violet', to: 'indigo' }, adventure: { from: 'red', to: 'orange' },
+  creative: { from: 'pink', to: 'grape' }, scholar: { from: 'blue', to: 'indigo' }, calm: { from: 'teal', to: 'cyan' }, professional: { from: 'indigo', to: 'violet' }, minimalist: { from: 'dark', to: 'gray' },
+};
 export function buildTheme(p: Prefs): MantineThemeOverride {
   const t = THEMES[p.theme];
   const child = p.experience_mode === 'child';
   return createTheme({
-    primaryColor: t.color, primaryShade: { light: t.shade as 6, dark: 5 }, autoContrast: true,
+    defaultGradient: { ...GRADIENTS[p.theme], deg: 135 },
+    components: p.theme === 'minimalist' ? {} : { Button: { defaultProps: { variant: 'gradient' } }, Card: { defaultProps: { radius: 'lg' } }, Paper: { defaultProps: { radius: 'lg' } } },
+    primaryColor: t.color, primaryShade: { light: t.shade as 6, dark: 6 }, autoContrast: true,
     fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
     headings: { fontWeight: child ? '750' : '650' },
     defaultRadius: child ? 'xl' : p.experience_mode === 'teen' ? 'lg' : 'md',

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActionIcon, AppShell, Box, Burger, Group, NavLink, ScrollArea, Select, Text, Button, Title } from '@mantine/core';
+import { ActionIcon, AppShell, ThemeIcon, Box, Burger, Group, NavLink, ScrollArea, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
 import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconShieldCheck, IconChartDots } from '@tabler/icons-react';
@@ -63,6 +63,7 @@ const NAV = [
   { to: '/settings/learning-profile', label: 'Learner profile', icon: IconUserCog },
 ];
 
+const NAV_COLORS = ['indigo', 'teal', 'pink', 'orange', 'cyan', 'violet', 'grape', 'blue', 'red', 'green'];
 export function Shell({ children }: { children: ReactNode }) {
   const [opened, { toggle }] = useDisclosure();
   const [capture, { open: openCapture, close: closeCapture }] = useDisclosure();
@@ -96,7 +97,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <AppShell.Section grow component={ScrollArea} type="auto" offsetScrollbars aria-label="Main navigation">
         {NAV.filter((n) => navAllowed(prefs.experience_mode, n.to)).map((n) => (
           <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)}
-            leftSection={<n.icon size={18} />} onClick={() => opened && toggle()} />
+            leftSection={<ThemeIcon variant="light" color={NAV_COLORS[NAV.indexOf(n) % NAV_COLORS.length]} size={28} radius="md" className="nav-icon"><n.icon size={16} /></ThemeIcon>} onClick={() => opened && toggle()} />
         ))}
         </AppShell.Section>
       </AppShell.Navbar>

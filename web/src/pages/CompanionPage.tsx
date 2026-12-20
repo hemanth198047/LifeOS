@@ -44,7 +44,7 @@ export function CompanionPage() {
       <Tabs defaultValue="chat">
         <Tabs.List><Tabs.Tab value="chat">Chat</Tabs.Tab><Tabs.Tab value="settings">Settings</Tabs.Tab></Tabs.List>
         <Tabs.Panel value="chat" pt="md"><Stack>
-          {ai.data && !ai.data.enabled && <Alert color="blue" title="AI is off">Turn AI on and connect a provider (free ones work) in <Anchor component={Link} to="/settings/ai" c="blue.9" underline="always">AI settings</Anchor> to chat with {p.name}. Greetings work without AI.</Alert>}
+          {ai.data && !ai.data.enabled && <Alert color="blue" title="AI is off">Turn AI on and connect a provider (free ones work) in <Anchor component={Link} to="/settings/ai" c="light-dark(var(--mantine-color-blue-9), var(--mantine-color-blue-1))" underline="always">AI settings</Anchor> to chat with {p.name}. Greetings work without AI.</Alert>}
           <Group gap="xs" align="center"><Text size="sm" fw={500}>Role:</Text>
             <Chip.Group multiple={false} value={activeRole} onChange={(v) => setRole(v as string)}><Group gap={6}>{p.roles.map((r) => <Chip key={r.id} value={r.id} size="xs" title={r.blurb}>{r.label}</Chip>)}</Group></Chip.Group></Group>
           <Text size="xs" c="dimmed">{p.roles.find((r) => r.id === activeRole)?.blurb}. Messages are sent to your chosen AI provider and are not stored by LifeOS. The microphone is only on while you press Talk.</Text>
