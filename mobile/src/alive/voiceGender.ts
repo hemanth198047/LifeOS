@@ -17,10 +17,12 @@ export function voiceKind(p: { avatar?: string; look?: { voice?: string; identit
   return 'neutral';
 }
 /** Picks the best matching voice: right language first, then right gender, preferring voices stored on the device. */
-export function pickVoice<V extends { name: string; lang: string; localService?: boolean }>(voices: V[], kind: VoiceKind, lang: string): V | undefined {
-  if (kind === 'neutral') return undefined; const want = kind === 'feminine' ? 'f' : 'm'; const l2 = (lang || 'en').slice(0, 2).toLowerCase();
+export function pickVoice<V extends { name: string; lang: string; localService?: boolean; default?: boolean }>(voices: V[], kind: VoiceKind, lang: string): V | undefined {
+  const l0 = (lang || 'en').slice(0, 2).toLowerCase();
+  if (kind === 'neutral') { const c = voices.filter((v) => v.localService && v.lang.slice(0, 2).toLowerCase() === l0); return c.find((v) => v.default) ?? c.sort((a, b) => Number(/natural|neural|enhanced|premium/i.test(b.name)) - Number(/natural|neural|enhanced|premium/i.test(a.name)))[0]; }   // a stored (offline) voice does not drop out mid-sentence
+  const want = kind === 'feminine' ? 'f' : 'm'; const l2 = (lang || 'en').slice(0, 2).toLowerCase();
   const ok = voices.filter((v) => voiceGender(v.name) === want); if (!ok.length) return undefined;
-  const score = (v: V) => (v.lang.toLowerCase() === lang.toLowerCase() ? 4 : 0) + (v.lang.slice(0, 2).toLowerCase() === l2 ? 3 : 0) + (v.localService ? 1 : 0) + (/neural|natural|online/i.test(v.name) ? 1 : 0);
+  const score = (v: V) => (v.lang.toLowerCase() === lang.toLowerCase() ? 4 : 0) + (v.lang.slice(0, 2).toLowerCase() === l2 ? 3 : 0) + (v.localService ? 6 : 0) + (/neural|natural|online/i.test(v.name) ? 1 : 0);
   return [...ok].sort((a, b) => score(b) - score(a))[0];
 }
 /** Used when the device has no voice of the wanted kind: shift the pitch so it at least sounds closer. */

@@ -138,3 +138,6 @@ Nav now scrolls (ScrollArea section); dock padding. Central web theme (gradients
 
 ## 2026-12-20 - Mic permission + voice matches the look
 Web mic now calls getUserMedia first (shows the browser prompt), clear help for blocked/insecure/no-device, listener errors shown in the dock. Voice follows the avatar (`voiceGender.ts`, look.voice setting, pitch fallback), web and phone. Tests `scripts/a15w.py`, a13b updated. KI-077.
+
+## Voice smoothness fix
+`web/src/voice.ts` rewritten: sentences() grouping, offline voice = one-piece speech, online voice = sentence-by-sentence + keep-alive, utterance refs held, watchdog, delay after cancel. `pickVoice` prefers local voices (also for neutral). Test: scripts/a16w.py.

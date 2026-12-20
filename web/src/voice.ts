@@ -34,22 +34,49 @@ export function useVoices() {
 
 import { pickVoice, pitchFor, type VoiceKind } from './voiceGender';
 export type SpeakOpts = { voice?: string | null; rate?: number; pitch?: number; lipSync?: boolean; gender?: VoiceKind };
+/** Splits into whole sentences, grouped up to `max` characters; never cuts inside a sentence unless a single sentence is longer than `max` (then at a comma or space). */
+export function sentences(t: string, max: number): string[] {
+  const out: string[] = []; let cur = '';
+  const push = (x: string) => { if (x.trim()) out.push(x.trim()); };
+  for (const s of t.split(/(?<=[.!?])\s+/)) {
+    if (s.length > max) { push(cur); cur = ''; let rest = s; while (rest.length > max) { const cut = Math.max(rest.lastIndexOf(', ', max), rest.lastIndexOf(' ', max)); const at = cut > max * 0.4 ? cut + 1 : max; push(rest.slice(0, at)); rest = rest.slice(at); } cur = rest; continue; }
+    if (cur && (cur + ' ' + s).length > max) { push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+  }
+  push(cur); return out;
+}
+/**
+ * Speaks text smoothly. What used to make it break up: replies were cut into pieces that were all queued at once (a gap at every cut), the browser can drop an utterance that is not
+ * referenced any more, and online voices stop after about 15 seconds. So: a stored (offline) voice is chosen whenever one exists and the whole reply is one utterance; an online voice gets whole
+ * sentences spoken one after another with a keep-alive; utterances are kept referenced until they finish; and a watchdog finishes the turn if the browser never reports the end.
+ */
 export function useSpeaker() {
   const [speaking, setSpeaking] = useState(false); const [viseme, setViseme] = useState<Viseme>('closed');
-  const token = useRef(0); const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const stop = useCallback(() => { token.current++; if (timer.current) { clearInterval(timer.current); timer.current = null; } if (ttsSupported()) speechSynthesis.cancel(); setSpeaking(false); setViseme('closed'); }, []);
+  const token = useRef(0); const timer = useRef<ReturnType<typeof setInterval> | null>(null); const keep = useRef<ReturnType<typeof setInterval> | null>(null); const dog = useRef<ReturnType<typeof setTimeout> | null>(null); const live = useRef<SpeechSynthesisUtterance[]>([]);
+  const clear = () => { for (const r of [timer, keep]) if (r.current) { clearInterval(r.current); r.current = null; } if (dog.current) { clearTimeout(dog.current); dog.current = null; } };
+  const stop = useCallback(() => { token.current++; clear(); live.current = []; if (ttsSupported()) speechSynthesis.cancel(); setSpeaking(false); setViseme('closed'); }, []);
   useEffect(() => stop, [stop]);
   const speak = useCallback((text: string, o: SpeakOpts = {}, onEnd?: () => void) => {
-    const pieces = chunk(cleanForSpeech(text)); if (!ttsSupported() || pieces.length === 0) { onEnd?.(); return false; }
-    stop(); const my = ++token.current; const all = speechSynthesis.getVoices(); const voice = o.voice ? all.find((v) => v.name === o.voice) : pickVoice(all, o.gender ?? 'neutral', navigator.language || 'en-US'); const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!voice); let gotBoundary = false; setSpeaking(true);
-    let finished = false; const finish = () => { if (token.current !== my) return; finished = true; if (timer.current) { clearInterval(timer.current); timer.current = null; } setSpeaking(false); setViseme('closed'); onEnd?.(); };
-    pieces.forEach((p, i) => {
-      const u = new SpeechSynthesisUtterance(p); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = o.rate ?? 1; u.pitch = pitch;
-      u.onboundary = (e: SpeechSynthesisEvent) => { if (token.current !== my || e.name === 'sentence') return; gotBoundary = true; if (o.lipSync !== false) setViseme(visemeFor(p.slice(e.charIndex).split(/[^\p{L}]/u)[0] ?? '')); };
-      if (i === 0) u.onstart = () => { if (o.lipSync !== false) setTimeout(() => { if (!gotBoundary && token.current === my && !finished && !timer.current) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 140); } }, 450); };
-      if (i === pieces.length - 1) { u.onend = finish; } u.onerror = (e) => { if ((e as SpeechSynthesisErrorEvent).error !== 'interrupted' && (e as SpeechSynthesisErrorEvent).error !== 'canceled') finish(); };
+    const clean = cleanForSpeech(text); if (!ttsSupported() || !clean) { onEnd?.(); return false; }
+    const busy = speechSynthesis.speaking || speechSynthesis.pending; stop(); const my = ++token.current;
+    const all = speechSynthesis.getVoices(); const voice = o.voice ? all.find((v) => v.name === o.voice) : pickVoice(all, o.gender ?? 'neutral', navigator.language || 'en-US');
+    const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!voice); const offline = voice?.localService === true;   // unknown default voice is treated as online (the cautious case)
+    const pieces = offline ? sentences(clean, 900) : sentences(clean, 170); const rate = o.rate ?? 1;
+    let gotBoundary = false, finished = false, idx = 0; setSpeaking(true);
+    const finish = () => { if (token.current !== my || finished) return; finished = true; clear(); live.current = []; setSpeaking(false); setViseme('closed'); onEnd?.(); };
+    // if the browser never says it finished (it sometimes does not), end the turn after a generous estimate
+    dog.current = setTimeout(finish, Math.max(6000, (clean.length / (14 * rate)) * 1000 * 2 + 4000));
+    const lip = () => { if (o.lipSync === false || timer.current || gotBoundary) return; const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 150); };
+    const say = (p: string) => {
+      if (token.current !== my) return; const u = new SpeechSynthesisUtterance(p); live.current.push(u);
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = navigator.language || 'en-US'; u.rate = rate; u.pitch = pitch; u.volume = 1;
+      u.onboundary = (e: SpeechSynthesisEvent) => { if (token.current !== my || e.name === 'sentence' || o.lipSync === false) return; if (!gotBoundary) { gotBoundary = true; if (timer.current) { clearInterval(timer.current); timer.current = null; } } setViseme(visemeFor(p.slice(e.charIndex).split(/[^\p{L}]/u)[0] ?? '')); };
+      u.onstart = () => { if (idx === 1) setTimeout(lip, 450); };
+      u.onend = () => { if (token.current !== my) return; if (idx >= pieces.length) finish(); else say(pieces[idx++]); };
+      u.onerror = (e) => { const er = (e as SpeechSynthesisErrorEvent).error; if (er === 'interrupted' || er === 'canceled') return; if (idx >= pieces.length) finish(); else say(pieces[idx++]); };
       speechSynthesis.speak(u);
-    });
+    };
+    const go = () => { if (token.current !== my) return; say(pieces[idx++]); if (!offline) keep.current = setInterval(() => { if (speechSynthesis.speaking) { speechSynthesis.pause(); speechSynthesis.resume(); } }, 9000); };   // online voices stall after ~15 s without this
+    if (busy) setTimeout(go, 80); else go();   // right after a cancel some browsers swallow the first words
     return true;
   }, [stop]);
   return { speaking, viseme, speak, stop };
