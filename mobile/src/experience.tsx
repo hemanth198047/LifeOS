@@ -12,17 +12,19 @@ export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: 
 export const DEFAULTS: Prefs = { age_group: 'adult', experience_mode: 'professional', theme: 'professional', motion: 'auto', intensity: 2, focus_mode: false, text_scale: 100, day_night: false };
 
 // Primary colours chosen so white text on them meets WCAG AA (same Tailwind-derived hues as the web themes).
-export const THEMES: Record<ThemeId, { label: string; primary: string; darkPrimary: string; blurb: string }> = {
-  sunrise: { label: 'Sunrise', primary: '#C2410C', darkPrimary: '#FDBA74', blurb: 'Warm and energetic' },
-  ocean: { label: 'Ocean', primary: '#0E7490', darkPrimary: '#67E8F9', blurb: 'Fresh and clear' },
-  forest: { label: 'Forest', primary: '#15803D', darkPrimary: '#86EFAC', blurb: 'Grounded and natural' },
-  space: { label: 'Space Explorer', primary: '#7C3AED', darkPrimary: '#C4B5FD', blurb: 'Curious and bold' },
-  adventure: { label: 'Adventure', primary: '#B91C1C', darkPrimary: '#FCA5A5', blurb: 'Playful and daring' },
-  creative: { label: 'Creative Studio', primary: '#BE185D', darkPrimary: '#F9A8D4', blurb: 'Expressive and bright' },
-  scholar: { label: 'Scholar', primary: '#1D4ED8', darkPrimary: '#93C5FD', blurb: 'Focused and studious' },
-  calm: { label: 'Calm', primary: '#0F766E', darkPrimary: '#5EEAD4', blurb: 'Quiet and soft' },
-  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', blurb: 'The classic LifeOS look' },
-  minimalist: { label: 'Minimalist', primary: '#374151', darkPrimary: '#D1D5DB', blurb: 'Plain and distraction-free' },
+/** Mixes two #RRGGBB colours (k = share of b). */
+export const mix = (a: string, b: string, k: number) => { const f = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const [x, y] = [f(a), f(b)]; return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+export const THEMES: Record<ThemeId, { label: string; primary: string; darkPrimary: string; accent: string; blurb: string }> = {
+  sunrise: { label: 'Sunrise', primary: '#C2410C', darkPrimary: '#FDBA74', accent: '#DB2777', blurb: 'Warm and energetic' },
+  ocean: { label: 'Ocean', primary: '#0E7490', darkPrimary: '#67E8F9', accent: '#2563EB', blurb: 'Fresh and clear' },
+  forest: { label: 'Forest', primary: '#15803D', darkPrimary: '#86EFAC', accent: '#0D9488', blurb: 'Grounded and natural' },
+  space: { label: 'Space Explorer', primary: '#7C3AED', darkPrimary: '#C4B5FD', accent: '#4F46E5', blurb: 'Curious and bold' },
+  adventure: { label: 'Adventure', primary: '#B91C1C', darkPrimary: '#FCA5A5', accent: '#EA580C', blurb: 'Playful and daring' },
+  creative: { label: 'Creative Studio', primary: '#BE185D', darkPrimary: '#F9A8D4', accent: '#9333EA', blurb: 'Expressive and bright' },
+  scholar: { label: 'Scholar', primary: '#1D4ED8', darkPrimary: '#93C5FD', accent: '#4F46E5', blurb: 'Focused and studious' },
+  calm: { label: 'Calm', primary: '#0F766E', darkPrimary: '#5EEAD4', accent: '#0891B2', blurb: 'Quiet and soft' },
+  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', accent: '#7C3AED', blurb: 'The classic LifeOS look' },
+  minimalist: { label: 'Minimalist', primary: '#374151', darkPrimary: '#D1D5DB', accent: '#6B7280', blurb: 'Plain and distraction-free' },
 };
 export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {
   child: { label: 'Children (about 6-12)', blurb: 'Big controls, simple menu, friendly colours', theme: 'sunrise', scale: 115 },
@@ -78,8 +80,11 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     const base = dark ? MD3DarkTheme : MD3LightTheme; const t = THEMES[prefs.theme]; const s = prefs.text_scale / 100;
     const fonts = configureFonts({ config: Object.fromEntries(Object.entries(base.fonts).map(([k, f]: any) => [k, { ...f, fontSize: f.fontSize ? Math.round(f.fontSize * s) : f.fontSize, lineHeight: f.lineHeight ? Math.round(f.lineHeight * s) : f.lineHeight }])) as any });
     const primary = dark ? t.darkPrimary : t.primary;
-    return { ...base, fonts, roundness: prefs.experience_mode === 'child' ? 6 : prefs.experience_mode === 'teen' ? 4 : 3, colors: { ...base.colors, primary, onPrimary: dark ? '#111827' : '#FFFFFF', primaryContainer: dark ? t.primary : t.darkPrimary + '55', onPrimaryContainer: dark ? '#FFFFFF' : '#111827' } };
-  }, [dark, prefs.theme, prefs.text_scale, prefs.experience_mode]);
+    const flat = prefs.theme === 'minimalist' || prefs.focus_mode; const W = dark ? '#1B1C2B' : '#FFFFFF'; const tint = (k: number) => mix(W, primary, flat ? k / 3 : k);
+    const elevation = { level0: 'transparent', level1: dark ? '#222338' : '#FFFFFF', level2: tint(dark ? 0.2 : 0.14), level3: tint(dark ? 0.26 : 0.2), level4: tint(dark ? 0.3 : 0.24), level5: tint(dark ? 0.34 : 0.28) };
+    return { ...base, fonts, roundness: prefs.experience_mode === 'child' ? 6 : prefs.experience_mode === 'teen' ? 5 : 4, colors: { ...base.colors, primary, onPrimary: dark ? '#111827' : '#FFFFFF', primaryContainer: dark ? t.primary : mix('#FFFFFF', primary, 0.22), onPrimaryContainer: dark ? '#FFFFFF' : '#111827',
+      secondary: dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, tertiary: flat ? primary : dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, secondaryContainer: dark ? mix('#1B1C2B', t.accent, 0.4) : mix('#FFFFFF', t.accent, 0.2), elevation, flat } as any };
+  }, [dark, prefs.theme, prefs.text_scale, prefs.experience_mode, prefs.focus_mode]);
   const value = useMemo<Ctx>(() => ({ prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, minor: prefs.age_group !== 'adult', save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save]);
   return <C.Provider value={value}><PaperProvider theme={theme}>{children}</PaperProvider></C.Provider>;
 }

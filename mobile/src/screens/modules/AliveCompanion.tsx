@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Banner, Button, Card, Chip, HelperText, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Banner, Button, Chip, HelperText, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';

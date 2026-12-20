@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Card, Dialog, List, Portal, ProgressBar, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Dialog, List, Portal, ProgressBar, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Notifications from 'expo-notifications';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';

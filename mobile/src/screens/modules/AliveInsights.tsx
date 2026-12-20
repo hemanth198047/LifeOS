@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Chip, IconButton, ProgressBar, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Button, Chip, IconButton, ProgressBar, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import Svg, { Circle, G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { DateField, Tabbed } from '../../components/ui';

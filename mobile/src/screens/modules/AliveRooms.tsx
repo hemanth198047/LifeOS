@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Linking, ScrollView, View } from 'react-native';
-import { Banner, Button, Card, Checkbox, Chip, IconButton, Menu, Switch, Text, TextInput } from 'react-native-paper';
+import { Banner, Button, Checkbox, Chip, IconButton, Menu, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Tabbed } from '../../components/ui';

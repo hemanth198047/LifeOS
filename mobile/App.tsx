@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NavigationContainer, DarkTheme as NavDark, DefaultTheme as NavLight, useNavigationContainerRef } from '@react-navigation/native';
 import { CompanionDock } from './src/alive/Dock';
 import { setRoute } from './src/alive/bus';
+import { Backdrop } from './src/alive/Backdrop';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -47,8 +48,9 @@ const Tab = createBottomTabNavigator(); const Stack = createNativeStackNavigator
 const icons: Record<string, string> = { Today: 'calendar-today', Tasks: 'check-circle-outline', Notes: 'note-text-outline', Habits: 'repeat', More: 'dots-horizontal' };
 
 function Tabs() {
+  const theme: any = useTheme();
   return (
-    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
+    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, tabBarStyle: { backgroundColor: theme.colors.elevation.level3, borderTopWidth: 0, elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
       <Tab.Screen name="Today" component={TodayScreen} /><Tab.Screen name="Tasks" component={TasksScreen} /><Tab.Screen name="Notes" component={NotesScreen} /><Tab.Screen name="Habits" component={HabitsScreen} /><Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
@@ -64,11 +66,12 @@ export default function App() {
 }
 
 function Themed() {
-  const t = useTheme(); const dark = t.dark; const navRef = useNavigationContainerRef(); const [routeName, setRouteName] = React.useState<string | undefined>();
+  const t: any = useTheme(); const dark = t.dark; const navTheme = { ...(dark ? NavDark : NavLight), colors: { ...(dark ? NavDark : NavLight).colors, background: 'transparent', primary: t.colors.primary, card: t.colors.elevation.level2, border: 'transparent' } }; const navRef = useNavigationContainerRef(); const [routeName, setRouteName] = React.useState<string | undefined>();
   const sync = () => { const r: any = navRef.getCurrentRoute(); setRoute(r?.name, r?.params); setRouteName(r?.name); };
   return (
     <>
-        <NavigationContainer ref={navRef} theme={dark ? NavDark : NavLight} onReady={sync} onStateChange={sync}>
+        <Backdrop />
+        <NavigationContainer ref={navRef} theme={navTheme} onReady={sync} onStateChange={sync}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="TaskEdit" component={TaskEditScreen} /><Stack.Screen name="NoteEdit" component={NoteEditScreen} /><Stack.Screen name="HabitEdit" component={HabitEditScreen} /><Stack.Screen name="GoalEdit" component={GoalEditScreen} />

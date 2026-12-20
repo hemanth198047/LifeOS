@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, Share, View } from 'react-native';
 import { ScrollView } from 'react-native';
-import { Banner, Button, Card, Chip, Dialog, IconButton, Menu, Portal, ProgressBar, RadioButton, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { Banner, Button, Chip, Dialog, IconButton, Menu, Portal, ProgressBar, RadioButton, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Empty } from '../../components/ui';

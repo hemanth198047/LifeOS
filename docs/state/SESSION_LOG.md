@@ -132,3 +132,6 @@ User wanted a real conversation partner aware of what they do in the app, on web
 
 ## 2026-12-20 - Person avatars
 User asked for companion avatars of all skin tones, men, women and trans people. V25 (`look`, avatar `person`), server whitelist, shared `personAvatar.tsx` (web + phone), `AvatarPicker` on both, pronouns in the prompt, tests (API, `a13c.py`, mobile contract), CI schemaVersion 25, KI-075.
+
+## 2026-12-20 - Bright 3D UI + nav scroll fix
+Nav now scrolls (ScrollArea section); dock padding. Central web theme (gradients, raised cards, 3D buttons, colourful nav icons, frosted gradient header), styles.css import fix, dark-mode contrast, prefs refetch fix. Phone: Card3D, Backdrop, tinted elevation/tab bar, expo-linear-gradient. Tests `scripts/nav.py`, `scripts/a14w.py`. KI-076.

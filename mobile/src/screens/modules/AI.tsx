@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Badge, Button, Card, Checkbox, Chip, IconButton, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Checkbox, Chip, IconButton, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { ConfirmButton, PickField } from '../../components/forms';

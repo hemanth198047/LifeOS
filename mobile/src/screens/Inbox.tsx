@@ -1,6 +1,7 @@
 import React from 'react';
 import { FlatList, View } from 'react-native';
-import { Appbar, Button, Card, Text } from 'react-native-paper';
+import { Appbar, Button, Text } from 'react-native-paper';
+import { Card3D as Card } from '../alive/Card3D';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { parseCapture } from '../core/util';

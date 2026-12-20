@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Button, Card, Chip, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, Text, useTheme } from 'react-native-paper';
+import { Card3D as Card } from '../alive/Card3D';
 import { ymd } from '../core/util';
 
 /** Date field with a native picker and a clear button. Value is YYYY-MM-DD or null. */

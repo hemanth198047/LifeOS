@@ -21,7 +21,7 @@ export function MoreScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1 }}>
       <Appbar.Header><Appbar.Content title="More" /><Appbar.Action icon="magnify" accessibilityLabel="Search" onPress={() => navigation.navigate('Search')} /></Appbar.Header>
-      <ScrollView>
+      <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
         <List.Subheader>Offline (works without a connection)</List.Subheader>
         {row('Inbox', 'inbox', 'Inbox', inbox ? `${inbox} to sort` : undefined)}
         {row('Goals (why)', 'flag-outline', 'Goals')}

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Holidays from 'date-holidays';
-import { Badge, Button, Card, Chip, Dialog, List, Portal, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Chip, Dialog, List, Portal, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';

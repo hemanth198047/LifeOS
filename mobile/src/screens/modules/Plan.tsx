@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Holidays from 'date-holidays';
-import { Badge, Button, Card, Checkbox, Chip, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Checkbox, Chip, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { ConfirmButton, fmtMin, PickField } from '../../components/forms';

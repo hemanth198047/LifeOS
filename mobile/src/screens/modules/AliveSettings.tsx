@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { DateField } from '../../components/ui';
-import { Banner, Button, Card, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from 'react-native-paper';
+import { Banner, Button, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';

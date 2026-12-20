@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Chip, IconButton, List, Searchbar, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, IconButton, List, Searchbar, Text, useTheme } from 'react-native-paper';
+import { Card3D as Card } from '../alive/Card3D';
 import { useAct, useGet, useOnline } from '../online';
 
 const FACETS: [string, string, string][] = [['who', 'Who', 'People involved'], ['what', 'What', 'The work and things'], ['when', 'When', 'Dates and timing'], ['where', 'Where', 'Places'], ['why', 'Why', 'Goals and purpose'], ['how', 'How', 'Projects, routines and methods'], ['related', 'Related', 'Related']];

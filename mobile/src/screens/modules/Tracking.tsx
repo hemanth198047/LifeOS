@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Card, Checkbox, Chip, IconButton, List, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Checkbox, Chip, IconButton, List, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { ConfirmButton, PickField } from '../../components/forms';
 import { OnlineStory } from '../../components/OnlineStory';

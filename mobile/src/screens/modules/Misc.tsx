@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Card, Chip, List, Text, TextInput } from 'react-native-paper';
+import { Button, Chip, List, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { OnlineStory } from '../../components/OnlineStory';

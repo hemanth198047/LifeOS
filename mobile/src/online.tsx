@@ -44,7 +44,7 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
   return (
     <View style={{ flex: 1 }}>
       <Appbar.Header>{back && <Appbar.BackAction onPress={() => nav.goBack()} />}<Appbar.Content title={title} />{o.ready ? actions : null}</Appbar.Header>
-      {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 96 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
+      {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 150 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
     </View>
   );
 }

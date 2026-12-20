@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Share, View } from 'react-native';
-import { Banner, Button, Card, Chip, Dialog, Menu, Portal, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { Banner, Button, Chip, Dialog, Menu, Portal, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from './Card3D';
 import { ScrollView } from 'react-native';
 import { useOnline } from '../online';
 

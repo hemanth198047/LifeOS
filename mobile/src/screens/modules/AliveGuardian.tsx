@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
-import { Button, Card, Checkbox, Chip, Switch, Text, TextInput } from 'react-native-paper';
+import { Button, Checkbox, Chip, Switch, Text, TextInput } from 'react-native-paper';
+import { Card3D as Card } from '../../alive/Card3D';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { Tabbed } from '../../components/ui';
 
