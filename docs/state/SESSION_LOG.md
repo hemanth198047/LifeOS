@@ -147,3 +147,6 @@ V26 (`voice_samples`, `voice_clips`, `companion_profiles.voice_source`), `VoiceC
 
 ## Grouped navigation
 Web `Shell.tsx`: 4 top items + 6 collapsible groups (Plan & do, Learn, Life & reflect, People & money, Companion & AI, Settings); group containing the current page opens by itself, open/closed state remembered. Test `scripts/nav.py` 12/12 incl. axe. Phone More screen: accordions (one open at a time), "Everyday" first. Phone not run on a device.
+
+## Softer look (replaces the heavy 3D look)
+User found the 3D look harsh. Web: removed coloured card top edges, chunky gradient buttons, gradient header/stripe, white-on-gradient active nav; now white cards with thin border and soft shadow, solid primary buttons, translucent header, tinted active nav item with accent bar. Phone: Card3D is a thin-border card, Backdrop is a faint tint. axe across themes and nav test still pass. Phone not seen on a device.

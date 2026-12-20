@@ -78,7 +78,7 @@ export function buildTheme(p: Prefs): MantineThemeOverride {
   const child = p.experience_mode === 'child';
   return createTheme({
     defaultGradient: { ...GRADIENTS[p.theme], deg: 135 },
-    components: p.theme === 'minimalist' ? {} : { Button: { defaultProps: { variant: 'gradient' } }, Card: { defaultProps: { radius: 'lg' } }, Paper: { defaultProps: { radius: 'lg' } } },
+    components: p.theme === 'minimalist' ? {} : { Card: { defaultProps: { radius: 'md' } }, Paper: { defaultProps: { radius: 'md' } } },
     primaryColor: t.color, primaryShade: { light: t.shade as 6, dark: 6 }, autoContrast: true,
     fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
     headings: { fontWeight: child ? '750' : '650' },

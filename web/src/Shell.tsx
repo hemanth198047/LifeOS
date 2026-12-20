@@ -118,7 +118,7 @@ export function Shell({ children }: { children: ReactNode }) {
             const has = items.some((to) => isActive(to)); const open = openGroups[g.id] ?? has;
             return (
               <NavLink key={g.id} component="button" type="button" label={g.label} opened={open} onChange={(o) => setGroupOpen(g.id, o)} childrenOffset={14} fw={has ? 700 : 600} aria-label={`${g.label} group`}
-                leftSection={<ThemeIcon variant="filled" color={g.color} size={26} radius="md" className="nav-icon"><g.icon size={15} /></ThemeIcon>}>
+                leftSection={<ThemeIcon variant="light" color={g.color} size={26} radius="md" className="nav-icon"><g.icon size={15} /></ThemeIcon>}>
                 {items.map((to) => item(to))}
               </NavLink>
             );
