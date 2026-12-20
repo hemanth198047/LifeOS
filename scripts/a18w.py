@@ -6,9 +6,9 @@ def check(n,ok,d=""):
     if not ok: fails.append(n)
 J="[...document.querySelectorAll('[data-testid=login-cast] svg')].map(s=>[...s.querySelectorAll('circle')].filter(c=>c.getAttribute('fill')&&c.getAttribute('fill').startsWith('url(#pa')&&c.getAttribute('fill').endsWith('i)')).map(c=>+c.getAttribute('cx')).join(','))"
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--disable-webgl","--disable-webgl2","--disable-3d-apis"])
     pg=b.new_context(viewport={"width":900,"height":760}).new_page(); pg.goto(BASE); pg.wait_for_selector("[data-testid=login-cast]")
-    check("four avatars on the sign-in page", pg.locator("[data-testid=login-cast] svg").count()==4)
+    check("flat fallback avatar on the sign-in page", pg.locator("[data-testid=login-cast] svg").count()==1)
     seen=set()
     for _ in range(14): seen.add(str(pg.evaluate(J))); pg.wait_for_timeout(700)
     check("eyes move by themselves (idle looking around)", len(seen)>=3, str(len(seen)))

@@ -1,0 +1,5 @@
+{
+  "models": [
+    { "id": "mia", "name": "Mia", "file": "mia.glb", "gender": "feminine", "license": "CC0 (MPFB / MakeHuman community), via github.com/met4citizen/TalkingHead", "hair": "ponytail" }
+  ]
+}

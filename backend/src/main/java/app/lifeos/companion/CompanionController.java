@@ -81,7 +81,7 @@ public class CompanionController {
         for (String k : List.of("sees_context", "conversation_mode")) if (b.containsKey(k)) { boolean on = Boolean.TRUE.equals(b.get(k)); if (k.equals("conversation_mode") && on && ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Hands-free voice stays off for safe-mode accounts until a guardian can approve it."); jdbc.sql("update companion_profiles set " + k + " = ? where user_id = ?").param(on).param(u).update(); }
         if (b.get("look") instanceof Map<?, ?> lk) {
             Map<String, String> out = new LinkedHashMap<>();
-            for (var e : lk.entrySet()) { String key = String.valueOf(e.getKey()), val = String.valueOf(e.getValue()); List<String> ok = LOOK.get(key); if (ok == null || !ok.contains(val)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown look option: " + key); out.put(key, val); }
+            for (var e : lk.entrySet()) { String key = String.valueOf(e.getKey()), val = String.valueOf(e.getValue()); List<String> ok = LOOK.get(key); if (key.equals("model") ? !val.matches("[a-z0-9]{1,24}") : (ok == null || !ok.contains(val))) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown look option: " + key); out.put(key, val); }
             try { jdbc.sql("update companion_profiles set look = ?::jsonb where user_id = ?").param(json.writeValueAsString(out)).param(u).update(); } catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid look"); }
         }
         if (b.containsKey("spoken_greeting")) jdbc.sql("update companion_profiles set spoken_greeting = ? where user_id = ?").param(Boolean.TRUE.equals(b.get("spoken_greeting"))).param(u).update();

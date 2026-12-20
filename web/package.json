@@ -39,11 +39,13 @@
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
     "recharts": "^3.11.3",
-    "rrule": "^2.8.1"
+    "rrule": "^2.8.1",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.6.3",
     "vite": "^5.4.11"

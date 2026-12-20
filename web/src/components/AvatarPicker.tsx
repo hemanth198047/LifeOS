@@ -1,5 +1,6 @@
 import { Button, Group, Select, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core';
 import { CompanionAvatar, type AvatarKind } from './CompanionAvatar';
+import { useEffect, useState } from 'react';
 import { DEFAULT_LOOK, HAIR, IDENTITIES, OPTIONS, OUTFIT, PRESETS, PRONOUNS, SKIN, randomLook, type Look } from './personAvatar';
 
 const Swatches = ({ label, colors, value, onPick }: { label: string; colors: string[]; value: string; onPick: (i: string) => void }) => (
@@ -8,9 +9,11 @@ const Swatches = ({ label, colors, value, onPick }: { label: string; colors: str
 /** Pick the companion's picture: a simple shape, or a person you design. Appearance never changes what the companion is: an AI. */
 export function AvatarPicker({ avatar, look, onSave }: { avatar: AvatarKind; look?: Look; onSave: (b: { avatar?: AvatarKind; look?: Look }) => void }) {
   const cur: Required<Look> = { ...DEFAULT_LOOK, ...(look ?? {}) };
+  const [models, setModels] = useState<{ id: string; name: string }[]>([]); useEffect(() => { fetch('/avatars/manifest.json').then((r) => (r.ok ? r.json() : { models: [] })).then((m) => setModels(m.models ?? [])).catch(() => setModels([])); }, []);
   const set = (k: keyof Look, v: string) => onSave({ avatar: 'person', look: { ...cur, [k]: v } });
   return (
     <Stack gap="sm">
+      {models.length > 0 && <div><Text size="sm" fw={500} mb={4}>Realistic 3D</Text><Group>{models.map((m) => <UnstyledButton key={m.id} onClick={() => onSave({ avatar: 'person', look: { ...cur, model: m.id } })} aria-label={`Use the realistic 3D avatar ${m.name}`} aria-pressed={cur.model === m.id} style={{ textAlign: 'center', outline: cur.model === m.id ? '2px solid var(--mantine-primary-color-filled)' : undefined, borderRadius: 12, padding: 4 }}><CompanionAvatar kind="person" look={{ ...cur, model: m.id }} size={72} label={m.name} /><Text size="xs">{m.name}</Text></UnstyledButton>)}{cur.model !== 'none' && <Button size="xs" variant="subtle" onClick={() => onSave({ avatar: 'person', look: { ...cur, model: 'none' } })}>Use a flat illustration instead</Button>}</Group></div>}
       <div><Text size="sm" fw={500} mb={4}>Simple shapes</Text><Group>{(['orb', 'star', 'leaf', 'cloud'] as AvatarKind[]).map((k) => (<Button key={k} variant={avatar === k ? 'light' : 'default'} onClick={() => onSave({ avatar: k })} aria-pressed={avatar === k} aria-label={`${k} look`} h="auto" p="xs"><CompanionAvatar kind={k} size={44} label={k} /></Button>))}</Group></div>
       <div><Text size="sm" fw={500} mb={4}>A person (pick one, then change anything)</Text>
         <SimpleGrid cols={{ base: 4, sm: 8 }} spacing={6}>{PRESETS.map((p) => <UnstyledButton key={p.name} onClick={() => onSave({ avatar: 'person', look: p.look })} aria-label={`Use the look called ${p.name}`} style={{ textAlign: 'center' }}><CompanionAvatar kind="person" look={p.look} size={52} label={p.name} /><Text size="xs">{p.name}</Text></UnstyledButton>)}</SimpleGrid>
