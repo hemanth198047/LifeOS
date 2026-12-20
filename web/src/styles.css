@@ -19,7 +19,7 @@ html[data-motion='reduced'] .alive-reveal { animation: alive-reveal-soft 120ms l
 html[data-motion='reduced'] .alive-pop, html[data-motion='reduced'] .alive-float, html[data-motion='off'] .alive-pop, html[data-motion='off'] .alive-float { animation: none; }
 html[data-motion='off'] .alive-reveal { animation: none; }
 html[data-motion='off'] *, html[data-motion='reduced'] .alive-float { scroll-behavior: auto !important; }
-.alive-main { background: linear-gradient(180deg, color-mix(in srgb, var(--mantine-primary-color-light) 70%, transparent), transparent 320px); }
+.alive-main { padding-bottom: 96px !important; background: linear-gradient(180deg, color-mix(in srgb, var(--mantine-primary-color-light) 70%, transparent), transparent 320px); }
 html[data-focus='true'] .alive-main, html[data-theme='minimalist'] .alive-main, html[data-theme='professional'] .alive-main { background: none; }
 
 /* ---- ALIVE A2: companion avatar motion ---- */
