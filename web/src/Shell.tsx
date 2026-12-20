@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActionIcon, AppShell, ThemeIcon, Box, Burger, Group, NavLink, ScrollArea, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
@@ -63,6 +63,16 @@ const NAV = [
   { to: '/settings/learning-profile', label: 'Learner profile', icon: IconUserCog },
 ];
 
+const TOP = ['/', '/inbox', '/tasks', '/calendar'];
+const GROUPS: { id: string; label: string; color: string; icon: typeof IconSun; items: string[] }[] = [
+  { id: 'plan', label: 'Plan & do', color: 'indigo', icon: IconLayoutList, items: ['/planner', '/projects', '/goals', '/vision', '/habits', '/routines', '/focus', '/time'] },
+  { id: 'learn', label: 'Learn', color: 'teal', icon: IconSchool, items: ['/learning', '/curriculum', '/study-plan', '/games', '/visuals', '/rooms', '/library', '/insights', '/settings/learning-profile'] },
+  { id: 'life', label: 'Life & reflect', color: 'pink', icon: IconHeartbeat, items: ['/notes', '/journal', '/wellbeing', '/reviews', '/analytics', '/progress', '/life-areas', '/story', '/templates'] },
+  { id: 'people', label: 'People & money', color: 'orange', icon: IconUsers, items: ['/family', '/people', '/guardian', '/finance', '/career', '/travel', '/documents'] },
+  { id: 'ai', label: 'Companion & AI', color: 'violet', icon: IconMoodSmile, items: ['/companion', '/assistant', '/settings/ai', '/automations'] },
+  { id: 'settings', label: 'Settings', color: 'gray', icon: IconUserCog, items: ['/settings/appearance', '/settings/data'] },
+];
+
 const NAV_COLORS = ['indigo', 'teal', 'pink', 'orange', 'cyan', 'violet', 'grape', 'blue', 'red', 'green'];
 export function Shell({ children }: { children: ReactNode }) {
   const [opened, { toggle }] = useDisclosure();
@@ -72,6 +82,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const { workspaces, current, setCurrent } = useWorkspaces();
   const { prefs } = useExperience();
   const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`/workspaces/${current!.id}/inbox`) });
+  const allowed = (to: string) => navAllowed(prefs.experience_mode, to);
+  const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('lifeos.navgroups') ?? '{}'); } catch { return {}; } });
+  const setGroupOpen = (id: string, o: boolean) => setOpenGroups((m) => { const n = { ...m, [id]: o }; try { localStorage.setItem('lifeos.navgroups', JSON.stringify(n)); } catch { /* storage unavailable */ } return n; });
+  const item = (to: string) => { const n = NAV.find((x) => x.to === to); if (!n || !allowed(to)) return null; return (
+    <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={isActive(n.to)}
+      leftSection={<ThemeIcon variant="light" color={NAV_COLORS[NAV.indexOf(n) % NAV_COLORS.length]} size={24} radius="md" className="nav-icon"><n.icon size={14} /></ThemeIcon>} onClick={() => opened && toggle()} />); };
   return (
     <AppShell header={{ height: 56 }} navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }} padding="lg">
       <AppShell.Header>
@@ -95,10 +112,17 @@ export function Shell({ children }: { children: ReactNode }) {
       </AppShell.Header>
       <AppShell.Navbar p="sm">
         <AppShell.Section grow component={ScrollArea} type="auto" offsetScrollbars aria-label="Main navigation">
-        {NAV.filter((n) => navAllowed(prefs.experience_mode, n.to)).map((n) => (
-          <NavLink key={n.to} component={RouterLink} to={n.to} label={n.label} rightSection={n.to === '/inbox' && (inbox.data?.length ?? 0) > 0 ? <Text size="xs" fw={700} c="indigo">{inbox.data!.length}</Text> : undefined} active={n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)}
-            leftSection={<ThemeIcon variant="light" color={NAV_COLORS[NAV.indexOf(n) % NAV_COLORS.length]} size={28} radius="md" className="nav-icon"><n.icon size={16} /></ThemeIcon>} onClick={() => opened && toggle()} />
-        ))}
+          {TOP.map((to) => item(to))}
+          {GROUPS.map((g) => {
+            const items = g.items.filter((to) => allowed(to)); if (!items.length) return null;
+            const has = items.some((to) => isActive(to)); const open = openGroups[g.id] ?? has;
+            return (
+              <NavLink key={g.id} component="button" type="button" label={g.label} opened={open} onChange={(o) => setGroupOpen(g.id, o)} childrenOffset={14} fw={has ? 700 : 600} aria-label={`${g.label} group`}
+                leftSection={<ThemeIcon variant="filled" color={g.color} size={26} radius="md" className="nav-icon"><g.icon size={15} /></ThemeIcon>}>
+                {items.map((to) => item(to))}
+              </NavLink>
+            );
+          })}
         </AppShell.Section>
       </AppShell.Navbar>
       <AppShell.Main className="alive-main"><Reveal k={pathname}>{children}</Reveal><SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /><CompanionDock /></AppShell.Main>

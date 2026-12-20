@@ -144,3 +144,6 @@ Web mic now calls getUserMedia first (shows the browser prompt), clear help for 
 
 ## Own recorded voice (ADR-027)
 V26 (`voice_samples`, `voice_clips`, `companion_profiles.voice_source`), `VoiceCloneController` (consent, save, status, sample download, paid key, delete, speak with cache/failover/rate cap), `voice/` optional self-hosted server + compose profile `voice`, `scripts/fake_tts.py`. Web: `OwnVoice.tsx`, cloned playback path in `voice.ts` (falls back to built-in). Phone: `OwnVoice.tsx`, `ownVoice.ts`, `expo-audio`. Tests: `test-own-voice.sh` 25/25, `a17w.py` 9/9 (incl. axe), mobile tsc/export/sync/contract pass. CI schemaVersion 26. Found: vite preview caches its file list at start (restart it after a rebuild).
+
+## Grouped navigation
+Web `Shell.tsx`: 4 top items + 6 collapsible groups (Plan & do, Learn, Life & reflect, People & money, Companion & AI, Settings); group containing the current page opens by itself, open/closed state remembered. Test `scripts/nav.py` 12/12 incl. axe. Phone More screen: accordions (one open at a time), "Everyday" first. Phone not run on a device.

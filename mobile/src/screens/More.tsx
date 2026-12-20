@@ -15,6 +15,8 @@ const GROUPS: { title: string; items: [string, string, string, string?][] }[] = 
   { title: 'AI and system', items: [['Assistant', 'robot-outline', 'Assistant'], ['AI settings', 'cog-outline', 'AiSettings'], ['Automations', 'cog-sync-outline', 'Automations'], ['Reminders', 'bell-outline', 'Notifications'], ['Search everything', 'magnify', 'Search'], ['Your data and admin', 'database-export-outline', 'Data']] },
 ];
 
+const GROUP_ICONS = ['calendar-month-outline', 'briefcase-outline', 'heart-outline', 'school-outline', 'palette-outline', 'chart-line', 'robot-outline'];
+
 export function MoreScreen({ navigation }: any) {
   const { signedIn } = useApp(); const { mode } = useExperience(); const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
   const row = (title: string, icon: string, to: string, desc?: string) => !routeAllowed(mode, to) ? null : <List.Item key={to + title} title={title} description={desc} left={(p) => <List.Icon {...p} icon={icon} />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate(to)} />;
@@ -22,13 +24,16 @@ export function MoreScreen({ navigation }: any) {
     <View style={{ flex: 1 }}>
       <Appbar.Header><Appbar.Content title="More" /><Appbar.Action icon="magnify" accessibilityLabel="Search" onPress={() => navigation.navigate('Search')} /></Appbar.Header>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
-        <List.Subheader>Offline (works without a connection)</List.Subheader>
-        {row('Inbox', 'inbox', 'Inbox', inbox ? `${inbox} to sort` : undefined)}
-        {row('Goals (why)', 'flag-outline', 'Goals')}
-        {row('People (who)', 'account-multiple-outline', 'People')}
-        {row('Places (where)', 'map-marker-outline', 'Places')}
-        {row('Settings and sync', 'cloud-sync-outline', 'Settings', signedIn ? 'Connected' : 'Not connected: works offline')}
-        {GROUPS.map((g) => { const its = g.items.filter(([, , to]) => routeAllowed(mode, to)); return its.length ? <View key={g.title}><List.Subheader>{g.title}</List.Subheader>{its.map(([t, i, to, d]) => row(t, i, to, d))}</View> : null; })}
+        <List.AccordionGroup>
+          <List.Accordion id="offline" title="Everyday (works offline)" left={(p) => <List.Icon {...p} icon="cloud-check-outline" />}>
+            {row('Inbox', 'inbox', 'Inbox', inbox ? `${inbox} to sort` : undefined)}
+            {row('Goals (why)', 'flag-outline', 'Goals')}
+            {row('People (who)', 'account-multiple-outline', 'People')}
+            {row('Places (where)', 'map-marker-outline', 'Places')}
+            {row('Settings and sync', 'cloud-sync-outline', 'Settings', signedIn ? 'Connected' : 'Not connected: works offline')}
+          </List.Accordion>
+          {GROUPS.map((g, i) => { const its = g.items.filter(([, , to]) => routeAllowed(mode, to)); return its.length ? <List.Accordion key={g.title} id={g.title} title={g.title} description={`${its.length} items`} left={(p) => <List.Icon {...p} icon={GROUP_ICONS[i % GROUP_ICONS.length]} />}>{its.map(([t, ic, to, d]) => row(t, ic, to, d))}</List.Accordion> : null; })}
+        </List.AccordionGroup>
         {row('Server inbox', 'inbox-arrow-down', 'ServerInbox', 'Items captured on web or other devices')}
       </ScrollView>
     </View>
