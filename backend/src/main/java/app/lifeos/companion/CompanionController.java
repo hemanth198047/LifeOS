@@ -147,7 +147,7 @@ public class CompanionController {
         Map.entry("facial_hair", List.of("none", "stubble", "mustache", "beard")), Map.entry("eyes", List.of("round", "almond", "hooded")), Map.entry("nose", List.of("small", "medium", "broad")),
         Map.entry("lips", List.of("thin", "medium", "full")), Map.entry("face", List.of("soft", "balanced", "angular")), Map.entry("glasses", List.of("none", "round", "square")),
         Map.entry("outfit", List.of("0", "1", "2", "3", "4", "5", "6", "7")),
-        Map.entry("identity", List.of("unspecified", "woman", "man", "non_binary", "trans_woman", "trans_man", "genderqueer", "agender")), Map.entry("pronouns", List.of("none", "she", "he", "they")));
+        Map.entry("identity", List.of("unspecified", "woman", "man", "non_binary", "trans_woman", "trans_man", "genderqueer", "agender")), Map.entry("pronouns", List.of("none", "she", "he", "they")), Map.entry("voice", List.of("auto", "feminine", "masculine", "neutral")));
     static final Map<String, String> PRON = Map.of("she", "she/her", "he", "he/him", "they", "they/them");
 
     private static final Map<String, Integer> COOLDOWN_MIN = Map.of("game_finished", 3, "plan_item_done", 2, "answer_wrong_twice", 5, "answer_correct", 10, "topic_opened", 15, "long_session", 40, "hint_used", 10);

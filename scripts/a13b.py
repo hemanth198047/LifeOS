@@ -9,7 +9,7 @@ def call(path,method="GET",tok=None,body=None):
 em=f"a13b{int(time.time())}@example.com"; reg=call("/auth/register","POST",None,{"email":em,"password":"correct-horse-battery","displayName":"Asha","timezone":"Asia/Kolkata"}); tok=reg["accessToken"]; uid=reg["user"]["id"]
 subprocess.run(["psql","-h","localhost","-p","5433","-U","pgt","lifeos","-qAt","-c",f"insert into ai_providers(user_id,preset,name,protocol,base_url,model,tier) values ('{uid}','ollama','fake','openai','http://127.0.0.1:9911/good/v1','fake-small','local')"],check=True)
 call("/me/ai","PUT",tok,{"enabled":True}); call("/me/companion","PUT",tok,{"stt_enabled":True,"tts_enabled":True})
-STUB="""window.__spoken=[];window.__listens=0;
+STUB="""window.__spoken=[];window.__listens=0;navigator.mediaDevices.getUserMedia=()=>Promise.resolve({getTracks(){return [{stop(){}}]}});
 Object.defineProperty(window,'speechSynthesis',{value:{speaking:false,speak(u){window.__spoken.push(u.text);setTimeout(()=>{u.onstart&&u.onstart();setTimeout(()=>{u.onend&&u.onend()},300)},20)},cancel(){},getVoices(){return []},addEventListener(){},removeEventListener(){}},configurable:true});
 window.SpeechSynthesisUtterance=function(t){this.text=t};
 window.SpeechRecognition=function(){const s=this;s.start=()=>{window.__listens++;setTimeout(()=>{s.onresult&&s.onresult({resultIndex:0,results:[Object.assign([{transcript:'hello there '+window.__listens}],{isFinal:true})]});setTimeout(()=>s.onend&&s.onend(),30)},200)};s.stop=()=>{};s.abort=()=>{}};"""

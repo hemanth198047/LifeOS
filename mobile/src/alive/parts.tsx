@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { voiceKind } from './voiceGender';
 import { View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { buildPerson, describeLook, type Look } from './personAvatar';
@@ -46,7 +47,7 @@ export function CompanionGreeting() {
   const nav = useNavigation<any>(); const { prefs, mode, motion } = useExperience(); const g = useGet<Greeting>('/companion/greeting'); const prof = useGet<any>('/me/companion'); const sp = useSpeaker(); const auto = useRef(false);
   const [dismissed, setDismissed] = useState<boolean | null>(null); const d = g.data;
   useEffect(() => { if (d) secrets.get(`lifeos.greeting.${d.date}`).then((v) => setDismissed(v === '1' && d.frequency === 'daily')).catch(() => setDismissed(false)); }, [d?.date, d?.frequency]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const vo = { voice: prof.data?.tts_voice, rate: prof.data?.tts_rate, pitch: prof.data?.tts_pitch, lipSync: motion !== 'off' };
+  const vo = { voice: prof.data?.tts_voice, rate: prof.data?.tts_rate, pitch: prof.data?.tts_pitch, gender: voiceKind(prof.data), lipSync: motion !== 'off' };
   useEffect(() => { if (d?.show && d.speak && prof.data?.tts_enabled && dismissed === false && !auto.current) { auto.current = true; sp.speak(d.text, vo); } }, [d, prof.data, dismissed]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!d || !d.show || dismissed !== false) return null;
   const dismiss = () => { sp.stop(); setDismissed(true); secrets.set(`lifeos.greeting.${d.date}`, '1').catch(() => {}); };

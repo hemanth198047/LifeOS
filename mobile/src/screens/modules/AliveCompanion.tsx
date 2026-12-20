@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { voiceKind } from '../../alive/voiceGender';
 import { ScrollView, View } from 'react-native';
 import { Banner, Button, Chip, HelperText, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
 import { Card3D as Card } from '../../alive/Card3D';
@@ -7,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { useExperience } from '../../experience';
 import { AvatarPicker } from '../../alive/AvatarPicker';
-import type { Look } from '../../alive/personAvatar';
+import { DEFAULT_LOOK, type Look } from '../../alive/personAvatar';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../../alive/parts';
 import { listVoices, useSpeaker } from '../../alive/voice';
 
@@ -21,7 +22,7 @@ export function CompanionScreen() {
   const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[]>([]); const scroll = useRef<any>(null);
   useEffect(() => { listVoices().then(setVoices); }, []); useEffect(() => { scroll.current?.scrollToEnd({ animated: motion !== 'off' }); }, [msgs, busy]);   // eslint-disable-line react-hooks/exhaustive-deps
   const p = prof.data; const save = async (b: Partial<Profile>) => { const r = await act<Profile>('PUT', '/me/companion', b); if (r) prof.setData((old) => ({ ...(old as Profile), ...r })); };
-  const activeRole = role ?? p?.role ?? 'teacher'; const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, lipSync: motion !== 'off' };
+  const activeRole = role ?? p?.role ?? 'teacher'; const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), lipSync: motion !== 'off' };
   const send = async () => {
     const q = text.trim(); if (!q || busy) return; setText(''); sp.stop(); const history = msgs.filter((m) => !m.meta).slice(-8).map(({ role, content }) => ({ role, content })); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true);
     try { const r = await o.send<any>('POST', '/companion/chat', { message: q, role: activeRole, history }); if (r.ok && p?.tts_enabled) sp.speak(r.answer, vo);
@@ -61,6 +62,7 @@ export function CompanionScreen() {
             <Text variant="titleSmall">Voice</Text><ScrollView horizontal contentContainerStyle={{ gap: 6 }}><Chip selected={!p.tts_voice} onPress={() => save({ tts_voice: null })}>Phone default</Chip>{voices.slice(0, 40).map((v) => <Chip key={v.identifier} selected={p.tts_voice === v.identifier} onPress={() => save({ tts_voice: v.identifier })}>{v.name} ({v.language})</Chip>)}</ScrollView>
             <Text>Speed ({p.tts_rate.toFixed(1)}x)</Text><Slider minimumValue={0.5} maximumValue={2} step={0.1} value={p.tts_rate} onSlidingComplete={(v) => save({ tts_rate: v })} accessibilityLabel="Voice speed" />
             <Text>Pitch ({p.tts_pitch.toFixed(1)})</Text><Slider minimumValue={0} maximumValue={2} step={0.1} value={p.tts_pitch} onSlidingComplete={(v) => save({ tts_pitch: v })} accessibilityLabel="Voice pitch" />
+            <Text variant="titleSmall">Voice type</Text><Text variant="bodySmall">Your companion looks {voiceKind(p)}. The voice follows the picture unless you choose otherwise.</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{([['auto', 'Match my companion'], ['feminine', 'Feminine'], ['masculine', 'Masculine'], ['neutral', 'Device default']] as const).map(([v, l]) => <Chip key={v} selected={(p.look?.voice ?? 'auto') === v} onPress={() => save({ look: { ...DEFAULT_LOOK, ...(p.look ?? {}), voice: v } } as any)}>{l}</Chip>)}</View>
             <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="outlined" onPress={() => sp.speak(`Hi, I'm ${p.name}. This is how I sound.`, vo)}>Test voice</Button>{sp.speaking && <Button onPress={sp.stop}>Stop</Button>}</View>
             <HelperText type="info" visible>Speaking to {p.name}: use your keyboard's microphone key (dictation). Built-in push-to-talk needs a native speech module that Expo Go does not include.</HelperText>
           </Card.Content></Card>

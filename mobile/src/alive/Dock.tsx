@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { voiceKind } from './voiceGender';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Chip, IconButton, Surface, Switch, Text, TextInput } from 'react-native-paper';
 import { useOnline } from '../online';
@@ -20,7 +21,7 @@ export function CompanionDock({ route }: { route?: string }) {
   const handsRef = useRef(false); handsRef.current = hands; const msgsRef = useRef<Msg[]>([]); msgsRef.current = msgs; const noSpeech = useRef(0); const scroll = useRef<any>(null);
   const sp = useSpeaker();
   useEffect(() => { if (!o.ready) return; let live = true; o.send<Profile>('GET', '/me/companion').then((r) => { if (live) setP(r); }).catch(() => undefined); return () => { live = false; }; }, [o.ready, open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, lipSync: motion !== 'off' };
+  const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), lipSync: motion !== 'off' };
   const ctx = useCallback((mode: 'voice' | 'text') => { const c = currentPageContext(); return { screen: c.screen, entity_type: c.entity_type, entity_id: c.entity_id, recent_events: recentEvents(), mode }; }, []);
 
   const send = useCallback(async (raw: string) => {
@@ -67,7 +68,7 @@ export function CompanionDock({ route }: { route?: string }) {
           </ScrollView>
           {ls.listening && <Chip icon="microphone" selected style={{ alignSelf: 'flex-start' }} accessibilityLabel="Microphone on, listening">Microphone on · listening</Chip>}
           {!!ls.interim && <Text variant="bodySmall">{ls.interim}</Text>}
-          {!!err && <Text variant="bodySmall" accessibilityRole="alert" style={{ color: '#b91c1c' }}>{err}</Text>}
+          {!!(err ?? ls.error) && <Text variant="bodySmall" accessibilityRole="alert" style={{ color: '#b91c1c' }}>{err ?? ls.error}</Text>}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <TextInput style={{ flex: 1 }} mode="outlined" dense placeholder="Type to talk" accessibilityLabel="Message to your companion" value={text} onChangeText={setText} onSubmitEditing={() => void send(text)} returnKeyType="send" />
             {canTalk && <IconButton icon={ls.listening ? 'microphone-off' : 'microphone'} mode={ls.listening ? 'contained' : 'outlined'} accessibilityLabel={ls.listening ? 'Stop listening' : 'Speak'} onPress={() => (ls.listening ? ls.stop() : (sp.stop(), void ls.start()))} />}

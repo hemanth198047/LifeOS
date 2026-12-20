@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { voiceKind, voiceGender } from '../voiceGender';
+import { DEFAULT_LOOK } from '../components/personAvatar';
 import { Alert, Anchor, Badge, Button, Card, Chip, Group, Paper, ScrollArea, Select, Slider, Stack, Switch, Tabs, Text, TextInput, Textarea, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,7 +26,7 @@ export function CompanionPage() {
   const { prefs } = useExperience(); const sp = useSpeaker(); const voices = useVoices();
   const p = prof.data; const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null); useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy]);
-  const activeRole = role ?? p?.role ?? 'teacher'; const speakOpts = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, lipSync: effectiveMotion(prefs) !== 'off' };
+  const activeRole = role ?? p?.role ?? 'teacher'; const speakOpts = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), lipSync: effectiveMotion(prefs) !== 'off' };
 
   const send = async (spoken?: string) => {
     const q = (spoken ?? text).trim(); if (!q || !current || busy) return; setText(''); sp.stop(); const history = msgs.filter((m) => !m.meta).slice(-8).map(({ role, content }) => ({ role, content })); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true);
@@ -69,7 +71,9 @@ export function CompanionPage() {
           <Card withBorder><Stack gap="sm"><Title order={5}>Voice</Title>
             {!ttsSupported() && <Alert color="yellow">This browser cannot speak aloud. Text chat still works.</Alert>}
             <Switch label="Speak replies aloud" checked={p.tts_enabled} disabled={!ttsSupported()} onChange={(e) => save.mutate({ tts_enabled: e.currentTarget.checked })} />
-            <Select label="Voice" placeholder="Browser default" clearable searchable value={p.tts_voice} onChange={(v) => save.mutate({ tts_voice: v })} data={voices.map((v) => ({ value: v.name, label: `${v.name} (${v.lang})` }))} nothingFoundMessage="No voices found" />
+            <Select label="Voice type" description={`Your companion looks ${voiceKind(p) === 'neutral' ? 'neutral, so the device default voice is used' : voiceKind(p)}. The voice follows the picture unless you choose otherwise.`} allowDeselect={false} value={p.look?.voice ?? 'auto'} data={[{ value: 'auto', label: 'Match my companion (recommended)' }, { value: 'feminine', label: 'Feminine voice' }, { value: 'masculine', label: 'Masculine voice' }, { value: 'neutral', label: 'Device default voice' }]} onChange={(v) => v && save.mutate({ look: { ...DEFAULT_LOOK, ...(p.look ?? {}), voice: v } } as any)} />
+            {p.tts_voice && ((k) => k !== 'neutral' && voiceGender(p.tts_voice!) !== '?' && voiceGender(p.tts_voice!) !== (k === 'feminine' ? 'f' : 'm'))(voiceKind(p)) && <Alert color="orange" title="This voice does not match your companion">You picked "{p.tts_voice}", which sounds {voiceGender(p.tts_voice) === 'f' ? 'female' : 'male'}, but your companion looks {voiceKind(p)}. <Anchor component="button" type="button" onClick={() => save.mutate({ tts_voice: null })}>Use a matching voice instead</Anchor></Alert>}
+            <Select label="Voice" placeholder="Browser default" clearable searchable value={p.tts_voice} onChange={(v) => save.mutate({ tts_voice: v })} data={voices.map((v) => ({ value: v.name, label: `${v.name} (${v.lang})${voiceGender(v.name) === 'f' ? ' · female' : voiceGender(v.name) === 'm' ? ' · male' : ''}` }))} nothingFoundMessage="No voices found" />
             <Stack gap={2}><Text size="sm" fw={500}>Speed ({p.tts_rate.toFixed(1)}x)</Text><Slider min={0.5} max={2} step={0.1} defaultValue={p.tts_rate} onChangeEnd={(v) => save.mutate({ tts_rate: v })} thumbLabel="Voice speed" label={null} /></Stack>
             <Stack gap={2}><Text size="sm" fw={500}>Pitch ({p.tts_pitch.toFixed(1)}) <Text span size="xs" c="dimmed">(not every voice supports it)</Text></Text><Slider min={0} max={2} step={0.1} defaultValue={p.tts_pitch} onChangeEnd={(v) => save.mutate({ tts_pitch: v })} thumbLabel="Voice pitch" label={null} /></Stack>
             <Group><Button size="xs" variant="light" disabled={!ttsSupported()} onClick={() => sp.speak(`Hi, I'm ${p.name}. This is how I sound.`, speakOpts)}>Test voice</Button>{sp.speaking && <Button size="xs" variant="subtle" onClick={sp.stop}>Stop</Button>}</Group>

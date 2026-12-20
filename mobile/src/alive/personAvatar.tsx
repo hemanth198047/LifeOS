@@ -4,8 +4,8 @@
  * Every option is independent: skin tone, hair, head covering, facial hair, eye/nose/lip shape, glasses and clothes can be combined freely, and the
  * identity label and pronouns only label the picture. The companion is an AI whatever it looks like.
  */
-export type Look = { skin?: string; hair_style?: string; hair_color?: string; head_covering?: string; facial_hair?: string; eyes?: string; nose?: string; lips?: string; face?: string; glasses?: string; outfit?: string; identity?: string; pronouns?: string };
-export const DEFAULT_LOOK: Required<Look> = { skin: '4', hair_style: 'short', hair_color: 'brown', head_covering: 'none', facial_hair: 'none', eyes: 'round', nose: 'medium', lips: 'medium', face: 'balanced', glasses: 'none', outfit: '0', identity: 'unspecified', pronouns: 'none' };
+export type Look = { skin?: string; hair_style?: string; hair_color?: string; head_covering?: string; facial_hair?: string; eyes?: string; nose?: string; lips?: string; face?: string; glasses?: string; outfit?: string; identity?: string; pronouns?: string; voice?: string };
+export const DEFAULT_LOOK: Required<Look> = { voice: 'auto', skin: '4', hair_style: 'short', hair_color: 'brown', head_covering: 'none', facial_hair: 'none', eyes: 'round', nose: 'medium', lips: 'medium', face: 'balanced', glasses: 'none', outfit: '0', identity: 'unspecified', pronouns: 'none' };
 
 export const SKIN = ['#FFE0C7', '#F6CFAE', '#E8B38A', '#D49A6A', '#BC7F50', '#A06540', '#85502F', '#6A3D24', '#522C1A', '#3B2012'];
 export const HAIR: Record<string, string> = { black: '#1b1512', brown: '#4a2f1d', auburn: '#8a3b1f', blond: '#d9b45a', gray: '#8e8e93', white: '#ececec', blue: '#3b6fd6', pink: '#e86aa6', green: '#3aa66b' };

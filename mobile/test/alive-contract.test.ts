@@ -100,5 +100,6 @@ const today = new Date().toISOString().slice(0, 10);
   r = await call('PUT', '/me/companion', { avatar: 'person', look: { skin: '9', hair_style: 'afro', head_covering: 'headscarf', facial_hair: 'beard', identity: 'trans_man', pronouns: 'he' } }); ok('person avatar saves with mixed options', r.s === 200 && r.b.avatar === 'person' && r.b.look.skin === '9' && r.b.look.identity === 'trans_man');
   r = await call('PUT', '/me/companion', { look: { skin: '99' } }); ok('invalid look rejected', r.s === 400); r = await call('PUT', '/me/companion', { look: { hacker: 'x' } }); ok('unknown look key rejected', r.s === 400);
   r = await call('GET', '/companion/greeting'); ok('greeting carries the look', r.s === 200 && r.b.avatar === 'person' && r.b.look.skin === '9');
+  r = await call('PUT', '/me/companion', { look: { identity: 'woman', pronouns: 'she', voice: 'auto' } }); ok('voice type saves in look', r.s === 200 && r.b.look.voice === 'auto'); r = await call('PUT', '/me/companion', { look: { voice: 'robot' } }); ok('bad voice type rejected', r.s === 400);
   void me; console.log(failed ? `\n${failed} FAILED` : '\nALL MOBILE ALIVE CONTRACT TESTS PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

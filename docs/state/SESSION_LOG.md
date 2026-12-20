@@ -135,3 +135,6 @@ User asked for companion avatars of all skin tones, men, women and trans people.
 
 ## 2026-12-20 - Bright 3D UI + nav scroll fix
 Nav now scrolls (ScrollArea section); dock padding. Central web theme (gradients, raised cards, 3D buttons, colourful nav icons, frosted gradient header), styles.css import fix, dark-mode contrast, prefs refetch fix. Phone: Card3D, Backdrop, tinted elevation/tab bar, expo-linear-gradient. Tests `scripts/nav.py`, `scripts/a14w.py`. KI-076.
+
+## 2026-12-20 - Mic permission + voice matches the look
+Web mic now calls getUserMedia first (shows the browser prompt), clear help for blocked/insecure/no-device, listener errors shown in the dock. Voice follows the avatar (`voiceGender.ts`, look.voice setting, pitch fallback), web and phone. Tests `scripts/a15w.py`, a13b updated. KI-077.

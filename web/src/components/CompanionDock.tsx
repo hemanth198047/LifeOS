@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { voiceKind } from '../voiceGender';
 import { ActionIcon, Badge, Box, Group, Paper, ScrollArea, Switch, Text, TextInput, Tooltip } from '@mantine/core';
 import { IconMicrophone, IconPlayerStop, IconSend, IconX } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
@@ -31,7 +32,7 @@ export function CompanionDock() {
   useEffect(() => { const f = () => { gesture.current = true; }; window.addEventListener('pointerdown', f, { once: true }); window.addEventListener('keydown', f, { once: true }); return () => { window.removeEventListener('pointerdown', f); window.removeEventListener('keydown', f); }; }, []);
 
   const ctx = useCallback((mode: 'voice' | 'text') => { const pc = currentPageContext(); return { screen: pc.screen ?? screenForPath(pathname), entity_type: pc.entity_type, entity_id: pc.entity_id, recent_events: recentEvents(), mode }; }, [pathname]);
-  const speakOut = useCallback((t: string, then?: () => void) => { if (!p) return; speaker.speak(t, { voice: p.tts_voice, rate: p.tts_rate, pitch: p.tts_pitch }, then); }, [p, speaker]);
+  const speakOut = useCallback((t: string, then?: () => void) => { if (!p) return; speaker.speak(t, { voice: p.tts_voice, rate: p.tts_rate, pitch: p.tts_pitch, gender: voiceKind(p) }, then); }, [p, speaker]);
 
   const send = useCallback(async (raw: string) => {
     const q = raw.trim(); if (!q || !ws || !p) return; setErr(null); setText(''); setOpen(true); const hist = msgsRef.current.slice(-8); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true); speaker.stop();
@@ -86,7 +87,7 @@ export function CompanionDock() {
             {busy && <Text size="sm" c="dimmed">Thinking...</Text>}</div></ScrollArea.Autosize>
           {listener.listening && <Badge color="red" variant="filled" mt={4} data-testid="mic-live">Microphone on - listening</Badge>}
           {listener.interim && <Text size="xs" c="dimmed" mt={2}>{listener.interim}</Text>}
-          {err && <Text size="xs" mt={4} role="alert" style={{ color: 'light-dark(#c92a2a, #ffa8a8)' }}>{err}</Text>}
+          {(err ?? listener.error) && <Text size="xs" mt={4} role="alert" style={{ color: 'light-dark(#c92a2a, #ffa8a8)' }}>{err ?? listener.error}</Text>}
           <form onSubmit={(e) => { e.preventDefault(); void send(text); }}><Group gap={4} mt="xs" wrap="nowrap">
             <TextInput style={{ flex: 1 }} size="xs" value={text} onChange={(e) => setText(e.currentTarget.value)} placeholder="Type to talk" aria-label="Message to your companion" />
             {canTalk && <Tooltip label={listener.listening ? 'Stop listening' : 'Speak once'}><ActionIcon variant={listener.listening ? 'filled' : 'light'} color={listener.listening ? 'red' : undefined} onClick={() => (listener.listening ? listener.stop() : (speaker.stop(), listener.start()))} aria-label={listener.listening ? 'Stop listening' : 'Speak'}><IconMicrophone size={16} /></ActionIcon></Tooltip>}
