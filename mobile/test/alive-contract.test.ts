@@ -96,5 +96,9 @@ const today = new Date().toISOString().slice(0, 10);
   r = await call('POST', '/companion/event', { kind: 'bogus' }); ok('event: unknown kind rejected', r.s === 400);
   const kws2 = (await call('GET', '/workspaces', undefined, kid)).b[0].id; await call('PUT', '/me/companion', { proactivity: 'active', quiet_start: '03:00', quiet_end: '03:01' }, kid); r = await call('POST', `/workspaces/${kws2}/companion/event`, { kind: 'game_finished', context: { screen: 'game' } }, kid); ok('child event never uses AI', r.s === 200 && r.b.ai !== true);
   r = await call('PUT', '/me/companion', { conversation_mode: true }, kid); ok('child cannot turn on hands-free', r.s === 403);
+  // person avatars (AvatarPicker)
+  r = await call('PUT', '/me/companion', { avatar: 'person', look: { skin: '9', hair_style: 'afro', head_covering: 'headscarf', facial_hair: 'beard', identity: 'trans_man', pronouns: 'he' } }); ok('person avatar saves with mixed options', r.s === 200 && r.b.avatar === 'person' && r.b.look.skin === '9' && r.b.look.identity === 'trans_man');
+  r = await call('PUT', '/me/companion', { look: { skin: '99' } }); ok('invalid look rejected', r.s === 400); r = await call('PUT', '/me/companion', { look: { hacker: 'x' } }); ok('unknown look key rejected', r.s === 400);
+  r = await call('GET', '/companion/greeting'); ok('greeting carries the look', r.s === 200 && r.b.avatar === 'person' && r.b.look.skin === '9');
   void me; console.log(failed ? `\n${failed} FAILED` : '\nALL MOBILE ALIVE CONTRACT TESTS PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

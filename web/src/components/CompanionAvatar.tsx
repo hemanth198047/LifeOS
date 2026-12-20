@@ -1,15 +1,18 @@
 import { useId } from 'react';
 
 import type { Viseme } from '../voice';
+import { buildPerson, describeLook, type Look } from './personAvatar';
 export type AvatarState = 'idle' | 'thinking' | 'speaking' | 'happy' | 'listening' | 'resting' | 'celebrating';
-export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud';
+export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud' | 'person';
+const WEB_E = { G: 'g', P: 'path', El: 'ellipse', C: 'circle', R: 'rect' };
 
 /**
  * Companion face (ALIVE A2 placeholder for the A3 lip-synced avatar). Pure SVG + CSS: no library, no assets, no licence.
  * Motion is controlled by html[data-motion] (see styles.css); with motion off it is a still picture.
  */
-export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme }: { kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
-  const id = useId().replace(/:/g, ''); const fill = 'var(--mantine-primary-color-filled)', soft = 'var(--mantine-primary-color-light)';
+export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme, look }: { look?: Look; kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
+  const id = useId().replace(/:/g, '');
+  if (kind === 'person') return <svg role="img" aria-label={`${label}, ${state}. ${describeLook(look ?? {})}`} width={size} height={size} viewBox="0 0 100 100" className={`cmp cmp-${state}`} style={{ borderRadius: '50%' }}><g className="cmp-body">{buildPerson(WEB_E, look, state, viseme)}</g></svg>; const fill = 'var(--mantine-primary-color-filled)', soft = 'var(--mantine-primary-color-light)';
   const shape = kind === 'star' ? <path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill={fill} />
     : kind === 'leaf' ? <path d="M50 8C80 14 92 44 84 70 76 90 52 94 30 86 10 76 8 44 24 26 32 16 40 10 50 8z" fill={fill} />
     : kind === 'cloud' ? <path d="M28 78a20 20 0 01-2-40 24 24 0 0146-6 22 22 0 0112 44z" fill={fill} />

@@ -46,7 +46,7 @@ public class CompanionController {
 
     private Map<String, Object> row(UUID u) {
         jdbc.sql("insert into companion_profiles(user_id, role) values (?, ?) on conflict do nothing").param(u).param(defaultRole(u)).update();
-        return new LinkedHashMap<>(jdbc.sql("select name, avatar, personality, role, proactivity, greeting_frequency, spoken_greeting, tts_enabled, tts_voice, tts_rate, tts_pitch, stt_enabled, sees_context, conversation_mode, to_char(quiet_start,'HH24:MI') quiet_start, to_char(quiet_end,'HH24:MI') quiet_end from companion_profiles where user_id = ?").param(u).query().singleRow());
+        return new LinkedHashMap<>(jdbc.sql("select name, avatar, personality, role, proactivity, greeting_frequency, spoken_greeting, tts_enabled, tts_voice, tts_rate, tts_pitch, stt_enabled, sees_context, conversation_mode, look, to_char(quiet_start,'HH24:MI') quiet_start, to_char(quiet_end,'HH24:MI') quiet_end from companion_profiles where user_id = ?").param(u).query().singleRow());
     }
     private String defaultRole(UUID u) {
         String mode = jdbc.sql("select experience_mode from experience_prefs where user_id = ?").param(u).query(String.class).optional().orElse("professional");
@@ -60,6 +60,7 @@ public class CompanionController {
 
     @GetMapping("/me/companion") public Map<String, Object> profile(@AuthenticationPrincipal Jwt j) {
         UUID u = uid(j); var m = row(u); try { m.put("personality", json.readValue(m.get("personality").toString(), List.class)); } catch (Exception e) { m.put("personality", List.of()); }
+        try { m.put("look", json.readValue(String.valueOf(m.get("look")), Map.class)); } catch (Exception e) { m.put("look", Map.of()); }
         m.put("voice_input_allowed", !ExperienceController.safeMode(jdbc, u));   // microphone needs a guardian for minors (A11)
         m.put("roles", rolesFor(u).stream().map(r -> Map.of("id", r.id(), "label", r.label(), "blurb", r.blurb())).toList()); m.put("traits", TRAITS.stream().sorted().toList()); return m;
     }
@@ -67,7 +68,7 @@ public class CompanionController {
     @PutMapping("/me/companion") public Map<String, Object> save(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
         UUID u = uid(j); row(u);
         if (b.get("name") != null) { String n = b.get("name").toString().trim(); if (n.isEmpty() || n.length() > 24 || !n.matches("[\\p{L}\\p{N} '_-]+")) throw new ApiException(HttpStatus.BAD_REQUEST, "Name must be 1-24 letters, numbers or spaces"); jdbc.sql("update companion_profiles set name = ? where user_id = ?").param(n).param(u).update(); }
-        pickInto(u, b, "avatar", Set.of("orb", "star", "leaf", "cloud")); pickInto(u, b, "proactivity", Set.of("off", "gentle", "active")); pickInto(u, b, "greeting_frequency", Set.of("off", "daily", "every_visit"));
+        pickInto(u, b, "avatar", Set.of("orb", "star", "leaf", "cloud", "person")); pickInto(u, b, "proactivity", Set.of("off", "gentle", "active")); pickInto(u, b, "greeting_frequency", Set.of("off", "daily", "every_visit"));
         if (b.get("role") != null) { String r = b.get("role").toString(); if (rolesFor(u).stream().noneMatch(x -> x.id().equals(r))) throw new ApiException(HttpStatus.BAD_REQUEST, "That role is not available for your account"); jdbc.sql("update companion_profiles set role = ? where user_id = ?").param(r).param(u).update(); }
         if (b.get("personality") instanceof List<?> l) { List<String> t = l.stream().map(String::valueOf).filter(TRAITS::contains).distinct().limit(4).toList(); try { jdbc.sql("update companion_profiles set personality = ?::jsonb where user_id = ?").param(json.writeValueAsString(t)).param(u).update(); } catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid personality"); } }
         if (b.containsKey("tts_enabled")) jdbc.sql("update companion_profiles set tts_enabled = ? where user_id = ?").param(Boolean.TRUE.equals(b.get("tts_enabled"))).param(u).update();
@@ -75,6 +76,11 @@ public class CompanionController {
         if (b.containsKey("tts_voice")) { String v = b.get("tts_voice") == null ? null : b.get("tts_voice").toString().trim(); if (v != null && (v.isEmpty() || v.length() > 200)) v = null; jdbc.sql("update companion_profiles set tts_voice = ? where user_id = ?").param(v).param(u).update(); }
         for (var e : Map.of("tts_rate", new double[] { 0.5, 2.0 }, "tts_pitch", new double[] { 0.0, 2.0 }).entrySet()) if (b.get(e.getKey()) != null) { double v; try { v = Double.parseDouble(b.get(e.getKey()).toString()); } catch (NumberFormatException x) { throw new ApiException(HttpStatus.BAD_REQUEST, e.getKey() + " must be a number"); } if (v < e.getValue()[0] || v > e.getValue()[1]) throw new ApiException(HttpStatus.BAD_REQUEST, e.getKey() + " out of range"); jdbc.sql("update companion_profiles set " + e.getKey() + " = ? where user_id = ?").param((float) v).param(u).update(); }
         for (String k : List.of("sees_context", "conversation_mode")) if (b.containsKey(k)) { boolean on = Boolean.TRUE.equals(b.get(k)); if (k.equals("conversation_mode") && on && ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Hands-free voice stays off for safe-mode accounts until a guardian can approve it."); jdbc.sql("update companion_profiles set " + k + " = ? where user_id = ?").param(on).param(u).update(); }
+        if (b.get("look") instanceof Map<?, ?> lk) {
+            Map<String, String> out = new LinkedHashMap<>();
+            for (var e : lk.entrySet()) { String key = String.valueOf(e.getKey()), val = String.valueOf(e.getValue()); List<String> ok = LOOK.get(key); if (ok == null || !ok.contains(val)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown look option: " + key); out.put(key, val); }
+            try { jdbc.sql("update companion_profiles set look = ?::jsonb where user_id = ?").param(json.writeValueAsString(out)).param(u).update(); } catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid look"); }
+        }
         if (b.containsKey("spoken_greeting")) jdbc.sql("update companion_profiles set spoken_greeting = ? where user_id = ?").param(Boolean.TRUE.equals(b.get("spoken_greeting"))).param(u).update();
         for (String k : List.of("quiet_start", "quiet_end")) if (b.get(k) != null) { try { LocalTime t = LocalTime.parse(b.get(k).toString()); jdbc.sql("update companion_profiles set " + k + " = ? where user_id = ?").param(java.sql.Time.valueOf(t)).param(u).update(); } catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, k + " must be HH:MM"); } }
         jdbc.sql("update companion_profiles set updated_at = now() where user_id = ?").param(u).update();
@@ -106,7 +112,7 @@ public class CompanionController {
         boolean quiet = qs.isAfter(qe) ? (!t.isBefore(qs) || t.isBefore(qe)) : (!t.isBefore(qs) && t.isBefore(qe));
         String freq = String.valueOf(p.get("greeting_frequency")), proact = String.valueOf(p.get("proactivity"));
         Map<String, Object> out = new LinkedHashMap<>(); out.put("show", !"off".equals(freq) && !"off".equals(proact)); out.put("frequency", freq); out.put("type", type); out.put("text", open + " " + body);
-        out.put("speak", Boolean.TRUE.equals(p.get("spoken_greeting")) && !quiet && !"off".equals(proact)); out.put("quiet", quiet); out.put("companion", p.get("name")); out.put("avatar", p.get("avatar")); out.put("date", today.toString()); out.put("period", period);
+        out.put("speak", Boolean.TRUE.equals(p.get("spoken_greeting")) && !quiet && !"off".equals(proact)); out.put("quiet", quiet); out.put("companion", p.get("name")); out.put("avatar", p.get("avatar")); try { out.put("look", json.readValue(String.valueOf(p.get("look")), Map.class)); } catch (Exception e) { out.put("look", Map.of()); } out.put("date", today.toString()); out.put("period", period);
         return out;
     }
 
@@ -121,6 +127,7 @@ public class CompanionController {
         List<String> traits; try { traits = json.readValue(p.get("personality").toString(), List.class); } catch (Exception e) { traits = List.of("kind"); }
         StringBuilder sys = new StringBuilder(String.format(BASE, name, String.join(", ", traits), role.label() + ". " + role.prompt()));
         sys.append("\nVoice: ").append(switch (st) { case "child" -> "use very simple words and short sentences (about 8-12 year old reading level), be warm and encouraging, at most 80 words."; case "teen" -> "use clear friendly language, no talking down, at most 150 words."; default -> "use clear professional language, concise, at most 200 words unless asked for more."; });
+        if ("person".equals(p.get("avatar"))) try { Map<?, ?> lk = json.readValue(String.valueOf(p.get("look")), Map.class); String pr = PRON.get(String.valueOf(lk.get("pronouns"))); if (pr != null) sys.append("\nThe user chose to picture you with the pronouns ").append(pr).append(". Use them if you refer to yourself in the third person, and remember you are still an AI, not a person."); } catch (Exception ignore) { /* no look */ }
         if (minor) sys.append("\nThe user is a minor: keep everything age-appropriate and decline adult topics, and gently suggest a trusted adult for serious worries.");
         jdbc.sql("select grade, board, explanation_language, subjects from learner_profiles where user_id = ?").param(u).query().listOfRows().stream().findFirst().ifPresent(lp -> sys.append("\nLearner (private, use only to pitch explanations): grade ").append(lp.get("grade")).append(", board ").append(lp.get("board")).append(lp.get("explanation_language") != null ? ", reply in " + lp.get("explanation_language") : "").append("."));
         boolean voice = b.get("context") instanceof Map<?, ?> cm0 && "voice".equals(String.valueOf(cm0.get("mode")));
@@ -132,6 +139,16 @@ public class CompanionController {
         try { var r = gateway.complete(u, ws, "companion", role.id(), msgs, voice ? 160 : 500, 0.5, false); return Map.of("ok", true, "answer", r.text(), "provider", r.provider(), "model", r.model(), "paid", r.paid(), "role", role.id()); }
         catch (ApiException e) { if (e.status() != HttpStatus.SERVICE_UNAVAILABLE) throw e; return Map.of("ok", false, "error", e.getMessage()); }
     }
+
+    /** Allowed values for the person-style avatar. Every field is independent: nothing about skin, hair, face or clothes is tied to a label. */
+    static final Map<String, List<String>> LOOK = Map.ofEntries(
+        Map.entry("skin", List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10")), Map.entry("hair_style", List.of("bald", "buzz", "short", "wavy", "long", "bob", "curly", "afro", "braids", "locs", "bun", "ponytail")),
+        Map.entry("hair_color", List.of("black", "brown", "auburn", "blond", "gray", "white", "blue", "pink", "green")), Map.entry("head_covering", List.of("none", "headscarf", "turban", "cap")),
+        Map.entry("facial_hair", List.of("none", "stubble", "mustache", "beard")), Map.entry("eyes", List.of("round", "almond", "hooded")), Map.entry("nose", List.of("small", "medium", "broad")),
+        Map.entry("lips", List.of("thin", "medium", "full")), Map.entry("face", List.of("soft", "balanced", "angular")), Map.entry("glasses", List.of("none", "round", "square")),
+        Map.entry("outfit", List.of("0", "1", "2", "3", "4", "5", "6", "7")),
+        Map.entry("identity", List.of("unspecified", "woman", "man", "non_binary", "trans_woman", "trans_man", "genderqueer", "agender")), Map.entry("pronouns", List.of("none", "she", "he", "they")));
+    static final Map<String, String> PRON = Map.of("she", "she/her", "he", "he/him", "they", "they/them");
 
     private static final Map<String, Integer> COOLDOWN_MIN = Map.of("game_finished", 3, "plan_item_done", 2, "answer_wrong_twice", 5, "answer_correct", 10, "topic_opened", 15, "long_session", 40, "hint_used", 10);
     private static final Map<String, Integer> HOURLY_CAP = Map.of("gentle", 3, "active", 8);

@@ -5,13 +5,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { useWorkspaces } from '../workspace';
+import type { Look } from '../components/personAvatar';
+import { AvatarPicker } from '../components/AvatarPicker';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../components/CompanionAvatar';
 import { ttsSupported, useListener, useSpeaker, useVoices } from '../voice';
 import { effectiveMotion, useExperience } from '../experience';
 import { IconMicrophone, IconPlayerStop } from '@tabler/icons-react';
 
 type Role = { id: string; label: string; blurb: string };
-type Profile = { name: string; avatar: AvatarKind; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; conversation_mode: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
+type Profile = { name: string; avatar: AvatarKind; look?: Look; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; conversation_mode: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionPage() {
@@ -38,7 +40,7 @@ export function CompanionPage() {
   const micOn = p.stt_enabled && p.voice_input_allowed && mic.supported;
   return (
     <Stack maw={860}>
-      <Group><CompanionAvatar kind={p.avatar} state={state} viseme={state === 'speaking' && speakOpts.lipSync ? sp.viseme : undefined} size={72} label={`${p.name}, AI companion`} /><div><Title order={2}>{p.name}</Title><Text c="dimmed">Your AI companion. I'm an AI, not a person.</Text></div></Group>
+      <Group><CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' && speakOpts.lipSync ? sp.viseme : undefined} size={72} label={`${p.name}, AI companion`} /><div><Title order={2}>{p.name}</Title><Text c="dimmed">Your AI companion. I'm an AI, not a person.</Text></div></Group>
       <Tabs defaultValue="chat">
         <Tabs.List><Tabs.Tab value="chat">Chat</Tabs.Tab><Tabs.Tab value="settings">Settings</Tabs.Tab></Tabs.List>
         <Tabs.Panel value="chat" pt="md"><Stack>
@@ -60,7 +62,7 @@ export function CompanionPage() {
         <Tabs.Panel value="settings" pt="md"><Stack>
           <Card withBorder><Stack gap="sm">
             <TextInput label="Name" maxLength={24} value={name ?? p.name} onChange={(e) => setName(e.currentTarget.value)} onBlur={() => name !== null && name.trim() && name !== p.name && save.mutate({ name: name.trim() })} />
-            <div><Text size="sm" fw={500} mb={4}>Look</Text><Group>{(['orb', 'star', 'leaf', 'cloud'] as AvatarKind[]).map((k) => (<Button key={k} variant={p.avatar === k ? 'light' : 'default'} onClick={() => save.mutate({ avatar: k })} aria-pressed={p.avatar === k} aria-label={`${k} look`} h="auto" p="xs"><CompanionAvatar kind={k} size={44} label={k} /></Button>))}</Group></div>
+            <AvatarPicker avatar={p.avatar} look={p.look} onSave={(b) => save.mutate(b as any)} />
             <div><Text size="sm" fw={500} mb={4}>Personality (up to 4)</Text><Chip.Group multiple value={p.personality} onChange={(v) => save.mutate({ personality: v.slice(0, 4) })}><Group gap={6}>{p.traits.map((t) => <Chip key={t} value={t} size="xs">{t}</Chip>)}</Group></Chip.Group></div>
             <Select label="Default role" allowDeselect={false} value={p.role} data={p.roles.map((r) => ({ value: r.id, label: `${r.label} — ${r.blurb}` }))} onChange={(v) => v && save.mutate({ role: v })} />
           </Stack></Card>

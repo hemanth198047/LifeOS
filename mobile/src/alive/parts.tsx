@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import { buildPerson, describeLook, type Look } from './personAvatar';
 import { Button, Card, Checkbox, IconButton, Text, useTheme } from 'react-native-paper';
 import { useAct } from '../online';
 import { useNavigation } from '@react-navigation/native';
@@ -10,11 +11,12 @@ import { useSpeaker, type Viseme } from './voice';
 import { secrets } from '../platform/secrets';
 
 export type AvatarState = 'idle' | 'thinking' | 'speaking' | 'happy' | 'listening' | 'resting' | 'celebrating';
-export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud';
+export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud' | 'person';
 
 /** Companion face: the same SVG shapes as web, drawn with react-native-svg. With motion off it is a still picture. */
-export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme }: { kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
+export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme, look }: { look?: Look; kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
   const fill = useTheme().colors.primary;
+  if (kind === 'person') return <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}. ${describeLook(look ?? {})}`} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}><Svg width={size} height={size} viewBox="0 0 100 100">{buildPerson({ G, P: Path, El: Ellipse, C: Circle, R: Rect }, look, state, viseme)}</Svg></View>;
   const shape = kind === 'star' ? <Path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill={fill} />
     : kind === 'leaf' ? <Path d="M50 8C80 14 92 44 84 70 76 90 52 94 30 86 10 76 8 44 24 26 32 16 40 10 50 8z" fill={fill} />
     : kind === 'cloud' ? <Path d="M28 78a20 20 0 01-2-40 24 24 0 0146-6 22 22 0 0112 44z" fill={fill} />
@@ -37,7 +39,7 @@ export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label
   );
 }
 
-type Greeting = { speak: boolean; show: boolean; frequency: string; text: string; companion: string; avatar: AvatarKind; date: string; type: string };
+type Greeting = { speak: boolean; show: boolean; frequency: string; text: string; companion: string; avatar: AvatarKind; look?: Look; date: string; type: string };
 /** One short greeting from the companion; dismissal remembered per day on this device. */
 export function CompanionGreeting() {
   const nav = useNavigation<any>(); const { prefs, mode, motion } = useExperience(); const g = useGet<Greeting>('/companion/greeting'); const prof = useGet<any>('/me/companion'); const sp = useSpeaker(); const auto = useRef(false);
@@ -49,7 +51,7 @@ export function CompanionGreeting() {
   const dismiss = () => { sp.stop(); setDismissed(true); secrets.set(`lifeos.greeting.${d.date}`, '1').catch(() => {}); };
   return (
     <Card style={{ margin: 12 }}><Card.Content style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <CompanionAvatar kind={d.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking ? sp.viseme : undefined} size={mode === 'child' ? 72 : 52} label={d.companion} />
+      <CompanionAvatar look={d.look} kind={d.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking ? sp.viseme : undefined} size={mode === 'child' ? 72 : 52} label={d.companion} />
       <View style={{ flex: 1 }}>
         <Text variant="titleSmall">{d.companion} <Text variant="bodySmall">· AI companion</Text></Text>
         <Text>{d.text}</Text>

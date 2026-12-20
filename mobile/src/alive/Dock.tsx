@@ -5,10 +5,11 @@ import { useOnline } from '../online';
 import { useExperience } from '../experience';
 import { CompanionAvatar, type AvatarKind } from './parts';
 import { useSpeaker } from './voice';
+import type { Look } from './personAvatar';
 import { useListener } from './listen';
 import { currentPageContext, currentRoute, minutesInSession, onCompanionEvent, recentEvents, resetSessionClock, emitCompanionEvent } from './bus';
 
-type Profile = { name: string; avatar: AvatarKind; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean };
+type Profile = { name: string; avatar: AvatarKind; look?: Look; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean };
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 /** The companion on every screen (same behaviour as the web dock). Always says it is an AI; the microphone starts only when the user turns it on and is shown while it is on. */
@@ -54,7 +55,7 @@ export function CompanionDock({ route }: { route?: string }) {
       {open ? (
         <Surface elevation={4} style={{ width: '100%', maxWidth: 420, borderRadius: 16, padding: 10, maxHeight: 420 }} accessibilityLabel={`${p.name}, your AI companion`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <CompanionAvatar kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={40} label={p.name} />
+            <CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={40} label={p.name} />
             <View style={{ flex: 1 }}><Text variant="titleSmall">{p.name}</Text><Chip compact style={{ alignSelf: 'flex-start' }} textStyle={{ fontSize: 11 }}>AI companion</Chip></View>
             {sp.speaking && <IconButton icon="stop" accessibilityLabel="Stop talking and listen" onPress={() => { sp.stop(); if (canTalk) void ls.start(); }} />}
             <IconButton icon="close" accessibilityLabel="Close companion" onPress={() => { sp.stop(); setHands(false); setOpen(false); }} />
@@ -78,7 +79,7 @@ export function CompanionDock({ route }: { route?: string }) {
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }} pointerEvents="box-none">
           {caption && <Surface elevation={3} style={{ borderRadius: 12, padding: 8, maxWidth: 240 }} accessibilityLiveRegion="polite"><Text variant="bodySmall">{caption}</Text></Surface>}
-          <Surface elevation={4} style={{ borderRadius: 32 }}><IconButton size={34} icon={() => <CompanionAvatar kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={44} label={p.name} />} accessibilityLabel={`Open ${p.name}, your AI companion`} onPress={() => setOpen(true)} style={{ margin: 6, width: 52, height: 52 }} /></Surface>
+          <Surface elevation={4} style={{ borderRadius: 32 }}><IconButton size={34} icon={() => <CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={44} label={p.name} />} accessibilityLabel={`Open ${p.name}, your AI companion`} onPress={() => setOpen(true)} style={{ margin: 6, width: 52, height: 52 }} /></Surface>
         </View>
       )}
     </KeyboardAvoidingView>

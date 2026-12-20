@@ -28,3 +28,7 @@ echo "--focus mode silent"; a -X PUT $BASE/me/experience -d '{"focus_mode":true}
 echo "--child: no AI proactive, no hands-free"; C=$(reg c2 "Kid"); TC=$(echo $C|jq -r .accessToken); c(){ curl -s -H "Authorization: Bearer $TC" -H "$J" "$@"; }
 c -X PUT $BASE/me/experience -d '{"age_group":"under13","mode":"child"}' | jq -c .age_group ; WSC=$(c $BASE/workspaces|jq -r '.[0].id'); c -X PUT $BASE/me/companion -d '{"proactivity":"active","quiet_start":"03:00","quiet_end":"03:01"}' >/dev/null
 c -X POST $BASE/workspaces/$WSC/companion/event -d '{"kind":"game_finished","context":{"screen":"game"}}' | jq -c '{speak,ai}'; c -o /dev/null -w 'conv mode %{http_code}\n' -X PUT $BASE/me/companion -d '{"conversation_mode":true}'
+echo "--person avatar"; a -X PUT $BASE/me/companion -d '{"avatar":"person","look":{"skin":"9","hair_style":"afro","head_covering":"none","identity":"trans_woman","pronouns":"she"}}' | jq -c '{avatar,look}'
+a -o /dev/null -w 'bad option %{http_code} ' -X PUT $BASE/me/companion -d '{"look":{"skin":"99"}}'; a -o /dev/null -w 'unknown key %{http_code}\n' -X PUT $BASE/me/companion -d '{"look":{"evil":"x"}}'
+a -X POST $BASE/workspaces/$WS/companion/chat -d '{"message":"echo-system"}' | jq -r .answer | grep -o "pronouns she/her[^.]*\. [^.]*\." | head -1
+a $BASE/workspaces/$WS/companion/greeting | jq -c '{avatar,look:(.look|keys|length)}'

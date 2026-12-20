@@ -7,10 +7,11 @@ import { api } from '../api';
 import { useExperience } from '../experience';
 import { useWorkspaces } from '../workspace';
 import { useListener, useSpeaker } from '../voice';
+import type { Look } from './personAvatar';
 import { CompanionAvatar, type AvatarKind } from './CompanionAvatar';
 import { currentPageContext, minutesInSession, onCompanionEvent, recentEvents, resetSessionClock, screenForPath } from '../companionBus';
 
-type Profile = { name: string; avatar: AvatarKind; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean; conversation_mode: boolean };
+type Profile = { name: string; avatar: AvatarKind; look?: Look; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean; conversation_mode: boolean };
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 /**
@@ -75,7 +76,7 @@ export function CompanionDock() {
       {open ? (
         <Paper withBorder shadow="md" radius="md" p="sm" role="dialog" aria-label={`${p.name}, your AI companion`}>
           <Group justify="space-between" wrap="nowrap" mb={4}>
-            <Group gap="xs" wrap="nowrap"><CompanionAvatar kind={p.avatar} state={state} size={40} label={p.name} viseme={speaker.viseme} /><div><Text fw={600} size="sm">{p.name}</Text><Badge size="xs" variant="light">AI companion</Badge></div></Group>
+            <Group gap="xs" wrap="nowrap"><CompanionAvatar look={p.look} kind={p.avatar} state={state} size={40} label={p.name} viseme={speaker.viseme} /><div><Text fw={600} size="sm">{p.name}</Text><Badge size="xs" variant="light">AI companion</Badge></div></Group>
             <Group gap={4}>{speaker.speaking && <Tooltip label="Stop talking and listen"><ActionIcon variant="light" onClick={interrupt} aria-label="Interrupt and listen"><IconPlayerStop size={16} /></ActionIcon></Tooltip>}
               <ActionIcon variant="subtle" color="gray" onClick={() => { speaker.stop(); setHands(false); setOpen(false); }} aria-label="Close companion"><IconX size={16} /></ActionIcon></Group>
           </Group>
@@ -96,7 +97,7 @@ export function CompanionDock() {
       ) : (
         <Group gap="xs" align="flex-end" wrap="nowrap" justify="flex-end">
           {caption && <Paper withBorder shadow="sm" radius="md" p="xs" maw={260} aria-live="polite" data-testid="dock-caption"><Text size="sm">{caption}</Text></Paper>}
-          <Tooltip label={`Talk to ${p.name} (AI companion)`}><ActionIcon size={56} radius="xl" variant="light" onClick={() => setOpen(true)} aria-label={`Open ${p.name}, your AI companion`} data-testid="dock-open"><CompanionAvatar kind={p.avatar} state={state} size={44} label={p.name} viseme={speaker.viseme} /></ActionIcon></Tooltip>
+          <Tooltip label={`Talk to ${p.name} (AI companion)`}><ActionIcon size={56} radius="xl" variant="light" onClick={() => setOpen(true)} aria-label={`Open ${p.name}, your AI companion`} data-testid="dock-open"><CompanionAvatar look={p.look} kind={p.avatar} state={state} size={44} label={p.name} viseme={speaker.viseme} /></ActionIcon></Tooltip>
         </Group>
       )}
     </Box>

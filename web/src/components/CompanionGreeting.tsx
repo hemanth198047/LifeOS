@@ -5,12 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useWorkspaces } from '../workspace';
+import type { Look } from './personAvatar';
 import { CompanionAvatar, type AvatarKind } from './CompanionAvatar';
 import { effectiveMotion, useExperience } from '../experience';
 import { ttsSupported, useSpeaker } from '../voice';
 import { IconVolume } from '@tabler/icons-react';
 
-type Greeting = { speak: boolean; show: boolean; frequency: string; text: string; companion: string; avatar: AvatarKind; date: string; type: string };
+type Greeting = { speak: boolean; show: boolean; frequency: string; text: string; companion: string; avatar: AvatarKind; look?: Look; date: string; type: string };
 
 /** One short, context-aware greeting from the companion. Dismissal is remembered per day on this device. Spoken greetings arrive with voice in A3. */
 export function CompanionGreeting() {
@@ -27,7 +28,7 @@ export function CompanionGreeting() {
   return (
     <Card withBorder padding="sm" className="alive-reveal">
       <Group wrap="nowrap" align="center">
-        <CompanionAvatar kind={g.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking && vo.lipSync ? sp.viseme : undefined} size={prefs.experience_mode === 'child' ? 72 : 52} label={`${g.companion}, AI companion`} />
+        <CompanionAvatar look={g.look} kind={g.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking && vo.lipSync ? sp.viseme : undefined} size={prefs.experience_mode === 'child' ? 72 : 52} label={`${g.companion}, AI companion`} />
         <div style={{ flex: 1 }}>
           <Text fw={600} size="sm">{g.companion} <Text span size="xs" c="dimmed">· AI companion</Text></Text>
           <Text size="sm">{g.text}</Text>

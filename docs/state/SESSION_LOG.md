@@ -130,3 +130,5 @@ User asked for every ALIVE web feature on mobile. Added `mobile/src/experience.t
 ## 2026-12-20 - ALIVE companion presence
 User wanted a real conversation partner aware of what they do in the app, on web and phone. V24 (`sees_context`, `conversation_mode`, `companion_events`), `CompanionContext.java`, `/companion/chat` context + voice style, `POST /companion/event`; web `CompanionDock`, `companionBus.ts`; phone `alive/{Dock,bus,listen}`; `expo-speech-recognition` guarded. Tests: `scripts/test-companion-presence.sh`, `a13w.py`, `a13b.py`, mobile contract + Metro export. CI schemaVersion 24. KI-072..074, ADR-026.
 
+## 2026-12-20 - Person avatars
+User asked for companion avatars of all skin tones, men, women and trans people. V25 (`look`, avatar `person`), server whitelist, shared `personAvatar.tsx` (web + phone), `AvatarPicker` on both, pronouns in the prompt, tests (API, `a13c.py`, mobile contract), CI schemaVersion 25, KI-075.

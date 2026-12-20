@@ -5,11 +5,13 @@ import Slider from '@react-native-community/slider';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { useExperience } from '../../experience';
+import { AvatarPicker } from '../../alive/AvatarPicker';
+import type { Look } from '../../alive/personAvatar';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../../alive/parts';
 import { listVoices, useSpeaker } from '../../alive/voice';
 
 type Role = { id: string; label: string; blurb: string };
-type Profile = { name: string; avatar: AvatarKind; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
+type Profile = { name: string; avatar: AvatarKind; look?: Look; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionScreen() {
@@ -29,7 +31,7 @@ export function CompanionScreen() {
   return (
     <OnlineScreen title={p?.name ?? 'Companion'} scroll={false}>
       {!p ? <Text style={{ margin: 16 }}>Loading…</Text> : <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><CompanionAvatar kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={64} label={`${p.name}, AI companion`} /><View style={{ flex: 1 }}><Text variant="titleMedium">{p.name}</Text><Text variant="bodySmall">Your AI companion. I'm an AI, not a person.</Text></View></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={64} label={`${p.name}, AI companion`} /><View style={{ flex: 1 }}><Text variant="titleMedium">{p.name}</Text><Text variant="bodySmall">Your AI companion. I'm an AI, not a person.</Text></View></View>
         <SegmentedButtons style={{ marginHorizontal: 12 }} value={tab} onValueChange={setTab} buttons={[{ value: 'chat', label: 'Chat' }, { value: 'settings', label: 'Settings' }]} />
         {banner}
         {tab === 'chat' ? <View style={{ flex: 1 }}>
@@ -49,7 +51,7 @@ export function CompanionScreen() {
         </View> : <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 96 }} keyboardShouldPersistTaps="handled">
           <Card><Card.Title title="You and your companion" /><Card.Content style={{ gap: 8 }}>
             <TextInput mode="outlined" label="Name" maxLength={24} value={name ?? p.name} onChangeText={setName} onEndEditing={() => name !== null && name.trim() && name !== p.name && save({ name: name.trim() })} />
-            <Text variant="titleSmall">Look</Text><View style={{ flexDirection: 'row', gap: 8 }}>{(['orb', 'star', 'leaf', 'cloud'] as AvatarKind[]).map((k) => <Button key={k} mode={p.avatar === k ? 'contained-tonal' : 'outlined'} onPress={() => save({ avatar: k })} accessibilityLabel={`${k} look`}><CompanionAvatar kind={k} size={32} state="happy" /></Button>)}</View>
+            <Text variant="titleSmall">Look</Text><AvatarPicker avatar={p.avatar} look={p.look} onSave={(b) => save(b as any)} />
             <Text variant="titleSmall">Personality (up to 4)</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{p.traits.map((t) => <Chip key={t} selected={p.personality.includes(t)} onPress={() => save({ personality: (p.personality.includes(t) ? p.personality.filter((x) => x !== t) : [...p.personality, t]).slice(0, 4) })}>{t}</Chip>)}</View>
             <Text variant="titleSmall">Default role</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{p.roles.map((r) => <Chip key={r.id} selected={p.role === r.id} onPress={() => save({ role: r.id })}>{r.label}</Chip>)}</View>
           </Card.Content></Card>
