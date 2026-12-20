@@ -6,6 +6,7 @@ import { IconCopy, IconPlayerPlay, IconTrash, IconPencil, IconArrowRight, IconBu
 import { api, ApiError } from '../api';
 import { ExplainModal, download } from '../components/ExplainModal';
 import { useWorkspaces } from '../workspace';
+import { useCompanionContext, emitCompanionEvent, noteAnswer } from '../companionBus';
 
 type Summary = { id: string; title: string; board?: string; grade?: string; subject?: string; builtin: boolean; topics: number; assessed: number };
 type Node = { id: string; parent_id: string | null; kind: string; title: string; description?: string; position: number; mastery: number; effective: number; attempts: number; correct: number; confidence: number | null; status: string; corrected: boolean; label: string; questions: number };
@@ -27,9 +28,9 @@ function Quiz({ title, load, diagId, onClose }: { title: string; load: () => Pro
   const [res, setRes] = useState<Result | null>(null);
   const [started, setStarted] = useState(false);
   const [hint, setHint] = useState<string | null>(null); const [rung, setRung] = useState(0); const [eliminated, setEliminated] = useState<string | null>(null);
-  const getHint = useMutation({ mutationFn: () => api<{ hint: string; eliminate?: string }>(`/me/questions/${state!.question!.id}/hint`, 'POST', { rung: rung + 1 }), onSuccess: (h) => { setRung(rung + 1); setHint(h.hint); if (h.eliminate) setEliminated(h.eliminate); }, onError: err });
+  const getHint = useMutation({ mutationFn: () => api<{ hint: string; eliminate?: string }>(`/me/questions/${state!.question!.id}/hint`, 'POST', { rung: rung + 1 }), onSuccess: (h) => { emitCompanionEvent('hint_used', { screen: 'quiz' }); setRung(rung + 1); setHint(h.hint); if (h.eliminate) setEliminated(h.eliminate); }, onError: err });
   const start = useMutation({ mutationFn: load, onSuccess: (d) => { setStarted(true); setRes(null); setChoice(null); setHint(null); setRung(0); setEliminated(null); setState(d.next ?? { question: d.question, done: !d.question }); }, onError: (e) => { err(e); onClose(); } });
-  const answer = useMutation({ mutationFn: (c: string | null) => api<Result>(`/me/questions/${state!.question!.id}/answer`, 'POST', { choice: c, diagnosticId: diagId, hints: rung }), onSuccess: (r) => { setRes(r); qc.invalidateQueries({ queryKey: ['curriculum'] }); qc.invalidateQueries({ queryKey: ['curricula'] }); qc.invalidateQueries({ queryKey: ['cur-next'] }); }, onError: err });
+  const answer = useMutation({ mutationFn: (c: string | null) => api<Result>(`/me/questions/${state!.question!.id}/answer`, 'POST', { choice: c, diagnosticId: diagId, hints: rung }), onSuccess: (r) => { setRes(r); noteAnswer(state?.topic ?? 'q', r.correct, { screen: 'quiz' }); qc.invalidateQueries({ queryKey: ['curriculum'] }); qc.invalidateQueries({ queryKey: ['curricula'] }); qc.invalidateQueries({ queryKey: ['cur-next'] }); }, onError: err });
   if (!started && !start.isPending && !start.isError) start.mutate();
   const q = state?.question;
   return (
@@ -82,6 +83,7 @@ function Quiz({ title, load, diagId, onClose }: { title: string; load: () => Pro
 }
 
 export function CurriculumPage() {
+  useCompanionContext({ screen: 'curriculum' });
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ['curricula'], queryFn: () => api<Summary[]>('/me/curricula') });
   const [sel, setSel] = useState<string | null>(null);

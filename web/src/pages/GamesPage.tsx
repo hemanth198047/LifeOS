@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconArrowDown, IconArrowUp, IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
 import { useWorkspaces } from '../workspace';
+import { useCompanionContext, emitCompanionEvent, noteAnswer } from '../companionBus';
 
 type Game = { id: string; name: string; category: string; blurb: string; levels: number; vsAi: boolean; interactive: boolean; how: string };
 type Custom = { id: string; type: string; title: string; source: string };
@@ -142,6 +143,8 @@ export function GamesPage() {
   const delC = useMutation({ mutationFn: (id: string) => api(`/me/games/custom/${id}`, 'DELETE'), onSuccess: refresh, onError: err });
   const L = lib.data; const g = s && L?.games.find((x) => x.id === s.game);
   const close = () => { setS(null); setRes(null); };
+  useCompanionContext({ screen: s ? 'game' : 'games', entity_type: s ? 'game' : undefined, entity_id: s?.sessionId });
+  useEffect(() => { if (res && res.finished !== false && s) emitCompanionEvent('game_finished', { screen: 'game', entity_type: 'game', entity_id: s.sessionId }); }, [res]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (s) return (
     <Stack maw={760}>

@@ -12,6 +12,7 @@ import { QuickCapture } from './components/QuickCapture';
 import { logout } from './api';
 import { Logo } from './components/Logo';
 import { Reveal } from './components/Motion';
+import { CompanionDock } from './components/CompanionDock';
 import { navAllowed, useExperience } from './experience';
 import { useWorkspaces } from './workspace';
 
@@ -97,7 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
             leftSection={<n.icon size={18} />} onClick={() => opened && toggle()} />
         ))}
       </AppShell.Navbar>
-      <AppShell.Main className="alive-main"><Reveal k={pathname}>{children}</Reveal><SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /></AppShell.Main>
+      <AppShell.Main className="alive-main"><Reveal k={pathname}>{children}</Reveal><SearchSpotlight /><QuickCapture opened={capture} onClose={closeCapture} /><CompanionDock /></AppShell.Main>
     </AppShell>
   );
 }

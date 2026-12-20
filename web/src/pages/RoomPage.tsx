@@ -6,6 +6,7 @@ import { IconTrash, IconFlag } from '@tabler/icons-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { useWorkspaces } from '../workspace';
+import { useCompanionContext, emitCompanionEvent, noteAnswer } from '../companionBus';
 
 type Member = { user_id: string; name: string; role: string; status: string; is_me: boolean };
 type Room = { id: string; name: string; kind: string; topic?: string; objective?: string; silent: boolean; ai_enabled: boolean; starts_at?: string; status: string; my_role: string; my_status: string; join_code?: string; members: Member[]; timer?: { kind: string; seconds_left: number; running: boolean }; turns_on: boolean; current_speaker?: string; current_speaker_is_me?: boolean; message?: string };
@@ -15,7 +16,7 @@ const AI = [['introduce', 'Introduce the topic'], ['objectives', 'Suggest goals'
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export function RoomPage() {
-  const { id } = useParams(); const qc = useQueryClient(); const nav = useNavigate(); const { current } = useWorkspaces(); const ws = current?.id;
+  const { id } = useParams(); useCompanionContext({ screen: 'room', entity_type: 'room', entity_id: id }); const qc = useQueryClient(); const nav = useNavigate(); const { current } = useWorkspaces(); const ws = current?.id;
   const room = useQuery({ queryKey: ['room', id], queryFn: () => api<Room>(`/me/rooms/${id}`), refetchInterval: (q) => (document.hidden ? false : q.state.data?.my_status === 'pending' ? 5000 : 4000), retry: false });
   const r = room.data; const live = r && r.my_status !== 'pending';
   const msgs = useQuery({ queryKey: ['room-msgs', id], enabled: !!live, queryFn: () => api<{ messages: Msg[] }>(`/me/rooms/${id}/messages`), refetchInterval: () => (document.hidden ? false : 3000) });

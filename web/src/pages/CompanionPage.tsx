@@ -11,7 +11,7 @@ import { effectiveMotion, useExperience } from '../experience';
 import { IconMicrophone, IconPlayerStop } from '@tabler/icons-react';
 
 type Role = { id: string; label: string; blurb: string };
-type Profile = { name: string; avatar: AvatarKind; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
+type Profile = { name: string; avatar: AvatarKind; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; conversation_mode: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionPage() {
@@ -78,6 +78,7 @@ export function CompanionPage() {
             <Select label="How often" allowDeselect={false} value={p.greeting_frequency} data={[{ value: 'daily', label: 'Once a day' }, { value: 'every_visit', label: 'Every visit' }, { value: 'off', label: 'Never' }]} onChange={(v) => v && save.mutate({ greeting_frequency: v })} />
             <Select label="Proactive messages" description="Off also turns off greetings." allowDeselect={false} value={p.proactivity} data={[{ value: 'off', label: 'Off' }, { value: 'gentle', label: 'Gentle' }, { value: 'active', label: 'Active' }]} onChange={(v) => v && save.mutate({ proactivity: v })} />
             <Group grow><TextInput label="Quiet hours start" type="time" value={p.quiet_start} onChange={(e) => e.currentTarget.value && save.mutate({ quiet_start: e.currentTarget.value })} /><TextInput label="Quiet hours end" type="time" value={p.quiet_end} onChange={(e) => e.currentTarget.value && save.mutate({ quiet_end: e.currentTarget.value })} /></Group>
+            <Switch label="Let my companion see which screen I am on" description="So it can talk about what you are doing, such as the topic or game you have open. It never sees what you type elsewhere. Your companion is an AI." checked={p.sees_context} onChange={(e) => save.mutate({ sees_context: e.currentTarget.checked })} />
             <Switch label="Speak greetings aloud" description="Needs 'Speak replies aloud' support in your browser. Never plays during quiet hours, and some browsers only allow speech after you click." checked={p.spoken_greeting} onChange={(e) => save.mutate({ spoken_greeting: e.currentTarget.checked })} />
             <Badge variant="light" color="gray" w="fit-content">{p.name} is always labelled as an AI</Badge>
           </Stack></Card>

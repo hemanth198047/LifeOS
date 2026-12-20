@@ -41,11 +41,11 @@ export function useSpeaker() {
   const speak = useCallback((text: string, o: SpeakOpts = {}, onEnd?: () => void) => {
     const pieces = chunk(cleanForSpeech(text)); if (!ttsSupported() || pieces.length === 0) { onEnd?.(); return false; }
     stop(); const my = ++token.current; const voice = o.voice ? speechSynthesis.getVoices().find((v) => v.name === o.voice) : undefined; let gotBoundary = false; setSpeaking(true);
-    const finish = () => { if (token.current !== my) return; if (timer.current) { clearInterval(timer.current); timer.current = null; } setSpeaking(false); setViseme('closed'); onEnd?.(); };
+    let finished = false; const finish = () => { if (token.current !== my) return; finished = true; if (timer.current) { clearInterval(timer.current); timer.current = null; } setSpeaking(false); setViseme('closed'); onEnd?.(); };
     pieces.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = o.rate ?? 1; u.pitch = o.pitch ?? 1;
       u.onboundary = (e: SpeechSynthesisEvent) => { if (token.current !== my || e.name === 'sentence') return; gotBoundary = true; if (o.lipSync !== false) setViseme(visemeFor(p.slice(e.charIndex).split(/[^\p{L}]/u)[0] ?? '')); };
-      if (i === 0) u.onstart = () => { if (o.lipSync !== false) setTimeout(() => { if (!gotBoundary && token.current === my && !timer.current) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 140); } }, 450); };
+      if (i === 0) u.onstart = () => { if (o.lipSync !== false) setTimeout(() => { if (!gotBoundary && token.current === my && !finished && !timer.current) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 140); } }, 450); };
       if (i === pieces.length - 1) { u.onend = finish; } u.onerror = (e) => { if ((e as SpeechSynthesisErrorEvent).error !== 'interrupted' && (e as SpeechSynthesisErrorEvent).error !== 'canceled') finish(); };
       speechSynthesis.speak(u);
     });

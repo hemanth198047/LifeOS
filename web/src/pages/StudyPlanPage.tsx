@@ -5,6 +5,7 @@ import { useWorkspaces } from '../workspace';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
+import { useCompanionContext, emitCompanionEvent, noteAnswer } from '../companionBus';
 
 type Scenario = { id: string; label: string; blurb: string };
 type Cur = { id: string; title: string };
@@ -20,6 +21,7 @@ const err = (e: unknown) => notifications.show({ color: 'red', message: (e as Ap
 const nice = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
 export function StudyPlanPage() {
+  useCompanionContext({ screen: 'study_plan' });
   const qc = useQueryClient();
   const plans = useQuery({ queryKey: ['study-plans'], queryFn: () => api<Summary[]>('/me/study-plans') });
   const curricula = useQuery({ queryKey: ['curricula'], queryFn: () => api<Cur[]>('/me/curricula') });
@@ -30,7 +32,7 @@ export function StudyPlanPage() {
   const [f, setF] = useState({ curriculumId: '', scenario: 'balanced', horizon: 'month', weekdayMinutes: 90 as number | string, weekendMinutes: 120 as number | string, restDays: ['7'], examDate: '', startDate: '', endDate: '', customFactor: 70 as number | string });
   const refresh = () => { qc.invalidateQueries({ queryKey: ['study-plans'] }); qc.invalidateQueries({ queryKey: ['study-plan'] }); qc.invalidateQueries({ queryKey: ['study-today'] }); };
   const create = useMutation({ mutationFn: () => api<{ id: string; warning?: string }>('/me/study-plans', 'POST', { curriculumId: f.curriculumId || curricula.data?.[0]?.id, scenario: f.scenario, horizon: f.horizon, weekdayMinutes: Number(f.weekdayMinutes), weekendMinutes: Number(f.weekendMinutes), restDays: f.restDays.map(Number), examDate: f.examDate || undefined, startDate: f.startDate || undefined, endDate: f.endDate || undefined, customFactor: Number(f.customFactor) / 100 }), onSuccess: (d) => { refresh(); setSel(d.id); setCreating(false); notifications.show({ message: d.warning ?? 'Plan created. You can edit any session.' }); }, onError: err });
-  const mark = useMutation({ mutationFn: (b: { id: string; status: string }) => api(`/me/study-plans/items/${b.id}`, 'PATCH', { status: b.status }), onSuccess: refresh, onError: err });
+  const mark = useMutation({ mutationFn: (b: { id: string; status: string }) => api(`/me/study-plans/items/${b.id}`, 'PATCH', { status: b.status }), onSuccess: (_d, b) => { refresh(); if (b.status === 'done') emitCompanionEvent('plan_item_done', { screen: 'study_plan' }); }, onError: err });
   const { current } = useWorkspaces(); const wsId = current?.id;
   const toCal = useMutation({ mutationFn: () => api<{ created: number; skipped: number; note: string }>(`/workspaces/${wsId}/study-plans/${id}/calendar`, 'POST', { days: 14 }), onSuccess: (d) => notifications.show({ message: `${d.created} study sessions added to your Study calendar${d.skipped ? ` (${d.skipped} were already there)` : ''}.` }), onError: err });
   const logTime = useMutation({ mutationFn: (item: string) => api<{ note: string }>(`/workspaces/${wsId}/study-plans/items/${item}/log-time`, 'POST'), onSuccess: (d) => notifications.show({ message: d.note }), onError: err });
