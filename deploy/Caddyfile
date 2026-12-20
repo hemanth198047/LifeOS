@@ -1,0 +1,10 @@
+# HTTPS front door for a public server. Caddy asks Let's Encrypt for a free certificate for {$DOMAIN} by itself and renews it.
+# Needs: DNS for {$DOMAIN} pointing at this server, and ports 80 and 443 open.
+{$DOMAIN} {
+	encode gzip zstd
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy web:80
+}

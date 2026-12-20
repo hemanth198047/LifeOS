@@ -1,0 +1,23 @@
+# Added on a public server (see docs/DEPLOY_HOSTINGER.md). Turned on by COMPOSE_FILE in .env, so "./lifeos up" starts it too.
+# Caddy is the only thing that listens on the internet (ports 80 and 443). It serves https://$DOMAIN and passes everything to the web container.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env (for example lifeos.example.com)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:
