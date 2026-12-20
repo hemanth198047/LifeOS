@@ -436,6 +436,8 @@ gunzip -c /root/backups/db-DATE.sql.gz | docker compose exec -T db psql -U lifeo
 > **Note:** Replace DATE with the date in the file name. Do this on a fresh, empty database. Ask me for help the first time.
 
 
+Tip: updates can be automatic after every push, see docs/AUTO_DEPLOY.md.
+
 ## Part E. The phone
 
 **Two ways. You can use both.**

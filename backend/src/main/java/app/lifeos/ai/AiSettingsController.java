@@ -58,7 +58,7 @@ public class AiSettingsController {
 
     @GetMapping("/providers")
     List<Map<String, Object>> providers(@AuthenticationPrincipal Jwt j) {
-        return Crud.rows(jdbc.sql("select id, preset, name, protocol, base_url, key_hint, api_key_enc is not null has_key, model, tier, priority, enabled, price_in_per_m, price_out_per_m, last_ok_at, last_error, cooldown_until from ai_providers where user_id = ? order by (tier = 'paid'), priority, created_at").param(uid(j)).query().listOfRows());
+        return Crud.rows(jdbc.sql("select id, preset, name, protocol, base_url, key_hint, api_key_enc is not null has_key, model, auto_model, tier, priority, enabled, price_in_per_m, price_out_per_m, last_ok_at, last_error, cooldown_until from ai_providers where user_id = ? order by (tier = 'paid'), priority, created_at").param(uid(j)).query().listOfRows());
     }
 
     @PostMapping("/providers")
@@ -85,7 +85,7 @@ public class AiSettingsController {
         String base = b.get("baseUrl") != null ? UrlGuard.check(b.get("baseUrl").toString(), "local".equals(tier), allowLocal).toString() : (String) cur.get("base_url");
         if (b.get("apiKey") != null && !b.get("apiKey").toString().isBlank()) { String k = b.get("apiKey").toString().trim(); if (k.length() > 500) throw new ApiException(HttpStatus.BAD_REQUEST, "Key looks wrong"); jdbc.sql("update ai_providers set api_key_enc = ?, key_hint = ?, cooldown_until = null, last_error = null where id = ?").param(secrets.encrypt(k)).param("…" + k.substring(Math.max(0, k.length() - 4))).param(id).update(); }
         jdbc.sql("update ai_providers set tier = ?, base_url = ? where id = ?").param(tier).param(base).param(id).update();
-        List<String> cols = List.of("name:text", "model:text", "priority:int", "enabled:boolean", "price_in_per_m:numeric", "price_out_per_m:numeric");
+        List<String> cols = List.of("name:text", "model:text", "auto_model:boolean", "priority:int", "enabled:boolean", "price_in_per_m:numeric", "price_out_per_m:numeric");
         if (cols.stream().anyMatch(c -> b.containsKey(Crud.camel(c.split(":")[0])))) Crud.update(jdbc, "ai_providers", "id = :id and user_id = :u", Map.of("id", id, "u", u), cols, b, null);
     }
     @DeleteMapping("/providers/{id}") void delete(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) { if (jdbc.sql("delete from ai_providers where id = ? and user_id = ?").param(id).param(uid(j)).update() == 0) throw ApiException.notFound("Provider"); }
@@ -99,6 +99,26 @@ public class AiSettingsController {
         try { var all = llm.models((String) p.get("protocol"), UrlGuard.check((String) p.get("base_url"), "local".equals(p.get("tier")), allowLocal), p.get("api_key_enc") == null ? null : secrets.decrypt((String) p.get("api_key_enc")));
             return "openrouter".equals(p.get("preset")) && !"paid".equals(p.get("tier")) ? all.stream().filter(m -> m.endsWith(":free")).toList() : all;
         } catch (LlmClient.CallFailed e) { throw new ApiException(HttpStatus.BAD_GATEWAY, e.getMessage()); }
+    }
+
+
+    /** Finds the best model that answers right now: lists the provider's models, tries the best few in order, keeps the first that works. */
+    @PostMapping("/providers/{id}/auto-select")
+    Map<String, Object> autoSelect(@AuthenticationPrincipal Jwt j, @PathVariable UUID id) {
+        UUID u = uid(j); var p = load(u, id); List<String> tried = new ArrayList<>();
+        try {
+            var base = UrlGuard.check((String) p.get("base_url"), "local".equals(p.get("tier")), allowLocal); String key = p.get("api_key_enc") == null ? null : secrets.decrypt((String) p.get("api_key_enc"));
+            var ranked = rank((String) p.get("preset"), llm.models((String) p.get("protocol"), base, key));
+            if (ranked.isEmpty()) return Map.of("ok", false, "message", "The provider lists no chat models for this key", "tried", tried);
+            for (String m : ranked.subList(0, Math.min(6, ranked.size()))) {
+                try { llm.chat((String) p.get("protocol"), base, key, m, List.of(new LlmClient.Msg("user", "Reply with the single word: OK")), 16, 0);
+                    jdbc.sql("update ai_providers set model = ?, auto_model = true, last_ok_at = now(), last_error = null, cooldown_until = null where id = ?").param(m).param(id).update();
+                    return Map.of("ok", true, "model", m, "message", "Using " + m, "tried", tried);
+                } catch (LlmClient.CallFailed e) { tried.add(m + ": " + e.getMessage()); if (List.of("auth", "timeout", "network", "interrupted").contains(e.kind)) break; }
+            }
+            return Map.of("ok", false, "message", "None of the models tried answered. " + (tried.isEmpty() ? "" : tried.get(tried.size() - 1)), "tried", tried);
+        } catch (LlmClient.CallFailed e) { return Map.of("ok", false, "message", e.getMessage(), "tried", tried); }
+        catch (ApiException | IllegalStateException e) { return Map.of("ok", false, "message", e.getMessage(), "tried", tried); }
     }
 
     /** One tiny request to confirm the key and model work. Does not count against your limits but is logged. */
@@ -118,10 +138,15 @@ public class AiSettingsController {
     }
     @DeleteMapping("/activity") void clear(@AuthenticationPrincipal Jwt j) { jdbc.sql("delete from ai_usage where user_id = ?").param(uid(j)).update(); jdbc.sql("delete from ai_cache where user_id = ?").param(uid(j)).update(); }
 
-    /** Plain chat models first. "Thinking" models (gpt-oss, qwen3, r1...) spend the answer budget on hidden reasoning and can come back empty, so they are only a last resort. */
-    static final List<Pattern> PREF = List.of(Pattern.compile("llama[-_ ]?3\\.3.*70b|llama-3\\.3"), Pattern.compile("llama.*70b"), Pattern.compile("llama.*(8b|instruct)"), Pattern.compile("gemini.*flash"), Pattern.compile("mistral-(small|medium)"), Pattern.compile("llama"), Pattern.compile("gpt-oss"), Pattern.compile("."));
-    static String pick(String preset, List<String> models) {
-        List<String> m = "openrouter".equals(preset) ? models.stream().filter(x -> x.endsWith(":free")).toList() : models; m = m.stream().filter(x -> !x.matches("(?i).*(embed|whisper|tts|guard|moderation|vision-only|image|rerank|prompt-guard|safeguard).*")).toList();
-        for (Pattern p : PREF) for (String x : m) if (p.matcher(x.toLowerCase()).find()) return x; return "";
+    /** Plain chat models first. "Thinking" models (gpt-oss, qwen3, r1...) spend the answer budget on hidden reasoning and can come back empty, so they go last. */
+    static final List<Pattern> PREF = List.of(Pattern.compile("llama[-_ ]?3\\.3.*70b|llama-3\\.3"), Pattern.compile("llama.*70b"), Pattern.compile("llama.*(8b|instruct)"), Pattern.compile("gemini.*flash"), Pattern.compile("mistral-(small|medium)"), Pattern.compile("llama"), Pattern.compile("."));
+    static final Pattern THINKING = Pattern.compile("(gpt-oss|qwen3|qwq|deepseek-r1|-r1\\b|reasoning|thinking|(^|[-/_:.])o[134]([-_:.]|$))");
+    static int score(String model) { String x = model.toLowerCase(); int base = PREF.size(); for (int i = 0; i < PREF.size(); i++) if (PREF.get(i).matcher(x).find()) { base = i; break; } return base + (THINKING.matcher(x).find() ? 100 : 0); }
+    /** All usable chat models, best first. */
+    static List<String> rank(String preset, List<String> models) {
+        List<String> m = "openrouter".equals(preset) ? models.stream().filter(x -> x.endsWith(":free")).toList() : models;
+        List<String> out = new ArrayList<>(m.stream().filter(x -> !x.matches("(?i).*(embed|whisper|tts|guard|moderation|vision-only|image|rerank|safeguard|orpheus).*")).toList());
+        out.sort(Comparator.comparingInt(AiSettingsController::score)); return out;
     }
+    static String pick(String preset, List<String> models) { var r = rank(preset, models); return r.isEmpty() ? "" : r.get(0); }
 }

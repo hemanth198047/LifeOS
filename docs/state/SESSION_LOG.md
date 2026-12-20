@@ -169,3 +169,6 @@ Same session: deployment. Added `docker-compose.prod.yml` + `deploy/Caddyfile` (
 
 ## 2026-12-20 — Rename to Livoriyo
 See ADR-031. Text rename across web/mobile/docs/scripts, logos regenerated, CLI renamed, guide re-issued. Internal identifiers intentionally unchanged.
+
+## 2026-12-20 (evening) — Hostinger deploy support, AI model auto-pick, auto-deploy
+Deployed on the user's VPS behind its existing system nginx (another app, abhixo, owns 80/443): Livoriyo bound to 127.0.0.1:18088/18080, nginx site + certbot for abhibox.com. Fixed Groq "empty answer" (KI-087). Added auto model selection (ADR-032, V27, rank tests, fake_llm /mix/ mode), "Find now" button on web and "Best model" on phone, and the auto-deploy workflow + docs/AUTO_DEPLOY.md.

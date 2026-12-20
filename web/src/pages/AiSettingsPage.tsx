@@ -29,12 +29,13 @@ export function AiSettingsPage() {
   const providers = useQuery({ queryKey: ['ai', 'providers'], queryFn: () => api<any[]>('/me/ai/providers') });
   const catalog = useQuery({ queryKey: ['ai', 'catalog'], queryFn: () => api<any[]>('/me/ai/catalog') });
   const activity = useQuery({ queryKey: ['ai', 'activity'], queryFn: () => api<any[]>('/me/ai/activity?limit=30') });
-  const [open, setOpen] = useState<string | null>(null); const [models, setModels] = useState<Record<string, string[]>>({}); const [testing, setTesting] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null); const [models, setModels] = useState<Record<string, string[]>>({}); const [testing, setTesting] = useState<string | null>(null); const [finding, setFinding] = useState<string | null>(null);
   const s = settings.data; const list = providers.data ?? [];
   const save = async (patch: any) => { try { await api('/me/ai', 'PUT', patch); refresh(); } catch (e) { fail(e); } };
   const patchP = async (id: string, patch: any) => { try { await api(`/me/ai/providers/${id}`, 'PATCH', patch); refresh(); } catch (e) { fail(e); } };
   const move = async (i: number, d: number) => { const a = list[i], b = list[i + d]; if (!a || !b || a.tier !== b.tier) return; await patchP(a.id, { priority: b.priority }); await patchP(b.id, { priority: a.priority === b.priority ? a.priority + d : a.priority }); };
   const test = async (id: string) => { setTesting(id); try { const r = await api<any>(`/me/ai/providers/${id}/test`, 'POST'); notifications.show({ color: r.ok ? 'teal' : 'red', message: r.ok ? `Works (${r.latencyMs} ms)` : r.message }); refresh(); } catch (e) { fail(e); } finally { setTesting(null); } };
+  const findBest = async (id: string) => { setFinding(id); try { const r = await api<any>(`/me/ai/providers/${id}/auto-select`, 'POST'); notifications.show({ color: r.ok ? 'teal' : 'red', message: r.ok ? `Using ${r.model}` : r.message }); refresh(); } catch (e) { fail(e); } finally { setFinding(null); } };
   const loadModels = async (id: string) => { try { setModels({ ...models, [id]: await api<string[]>(`/me/ai/providers/${id}/models`) }); } catch (e) { fail(e); } };
   const connected = new Set(list.map((p) => p.preset));
   return (
@@ -66,8 +67,12 @@ export function AiSettingsPage() {
             <Table.Tr key={p.id}>
               <Table.Td><Group gap={6}><Text size="sm" fw={500}>{p.name}</Text><Badge size="xs" color={TIER[p.tier]} variant="light">{p.tier}</Badge></Group><Text size="xs" c="dimmed">{p.hasKey ? `key ${p.keyHint}` : 'no key'}</Text></Table.Td>
               <Table.Td>
-                {models[p.id] ? <Select size="xs" searchable data={models[p.id]} value={p.model || null} onChange={(v) => v && patchP(p.id, { model: v })} w={220} aria-label="Model" />
+                {models[p.id] ? <Select size="xs" searchable data={models[p.id]} value={p.model || null} onChange={(v) => v && patchP(p.id, { model: v, autoModel: false })} w={220} aria-label="Model" />
                   : <Group gap={4}><Text size="xs">{p.model || '–'}</Text><Anchor size="xs" component="button" type="button" onClick={() => loadModels(p.id)}>change</Anchor></Group>}
+                <Group gap={6} mt={4} wrap="nowrap">
+                  <Switch size="xs" checked={!!p.autoModel} onChange={(e) => patchP(p.id, { autoModel: e.currentTarget.checked })} label="Pick the best available" aria-label={`Pick the best available model for ${p.name}`} />
+                  <Button size="compact-xs" variant="light" loading={finding === p.id} onClick={() => findBest(p.id)}>Find now</Button>
+                </Group>
               </Table.Td>
               <Table.Td>{p.cooldownUntil && new Date(p.cooldownUntil) > new Date() ? <Badge color="yellow" variant="light">resting</Badge> : p.lastError ? <Badge color="red" variant="light">error</Badge> : p.lastOkAt ? <Badge color="teal" variant="light">ok</Badge> : <Badge color="gray" variant="light">untested</Badge>}{p.lastError && <Text size="xs" c="dimmed">{p.lastError}</Text>}</Table.Td>
               <Table.Td><Switch checked={p.enabled} onChange={(e) => patchP(p.id, { enabled: e.currentTarget.checked })} aria-label={`Enable ${p.name}`} /></Table.Td>

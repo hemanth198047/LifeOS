@@ -12,10 +12,17 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         if self.path.startswith("/good/") and self.path.endswith("/models"): return self._send(200, {"data": [{"id": "fake-small"}, {"id": "llama-3.3-70b-instruct"}, {"id": "fake-embed"}]})
+        if self.path.startswith("/mix/") and self.path.endswith("/models"): return self._send(200, {"data": [{"id": "openai/gpt-oss-120b"}, {"id": "whisper-large-v3"}, {"id": "llama-3.3-70b-versatile"}, {"id": "llama-3.1-8b-instant"}]})
         self._send(404, {})
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if self.path.startswith("/bad/"): return self._send(429, {"error": "slow down"}, {"Retry-After": "60"})
+        if self.path.startswith("/mix/"):   # per-model behaviour: gpt-oss returns no text, the 70b is rate limited, the 8b works
+            m = body.get("model", "")
+            if "gpt-oss" in m: return self._send(200, {"choices": [{"message": {"content": "", "reasoning": "thinking..."}, "finish_reason": "length"}]})
+            if "70b" in m: return self._send(429, {"error": "slow down"}, {"Retry-After": "60"})
+            if "8b" in m: return self._send(200, {"choices": [{"message": {"content": "OK from " + m}}], "usage": {"prompt_tokens": 5, "completion_tokens": 3}})
+            return self._send(404, {"error": "model not found"})
         if self.path.startswith("/auth/"): return self._send(401, {"error": "bad key"})
         sysmsg = " ".join(m["content"] for m in body.get("messages", []) if m["role"] == "system")
         if "multiple-choice questions" in sysmsg: text = 'Here you go: [{"prompt":"Which part of a fraction is the denominator?","choices":["Bottom number","Top number","The line","The sum"],"answer":"Bottom number","explanation":"The denominator is the bottom number.","difficulty":1},{"prompt":"bad item","choices":["a","b"],"answer":"c"}]'

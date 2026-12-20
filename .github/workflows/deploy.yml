@@ -1,0 +1,42 @@
+name: deploy
+# After CI passes on main, update the live server over SSH. Needs the repository secrets described in docs/AUTO_DEPLOY.md.
+# Until DEPLOY_HOST, DEPLOY_USER and DEPLOY_SSH_KEY exist, this workflow does nothing and shows a notice (it never fails the build).
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Deploy to the server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::notice::Auto-deploy is not set up yet (missing DEPLOY_HOST, DEPLOY_USER or DEPLOY_SSH_KEY). See docs/AUTO_DEPLOY.md. Skipping."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else echo "::warning::DEPLOY_KNOWN_HOSTS is not set, so the server's identity is not checked. See docs/AUTO_DEPLOY.md."; ssh-keyscan -t ed25519 "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null; fi
+          # With the recommended restricted key, the server runs its own deploy script whatever command is sent.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=60 \
+            "$DEPLOY_USER@$DEPLOY_HOST" "cd ${DEPLOY_PATH:-/opt/Livoriyo} && bash deploy/deploy.sh"
