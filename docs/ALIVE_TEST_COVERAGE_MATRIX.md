@@ -37,7 +37,7 @@ Source: ALIVE spec §66 (35 mandatory end-to-end scenarios) and §65 (test types
 | 31 | Child safety restrictions prevent inappropriate external communication. | A11 | Not started | |
 | 32 | The application remains usable when AI is disabled. | A1 | Not started | |
 | 33 | Educational games remain usable offline where supported. | A12 | Not started | |
-| 34 | Existing LifeOS features continue to work. | A12 | Not started | |
+| 34 | Existing Livoriyo features continue to work. | A12 | Not started | |
 | 35 | Existing user data survives all database migrations. | A12 | Not started | |
 
 ## Test types (§65)

@@ -39,7 +39,7 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
   const o = useOnline(); const nav = useNavigation<any>(); const t = useTheme();
   const body = !o.ready ? (
     <View style={{ padding: 24, gap: 12 }}><Text variant="titleMedium">Connect your server to use {title}</Text>
-      <Text style={{ color: t.colors.onSurfaceVariant }}>This module lives on your LifeOS server. Tasks, notes, goals, habits, inbox, people and places work offline; everything else needs a connection.</Text>
+      <Text style={{ color: t.colors.onSurfaceVariant }}>This module lives on your Livoriyo server. Tasks, notes, goals, habits, inbox, people and places work offline; everything else needs a connection.</Text>
       <Button mode="contained" onPress={() => nav.navigate('Settings')}>Open Settings and sync</Button></View>) : children;
   return (
     <View style={{ flex: 1 }}>

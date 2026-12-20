@@ -1,4 +1,4 @@
-# LifeOS full stack. Start/stop with ./lifeos up | down (see docs/INFRASTRUCTURE.md).
+# Livoriyo full stack. Start/stop with ./livoriyo up | down (see docs/INFRASTRUCTURE.md).
 name: lifeos
 
 services:
@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-lifeos}
       POSTGRES_USER: ${DB_USER:-lifeos}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?run ./lifeos up (it generates .env)}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run ./livoriyo up (it generates .env)}
     volumes:
       - lifeos-db:/var/lib/postgresql/data
     healthcheck:
@@ -29,8 +29,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-lifeos}
       DB_USER: ${DB_USER:-lifeos}
       DB_PASSWORD: ${DB_PASSWORD}
-      LIFEOS_PRODUCT_NAME: ${LIFEOS_PRODUCT_NAME:-LifeOS}
-      JWT_SECRET: ${JWT_SECRET:?run ./lifeos up (it generates .env)}
+      LIFEOS_PRODUCT_NAME: ${LIFEOS_PRODUCT_NAME:-Livoriyo}
+      JWT_SECRET: ${JWT_SECRET:?run ./livoriyo up (it generates .env)}
       LIFEOS_FILE_KEY: ${LIFEOS_FILE_KEY:-}
       LIFEOS_REGISTRATION_OPEN: ${LIFEOS_REGISTRATION_OPEN:-true}
       LIFEOS_VOICE_URL: ${LIFEOS_VOICE_URL:-}

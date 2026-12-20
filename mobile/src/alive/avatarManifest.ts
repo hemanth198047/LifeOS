@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../app';
 
-/** Same manifest as the web app (web/public/avatars/manifest.json), read from the LifeOS server the phone is signed in to. */
+/** Same manifest as the web app (web/public/avatars/manifest.json), read from the Livoriyo server the phone is signed in to. */
 export type AvatarEntry = { id: string; name: string; type?: 'glb' | 'video'; idle?: string; talk?: string; poster?: string };
 const cache = new Map<string, Promise<AvatarEntry[]>>();
 const load = (base: string): Promise<AvatarEntry[]> => {

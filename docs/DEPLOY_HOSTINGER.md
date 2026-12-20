@@ -1,11 +1,11 @@
-# LifeOS: Putting It on the Internet
+# Livoriyo: Putting It on the Internet
 
 _A step-by-step guide for a Hostinger VPS (the website and the AI companion) and for your phone (the Android app). Written so that a ten-year-old could follow it._
 
 
 ## Read this first
 
-**What you are going to do.** You will rent a small computer that lives in a data centre and never switches off (that is a "VPS"). You will put LifeOS on it, give it a web address with a padlock (https), and then install the LifeOS app on your phone so that both talk to that computer.
+**What you are going to do.** You will rent a small computer that lives in a data centre and never switches off (that is a "VPS"). You will put Livoriyo on it, give it a web address with a padlock (https), and then install the Livoriyo app on your phone so that both talk to that computer.
 
 > **Be careful:** **Honest warning.** The files in this guide (the HTTPS front door, the firewall settings and the phone build) were written and checked for typing mistakes, but I could not rent a server or build the phone app from my own workspace. So the very first run on your VPS is also the first real test. If something does not look like the "You should see" box, go to the Troubleshooting part at the end, or copy the error to me and I will fix it.
 
@@ -14,7 +14,7 @@ _A step-by-step guide for a Hostinger VPS (the website and the AI companion) and
 
 - **Part A** Get your server ready (buy it, open it, install what is missing).
 - **Part B** Choose the web address people will type.
-- **Part C** Put LifeOS on the server and start it.
+- **Part C** Put Livoriyo on the server and start it.
 - **Part D** Looking after it: backups, updates, logs.
 - **Part E** The phone: install the Android app (and what to do on an iPhone).
 - **Part F** When something goes wrong.
@@ -60,7 +60,7 @@ Why: the app has a database, a Java program and a website. They need memory (RAM
 
 - Go to hostinger.com, open "VPS hosting" and choose a plan. I recommend **KVM 2**: 2 CPU cores, 8 GB of RAM, 100 GB of disk. KVM 1 (1 core, 4 GB RAM) can work for one person, but the first build is slower and you must add extra swap (Step A6).
 - Prices change often and Hostinger shows a discount for long plans, so look at the price on the page, not in this guide.
-- When it asks for the operating system, choose **Ubuntu 24.04 with Docker**. Docker is the tool that runs LifeOS, and this choice already has it installed.
+- When it asks for the operating system, choose **Ubuntu 24.04 with Docker**. Docker is the tool that runs Livoriyo, and this choice already has it installed.
 
 > **Note:** If you already bought a VPS with a plain Ubuntu, that is fine too. Step A4 shows how to install Docker yourself. You can also change the system later: hPanel, VPS, Manage, then Settings, OS & Panel, Operating System. Warning: changing the system erases everything on the server.
 
@@ -172,7 +172,7 @@ ufw status
 
 > **You should see:** "Status: active" and a list that includes 22, 80 and 443.
 
-> **Note:** Docker can open doors by itself and ignore this firewall. That is why Step C3 also tells LifeOS to listen only inside the server, so the only way in is through the HTTPS front door.
+> **Note:** Docker can open doors by itself and ignore this firewall. That is why Step C3 also tells Livoriyo to listen only inside the server, so the only way in is through the HTTPS front door.
 
 
 ## Part B. Choose the web address
@@ -215,33 +215,33 @@ getent hosts YOUR-IP-WITH-DASHES.sslip.io
 From now on this guide calls your address **YOUR_DOMAIN** (for example mylife.com or 203-0-113-10.sslip.io). Do not write https:// in front of it when a command asks for it.
 
 
-## Part C. Put LifeOS on the server and start it
+## Part C. Put Livoriyo on the server and start it
 
 
-#### Step C1. Download LifeOS
+#### Step C1. Download Livoriyo
 
 Why: this copies the app from GitHub into a folder on your server. We use the folder /opt, which is where extra programs usually live.
 
 ```bash
 cd /opt
-git clone https://github.com/hemanth198047/LifeOS.git
-cd /opt/LifeOS
+git clone https://github.com/hemanth198047/LifeOS.git Livoriyo
+cd /opt/Livoriyo
 pwd
 ls
 ```
 
-> **You should see:** pwd prints /opt/LifeOS. ls lists names like backend, web, mobile, docs, docker-compose.yml, lifeos. If you see these, you are in the right folder.
+> **You should see:** pwd prints /opt/Livoriyo. ls lists names like backend, web, mobile, docs, docker-compose.yml, lifeos. If you see these, you are in the right folder.
 
 > **If it does not work:** If git says "repository not found", the project may have been made private. Tell me and I will give you a safe read-only key method. Do not paste your GitHub password or token anywhere.
 
 
 #### Step C2. Check that the start script works
 
-Why: ./lifeos is one program that starts and stops everything.
+Why: ./livoriyo is one program that starts and stops everything.
 
 ```bash
 chmod +x lifeos
-./lifeos doctor
+./livoriyo doctor
 ```
 
 > **You should see:** A green line like "Docker 27.x / 2.x ready".
@@ -254,7 +254,7 @@ Why: .env is the settings file. It holds the database password and the key that 
 Paste this whole box exactly (it makes the file and the two secrets):
 
 ```bash
-cd /opt/LifeOS
+cd /opt/Livoriyo
 sed -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" -e "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env.example > .env
 ```
 
@@ -284,7 +284,7 @@ Why: if you lose the secrets in .env, the saved files in the app can never be op
 
 ```bash
 mkdir -p /root/backups
-cp /opt/LifeOS/.env /root/backups/env-first-copy.txt
+cp /opt/Livoriyo/.env /root/backups/env-first-copy.txt
 ```
 
 Then copy it to your own Windows computer. Open a NEW PowerShell window on your computer (not the server) and run:
@@ -297,24 +297,24 @@ scp root@YOUR_IP:/root/backups/env-first-copy.txt $HOME\Documents\lifeos-backup\
 > **You should see:** A progress line and then the file appears in your Documents folder, in the lifeos-backup folder. Keep it private, like a house key.
 
 
-#### Step C5. Start LifeOS
+#### Step C5. Start Livoriyo
 
 Why: this builds the app and starts the database, the backend, the website and the HTTPS front door.
 
 ```bash
-cd /opt/LifeOS
-./lifeos up
+cd /opt/Livoriyo
+./livoriyo up
 ```
 
-> **You should see:** Lots of text for 10 to 20 minutes the first time (it downloads and builds). At the end green text says "LifeOS is running" and a line "Public: https://YOUR_DOMAIN".
+> **You should see:** Lots of text for 10 to 20 minutes the first time (it downloads and builds). At the end green text says "Livoriyo is running" and a line "Public: https://YOUR_DOMAIN".
 
-> **If it does not work:** If your connection drops (the Browser terminal sometimes does), just open the terminal again, go to the folder with "cd /opt/LifeOS" and run "./lifeos up" again. It continues where it stopped. If you see "Killed" or "out of memory", do Step A6 (swap) and run it again.
+> **If it does not work:** If your connection drops (the Browser terminal sometimes does), just open the terminal again, go to the folder with "cd /opt/Livoriyo" and run "./livoriyo up" again. It continues where it stopped. If you see "Killed" or "out of memory", do Step A6 (swap) and run it again.
 
 
 #### Step C6. Check that every part is healthy
 
 ```bash
-./lifeos status
+./livoriyo status
 ```
 
 > **You should see:** Four lines: db, backend, web and caddy. Each says "running" or "healthy".
@@ -323,7 +323,7 @@ cd /opt/LifeOS
 curl -s https://YOUR_DOMAIN/api/v1/system/info
 ```
 
-> **You should see:** A short piece of text that contains "LifeOS" and a schemaVersion number.
+> **You should see:** A short piece of text that contains "Livoriyo" and a schemaVersion number.
 
 
 #### Step C7. Open your app and make the first account
@@ -340,12 +340,12 @@ Why: the very first account becomes the administrator (the boss of the app).
 Why: right now anyone who finds your address could register. Do this after you and your family have registered.
 
 ```bash
-cd /opt/LifeOS
+cd /opt/Livoriyo
 sed -i "s/^LIFEOS_REGISTRATION_OPEN=.*/LIFEOS_REGISTRATION_OPEN=false/" .env
-./lifeos up
+./livoriyo up
 ```
 
-> **You should see:** It restarts quickly. A stranger who now tries to register gets an error instead of an account. To let a family member in later, set it back to true, run ./lifeos up, let them register, then close it again.
+> **You should see:** It restarts quickly. A stranger who now tries to register gets an error instead of an account. To let a family member in later, set it back to true, run ./livoriyo up, let them register, then close it again.
 
 
 #### Step C9. Turn on the AI
@@ -373,30 +373,30 @@ Why: this is the thing that was broken on plain http. It works on https.
 Always first go to the folder:
 
 ```bash
-cd /opt/LifeOS
+cd /opt/Livoriyo
 ```
 
 | What you want | Command |
 |---|---|
-| See if everything runs | ./lifeos status |
-| Watch what the app is saying (Ctrl+C to leave) | ./lifeos logs backend |
+| See if everything runs | ./livoriyo status |
+| Watch what the app is saying (Ctrl+C to leave) | ./livoriyo logs backend |
 | Watch the front door (certificate problems) | docker compose logs --tail=100 caddy |
-| Stop everything (data is kept) | ./lifeos down |
-| Start again | ./lifeos up |
-| Restart after changing .env | ./lifeos up |
+| Stop everything (data is kept) | ./livoriyo down |
+| Start again | ./livoriyo up |
+| Restart after changing .env | ./livoriyo up |
 
 > **Note:** If the server restarts, everything starts again by itself.
 
 
-### Update LifeOS to a newer version
+### Update Livoriyo to a newer version
 
 ```bash
-cd /opt/LifeOS
+cd /opt/Livoriyo
 git pull
-./lifeos up
+./livoriyo up
 ```
 
-> **You should see:** git pull prints what changed. ./lifeos up rebuilds only what changed. Your data stays.
+> **You should see:** git pull prints what changed. ./livoriyo up rebuilds only what changed. Your data stays.
 
 
 ### Automatic backups every night
@@ -407,7 +407,7 @@ Why: a server can break. This saves a copy of the database, the uploaded files a
 cat > /root/lifeos-backup.sh <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
-cd /opt/LifeOS
+cd /opt/Livoriyo
 d=$(date +%F)
 mkdir -p /root/backups
 docker compose exec -T db pg_dump -U lifeos lifeos | gzip > /root/backups/db-$d.sql.gz
@@ -429,7 +429,7 @@ ls -lh /root/backups
 ### If you ever need to restore the database
 
 ```bash
-cd /opt/LifeOS
+cd /opt/Livoriyo
 gunzip -c /root/backups/db-DATE.sql.gz | docker compose exec -T db psql -U lifeos lifeos
 ```
 
@@ -476,8 +476,8 @@ Why: the phone app lives in the "mobile" folder of the project.
 
 ```bash
 cd $HOME\Documents
-git clone https://github.com/hemanth198047/LifeOS.git
-cd LifeOS\mobile
+git clone https://github.com/hemanth198047/LifeOS.git Livoriyo
+cd Livoriyo\mobile
 npm install
 ```
 
@@ -533,22 +533,22 @@ Why: this is how the file becomes an app.
 - Open the downloaded file. Android asks for permission to "Install unknown apps" for Chrome: turn it on, go back, tap **Install**.
 - If Google Play Protect says "App not scanned", tap **Install anyway**.
 
-> **You should see:** An app called LifeOS appears in your app list.
+> **You should see:** An app called Livoriyo appears in your app list.
 
 
 #### Step E8. Connect the app to your server
 
 Why: the phone app works alone, but connecting it keeps phone and web in step.
 
-- Open LifeOS on the phone and open **Settings** (in the bottom bar, or under **More** if you do not see it).
-- Find "Sync with your LifeOS server".
+- Open Livoriyo on the phone and open **Settings** (in the bottom bar, or under **More** if you do not see it).
+- Find "Sync with your Livoriyo server".
 - In **Server address** type https://YOUR_DOMAIN (with https://, no slash at the end).
 - Type your email and password (use the same account as on the web), choose sign in, and tap the button.
 - When it asks for the microphone, tap **While using the app**.
 
 > **You should see:** The Settings screen now shows your email and the server address with a cloud check mark.
 
-> **If it does not work:** "Not a LifeOS server": the address is wrong or the website is not reachable. Open https://YOUR_DOMAIN in the phone's browser first. If the page opens there, try again.
+> **If it does not work:** "Not a Livoriyo server": the address is wrong or the website is not reachable. Open https://YOUR_DOMAIN in the phone's browser first. If the page opens there, try again.
 
 
 #### Step E9. Updating the phone app later
@@ -556,7 +556,7 @@ Why: the phone app works alone, but connecting it keeps phone and web in step.
 When I change the app, you rebuild. Step E5 changed one file on your computer (app.json), so first put your change aside, update, then put it back. In PowerShell:
 
 ```bash
-cd $HOME\Documents\LifeOS\mobile
+cd $HOME\Documents\Livoriyo\mobile
 git stash
 git pull
 git stash pop
@@ -566,19 +566,19 @@ eas build --platform android --profile preview
 
 Then install the new APK over the old one. Your data stays. If git stash pop complains, send me the message.
 
-Animated characters need their video files on the server. Put them in web/public/avatars as described in docs/AVATAR_VIDEO_PROMPTS.md, then run git pull and ./lifeos up on the server.
+Animated characters need their video files on the server. Put them in web/public/avatars as described in docs/AVATAR_VIDEO_PROMPTS.md, then run git pull and ./livoriyo up on the server.
 
 
 ## Part F. When something goes wrong
 
 | What you see | What it usually means and what to do |
 |---|---|
-| The address does not open at all | DNS has not updated yet (Step B), or the firewall is closed (run: ufw status). Check ./lifeos status shows caddy running. |
+| The address does not open at all | DNS has not updated yet (Step B), or the firewall is closed (run: ufw status). Check ./livoriyo status shows caddy running. |
 | Browser says "not secure" or a certificate error | Caddy could not get the free certificate yet. Run: docker compose logs --tail=100 caddy. The usual reasons: the domain does not point to YOUR_IP yet, ports 80/443 are blocked, or the sslip.io name was refused (use a real domain). |
-| "502 Bad Gateway" or the page spins | The app is still starting. Wait two minutes. If it stays, run: ./lifeos logs backend |
-| "Killed", "out of memory", build stops | Add swap (Step A6) or use a bigger plan, then run ./lifeos up again. |
+| "502 Bad Gateway" or the page spins | The app is still starting. Wait two minutes. If it stays, run: ./livoriyo logs backend |
+| "Killed", "out of memory", build stops | Add swap (Step A6) or use a bigger plan, then run ./livoriyo up again. |
 | "permission denied" when running docker | You are not root. Run: sudo -i , then try again. |
-| "Bind for 0.0.0.0:80 failed: port is already allocated" | Another program uses port 80. Run: ss -ltnp \| grep -E ":80\|:443" , stop that program, then ./lifeos up. |
+| "Bind for 0.0.0.0:80 failed: port is already allocated" | Another program uses port 80. Run: ss -ltnp \| grep -E ":80\|:443" , stop that program, then ./livoriyo up. |
 | Microphone says blocked | You are on http instead of https, or you clicked Block before. Use https://YOUR_DOMAIN and set Microphone to Allow in the padlock menu. |
 | I forgot the admin password | There is no email reset yet. Tell me and I will give you a safe database command to set a new one. |
 | The disk is full | Run: df -h then docker system prune -f (this removes unused build leftovers, not your data). Keep old backups short. |
@@ -587,8 +587,8 @@ Animated characters need their video files on the server. Put them in web/public
 To see everything at once, run these two and send me the output (hide nothing except secrets):
 
 ```bash
-cd /opt/LifeOS
-./lifeos status
+cd /opt/Livoriyo
+./livoriyo status
 docker compose logs --tail=50 backend caddy
 ```
 
@@ -600,7 +600,7 @@ docker compose logs --tail=50 backend caddy
 - Keep the .env backup copy (Step C4) in a safe place.
 - Keep sign-ups closed (Step C8) unless you are adding someone.
 - Change the root password in hPanel to a long one, and keep it in a password manager.
-- Every month: git pull and ./lifeos up (updates), and copy backups to your computer.
+- Every month: git pull and ./livoriyo up (updates), and copy backups to your computer.
 - The companion is always an AI. Child accounts use safe mode and never send a child's data to paid AI services.
 
 

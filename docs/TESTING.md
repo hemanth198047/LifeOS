@@ -21,7 +21,7 @@ Status words: **Verified** = run and passed in the environment named. Anything n
 Story panel (all six answers, link/unlink, linked records open their page) is available for: tasks, projects, goals, notes, events, habits, routines, vision items, places, trips, family members, maintenance, contacts, documents, learning items, career records, savings goals. Quick capture can set who, where and why. Today nudges for important tasks without a why. Reviews and journal prompts ask the six questions. The AI assistant receives each record's linked who/where/why as context. Journal entries and finance transactions are intentionally not linkable (private data).
 
 ## Not verified yet
-- `lifeos.ps1` / `lifeos.cmd` on Windows, and macOS; Docker on Windows.
+- `livoriyo.ps1` / `livoriyo.cmd` on Windows, and macOS; Docker on Windows.
 - Any real AI provider or key (only a fake local server was exercised); real free-tier limits.
 - Reminder delivery for the Life Admin date sources (bills, expiries, birthdays) beyond spot checks (KI-018).
 - Load and performance (many users, 10k+ tasks), backup/restore drills, long-running scheduler behaviour.

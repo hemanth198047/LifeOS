@@ -114,7 +114,7 @@ export function useSpeaker() {
 /** What to tell the user when the browser will not give the microphone. Browsers never show their prompt again once it was declined, so the fix is in the site settings. */
 export const MIC_HELP = 'Microphone is blocked for this site. Click the lock (or tune) icon at the left of the address bar, open Site settings, set Microphone to Allow, then reload this page and try again.';
 export async function ensureMic(): Promise<string | null> {
-  if (typeof window !== 'undefined' && window.isSecureContext === false) return 'Your browser only allows the microphone on secure pages. Open LifeOS with https:// or at http://localhost, not a plain http:// address.';
+  if (typeof window !== 'undefined' && window.isSecureContext === false) return 'Your browser only allows the microphone on secure pages. Open Livoriyo with https:// or at http://localhost, not a plain http:// address.';
   if (!navigator.mediaDevices?.getUserMedia) return 'This browser cannot open the microphone here. Try Chrome or Edge, or type instead.';
   try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); return null; }   // this call is what makes the browser show its Allow / Block prompt
   catch (e: any) { return e?.name === 'NotFoundError' ? 'No microphone was found. Plug one in or check your system sound settings.' : e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? MIC_HELP : e?.name === 'NotReadableError' ? 'The microphone is being used by another app. Close it and try again.' : 'Could not open the microphone.'; }

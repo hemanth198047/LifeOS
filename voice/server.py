@@ -1,8 +1,8 @@
-"""Optional self-hosted voice server for LifeOS (own-voice companion). Wraps Coqui XTTS-v2 behind the tiny LifeOS protocol:
+"""Optional self-hosted voice server for Livoriyo (own-voice companion). Wraps Coqui XTTS-v2 behind the tiny Livoriyo protocol:
    POST /v1/voices  (multipart 'audio')      -> {"voice_id": "..."}
    POST /v1/speak   {"voice_id","text"}      -> audio/wav
    DELETE /v1/voices/{id}
-No data leaves this container. NOT tested in the LifeOS sandbox (no model weights there). XTTS-v2 is under the Coqui Public Model License (non-commercial): check it fits your use."""
+No data leaves this container. NOT tested in the Livoriyo sandbox (no model weights there). XTTS-v2 is under the Coqui Public Model License (non-commercial): check it fits your use."""
 import io, os, uuid, subprocess, tempfile, wave
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import Response

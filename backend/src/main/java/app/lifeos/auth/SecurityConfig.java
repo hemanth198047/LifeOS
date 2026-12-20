@@ -25,7 +25,7 @@ public class SecurityConfig {
 
     public SecurityConfig(@Value("${lifeos.jwt-secret:}") String secret) {
         if (secret.getBytes(StandardCharsets.UTF_8).length < 32) {
-            throw new IllegalStateException("JWT_SECRET must be set and at least 32 bytes (./lifeos up generates it in .env)");
+            throw new IllegalStateException("JWT_SECRET must be set and at least 32 bytes (./livoriyo up generates it in .env)");
         }
         this.key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }

@@ -34,7 +34,7 @@ export function AssistantPage() {
   return (
     <Stack maw={860}>
       <Group justify="space-between"><Title order={3}>Assistant</Title><Anchor component={Link} to="/settings/ai" size="sm">AI settings</Anchor></Group>
-      {st && !st.ready && <Alert color="blue" title={st.enabled ? 'No provider connected yet' : 'AI is off'}>{st.enabled ? 'Connect a free provider to start. ' : 'Turn AI on and connect a free provider (no card needed) to use the assistant. '}<Anchor component={Link} to="/settings/ai">Open AI settings</Anchor>. The rest of LifeOS works fine without it.</Alert>}
+      {st && !st.ready && <Alert color="blue" title={st.enabled ? 'No provider connected yet' : 'AI is off'}>{st.enabled ? 'Connect a free provider to start. ' : 'Turn AI on and connect a free provider (no card needed) to use the assistant. '}<Anchor component={Link} to="/settings/ai">Open AI settings</Anchor>. The rest of Livoriyo works fine without it.</Alert>}
       <Group gap="xs">
         <Button size="compact-xs" variant="light" disabled={!st?.ready || busy} onClick={() => run('plan_day')}>Plan my day</Button>
         <Button size="compact-xs" variant="light" disabled={!st?.ready || busy} onClick={() => run('weekly_summary')}>Weekly summary</Button>

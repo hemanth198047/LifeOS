@@ -103,7 +103,7 @@ export function CurriculumScreen() {
         <TextInput mode="outlined" label="Outline (one line per item; indent with spaces to nest)" multiline numberOfLines={8} value={form.outline} onChangeText={(v) => setForm({ ...form, outline: v })} placeholder={'Motion\n  Distance and displacement\n  Speed and velocity'} />
         <Button mode="contained" disabled={!form.title.trim()} onPress={create}>Create</Button></Card.Content></Card>}
       {d ? <>
-        {!d.verified && <Banner visible>Not checked against an official syllabus. {d.builtin ? 'This starter was written by the LifeOS authors and has not been reviewed by a teacher.' : 'Imported outlines are unverified.'} Compare it with your real syllabus.</Banner>}
+        {!d.verified && <Banner visible>Not checked against an official syllabus. {d.builtin ? 'This starter was written by the Livoriyo authors and has not been reviewed by a teacher.' : 'Imported outlines are unverified.'} Compare it with your real syllabus.</Banner>}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
           <Button mode="contained" icon="play" onPress={() => setRun({ title: 'Find where to start', load: () => o.send('POST', `/me/curricula/${d.id}/diagnostic`) })}>Find where to start</Button>
           <Button mode="outlined" icon="content-copy" onPress={copy}>Copy to edit</Button>

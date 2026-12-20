@@ -3,7 +3,7 @@
 Date: 2026-12-19. This is engineering guidance, **not legal advice and not a compliance claim**. Spec §58 requires legal review before commercial release. Findings below were checked on public sources in A0.
 
 ## Legal facts that change the design (V)
-- **India DPDP Act 2023 / Rules 2025:** a child is anyone under **18**. Verifiable parental consent is required before processing a child's data (Rule 10). Section 9(3) prohibits tracking, behavioural monitoring and targeted advertising directed at children. A limited exemption exists for **educational institutions** acting for their educational activities or child safety; LifeOS as a general app should not assume it applies. Most obligations commence around **mid-May 2027** (18 months after the Nov 2025 notification).
+- **India DPDP Act 2023 / Rules 2025:** a child is anyone under **18**. Verifiable parental consent is required before processing a child's data (Rule 10). Section 9(3) prohibits tracking, behavioural monitoring and targeted advertising directed at children. A limited exemption exists for **educational institutions** acting for their educational activities or child safety; Livoriyo as a general app should not assume it applies. Most obligations commence around **mid-May 2027** (18 months after the Nov 2025 notification).
 - **US COPPA (amended rule):** applies to under 13; compliance deadline was **22 April 2026**; operators need verifiable parental consent, data minimisation, a **written data retention policy** published in the privacy notice, and a written security programme; no indefinite retention.
 - **GDPR child provisions:** not researched yet (Q); do not claim anything.
 

@@ -52,7 +52,7 @@ export function CompanionScreen() {
         {tab === 'chat' ? <View style={{ flex: 1 }}>
           {ai.data && !ai.data.enabled && <Banner visible actions={[{ label: 'AI settings', onPress: () => nav.navigate('AiSettings') }]}>Turn AI on and connect a provider (free ones work) to chat with {p.name}. Greetings work without AI.</Banner>}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 10 }}>{p.roles.map((r) => <Chip key={r.id} selected={activeRole === r.id} onPress={() => setRole(r.id)}>{r.label}</Chip>)}</ScrollView>
-          <Text variant="bodySmall" style={{ marginHorizontal: 12 }}>{p.roles.find((r) => r.id === activeRole)?.blurb}. Messages are sent to your chosen AI provider and are not stored by LifeOS.</Text>
+          <Text variant="bodySmall" style={{ marginHorizontal: 12 }}>{p.roles.find((r) => r.id === activeRole)?.blurb}. Messages are sent to your chosen AI provider and are not stored by Livoriyo.</Text>
           <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 8 }} accessibilityLiveRegion="polite">
             {msgs.length === 0 && <Text>Say hello, ask a question, or pick a topic to study together.</Text>}
             {msgs.map((m, i) => <Card key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%' }}><Card.Content><Text selectable>{m.content}</Text>{m.meta ? <Text variant="labelSmall" style={{ opacity: 0.7 }}>{m.meta}</Text> : null}</Card.Content></Card>)}

@@ -1,6 +1,6 @@
 # ALIVE Implementation Tracker
 
-Source of truth for requirements: [`ALIVE_MASTER_PROMPT.md`](ALIVE_MASTER_PROMPT.md) (71 sections, hash in `ALIVE_MASTER_PROMPT.sha256`). It is an **additive enhancement** to LifeOS; all earlier requirements (`MASTER_PROMPT.md`) stay valid. Do not rebuild, remove or duplicate existing modules (spec §1, §69). Status vocabulary: Not started / In progress / Implemented / Tested / Verified. Test runs happen only after the user declares coding complete (ADR-008).
+Source of truth for requirements: [`ALIVE_MASTER_PROMPT.md`](ALIVE_MASTER_PROMPT.md) (71 sections, hash in `ALIVE_MASTER_PROMPT.sha256`). It is an **additive enhancement** to Livoriyo; all earlier requirements (`MASTER_PROMPT.md`) stay valid. Do not rebuild, remove or duplicate existing modules (spec §1, §69). Status vocabulary: Not started / In progress / Implemented / Tested / Verified. Test runs happen only after the user declares coding complete (ADR-008).
 
 ## Batch plan (spec §67 phases mapped to batches)
 Order matters: **child-safety foundations ship with the first feature that needs them, not at the end** (spec §58, §69). Each batch ends with: tsc/build passes, state docs updated, pushed to `main`.

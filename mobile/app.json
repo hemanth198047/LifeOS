@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "LifeOS",
+    "name": "Livoriyo",
     "slug": "lifeos",
     "scheme": "lifeos",
     "version": "1.0.0",
@@ -8,9 +8,9 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#0F172A" },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "app.lifeos.mobile" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.livoriyo.mobile" },
     "android": {
-      "package": "app.lifeos.mobile",
+      "package": "app.livoriyo.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,8 +22,8 @@
     "plugins": [
       "expo-sqlite",
       "expo-secure-store",
-      ["expo-audio", { "microphonePermission": "LifeOS uses the microphone only while you record your own voice for your companion." }],
-      ["expo-speech-recognition", { "microphonePermission": "LifeOS uses the microphone only while you have turned on hands-free or speak mode, so you can talk with your companion.", "speechRecognitionPermission": "LifeOS uses speech recognition only when you ask to talk with your companion." }],
+      ["expo-audio", { "microphonePermission": "Livoriyo uses the microphone only while you record your own voice for your companion." }],
+      ["expo-speech-recognition", { "microphonePermission": "Livoriyo uses the microphone only while you have turned on hands-free or speak mode, so you can talk with your companion.", "speechRecognitionPermission": "Livoriyo uses speech recognition only when you ask to talk with your companion." }],
       ["expo-notifications", { "defaultChannel": "reminders" }],
       ["expo-build-properties", { "android": { "usesCleartextTraffic": true }, "ios": {} }]
     ]

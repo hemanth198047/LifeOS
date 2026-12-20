@@ -1,2 +1,2 @@
 @echo off
-call "%~dp0lifeos.cmd" up %*
+call "%~dp0livoriyo.cmd" up %*

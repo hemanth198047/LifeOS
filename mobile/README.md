@@ -1,6 +1,6 @@
-# LifeOS mobile
+# Livoriyo mobile
 
-Expo (React Native) app. **Independent**: all data lives in a local SQLite database and the app works with no server. **Optional sync** with your LifeOS server keeps the phone and the web app in step (Settings and sync).
+Expo (React Native) app. **Independent**: all data lives in a local SQLite database and the app works with no server. **Optional sync** with your Livoriyo server keeps the phone and the web app in step (Settings and sync).
 
 ## Run
 ```

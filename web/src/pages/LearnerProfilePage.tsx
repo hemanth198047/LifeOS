@@ -22,7 +22,7 @@ export function LearnerProfilePage() {
   return (
     <Stack maw={860}>
       <Title order={2}>Learner profile</Title>
-      <Text c="dimmed">Tell LifeOS what and how you study so plans and explanations fit you. Every field is optional. This stays in your account, is never used for advertising, and you can delete it any time.</Text>
+      <Text c="dimmed">Tell Livoriyo what and how you study so plans and explanations fit you. Every field is optional. This stays in your account, is never used for advertising, and you can delete it any time.</Text>
       <Alert color="gray">Nothing here labels you as strong or weak. Later updates will use it to suggest what to practise next.</Alert>
       <form onSubmit={form.onSubmit((x) => save.mutate({ ...x, weekly_study_minutes: x.weekly_study_minutes ?? null }))}>
         <Stack>

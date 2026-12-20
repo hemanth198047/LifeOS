@@ -138,7 +138,7 @@ export function CurriculumPage() {
 
       {d && (
         <>
-          {!d.verified && <Alert color="gray" title="Not checked against an official syllabus">{d.builtin ? 'This starter was written by the LifeOS authors and has not been reviewed by a teacher.' : 'Imported outlines are unverified.'} Treat it as a study map, and compare it with your real syllabus.</Alert>}
+          {!d.verified && <Alert color="gray" title="Not checked against an official syllabus">{d.builtin ? 'This starter was written by the Livoriyo authors and has not been reviewed by a teacher.' : 'Imported outlines are unverified.'} Treat it as a study map, and compare it with your real syllabus.</Alert>}
           <Group>
             <Button leftSection={<IconPlayerPlay size={16} />} onClick={() => setRun({ title: 'Find where to start', load: () => api(`/me/curricula/${d.id}/diagnostic`, 'POST'), diagId: undefined })} data-testid="diag">Find where to start</Button>
             <Button variant="light" leftSection={<IconCopy size={16} />} onClick={() => copy.mutate()}>Copy to edit</Button>

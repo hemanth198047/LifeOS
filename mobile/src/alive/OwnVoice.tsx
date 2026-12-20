@@ -22,7 +22,7 @@ export function OwnVoice({ onTest, onChanged }: { onTest: () => void; onChanged:
 
   async function begin() { setErr(null); try { const c = await o.send<any>('GET', '/me/companion/voice/consent'); setConsent(c); setAgreed(false); setPhase('idle'); setUri(null); } catch (e: any) { setErr(e?.message ?? 'Failed'); } }
   async function start() {
-    setErr(null); const perm = await requestRecordingPermissionsAsync(); if (!perm.granted) { setErr('Microphone permission is off. Turn it on in the phone settings for LifeOS.'); return; }
+    setErr(null); const perm = await requestRecordingPermissionsAsync(); if (!perm.granted) { setErr('Microphone permission is off. Turn it on in the phone settings for Livoriyo.'); return; }
     try { await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true }); await rec.prepareToRecordAsync(); rec.record(); t0.current = Date.now(); setSecs(0); setPhase('recording');
       tick.current = setInterval(() => { const n = (Date.now() - t0.current) / 1000; setSecs(Math.floor(n)); if (n >= MAX) void stop(true); }, 250); } catch { setErr('The microphone could not start.'); }
   }
@@ -54,7 +54,7 @@ export function OwnVoice({ onTest, onChanged }: { onTest: () => void; onChanged:
       </View>}
       {!consent && !st.has_sample && <Button mode="contained" onPress={begin}>Record my voice</Button>}
       {consent && <Card><Card.Content style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Checkbox status={agreed ? 'checked' : 'unchecked'} onPress={() => setAgreed(!agreed)} /><Text style={{ flex: 1 }} onPress={() => setAgreed(!agreed)}>This is my own voice and I am an adult. I agree to let LifeOS keep and copy it for my companion.</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Checkbox status={agreed ? 'checked' : 'unchecked'} onPress={() => setAgreed(!agreed)} /><Text style={{ flex: 1 }} onPress={() => setAgreed(!agreed)}>This is my own voice and I am an adult. I agree to let Livoriyo keep and copy it for my companion.</Text></View>
         <Text>Read this aloud, then keep talking naturally (about {MIN}–{MAX} seconds in total):</Text>
         <Text variant="titleMedium" accessibilityLabel="Sentence to read">{consent.phrase}</Text>
         {phase === 'idle' && <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" disabled={!agreed} onPress={start}>Start recording</Button><Button onPress={() => setConsent(null)}>Cancel</Button></View>}

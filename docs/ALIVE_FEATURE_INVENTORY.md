@@ -1,4 +1,4 @@
-# ALIVE Feature Inventory (audit of existing LifeOS vs ALIVE spec)
+# ALIVE Feature Inventory (audit of existing Livoriyo vs ALIVE spec)
 
 Audit date: 2026-12-19. Existing facts come from the code; "Gap" means nothing exists yet. Build on the existing items; never duplicate them.
 

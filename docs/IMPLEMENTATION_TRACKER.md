@@ -28,7 +28,7 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | P1-07 | CI workflow | Verified | green on GitHub |
 | P1-08 | Competitor research + master feature inventory (§4) | In Progress | Batch 1: 8 of ~80 products researched (Todoist, TickTick, Motion, Sunsama, Reclaim, Obsidian, Habitica, Day One); 42 inventory rows; remaining queue listed in `docs/COMPETITOR_RESEARCH.md` |
 | P1-09 | PRD, system architecture, ERD, UX design system, AI architecture docs (§4 list) | Discovered | |
-| P1-10 | Trademark/domain check for "LifeOS" before commercial branding | Discovered | needs user involvement; "LifeOS" is a generic name, likely contested |
+| P1-10 | Trademark/domain check for "Livoriyo" before commercial branding | Discovered | needs user involvement; "Livoriyo" is a generic name, likely contested |
 
 ## Batch B1 items (coding-first; nothing is Tested/Verified until test phase)
 | ID | Item | Status | Notes |

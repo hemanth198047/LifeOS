@@ -3,9 +3,9 @@
 | ID | Severity | Issue | Action |
 |---|---|---|---|
 | KI-001 | **High (security)** | A GitHub PAT was pasted in chat in plain text. | User: revoke it at github.com/settings/tokens and create a new fine-grained token scoped to this repo only (Contents: read/write) for future sessions. |
-| KI-002 | Resolved | Compose stack + `./lifeos up` + Flyway V1 against real Postgres now verified on Linux by CI (run 50452341446 green: app, API and schema v1 checked). | macOS/Windows paths still unverified (see KI-003). |
-| KI-003 | Low | `lifeos.ps1` untested (no PowerShell in sandbox). | Verify on Windows or via CI windows runner (add later). |
-| KI-004 | Info | "LifeOS" name may collide with existing trademarks. | Trademark/domain search before commercial launch (spec §2). |
+| KI-002 | Resolved | Compose stack + `./livoriyo up` + Flyway V1 against real Postgres now verified on Linux by CI (run 50452341446 green: app, API and schema v1 checked). | macOS/Windows paths still unverified (see KI-003). |
+| KI-003 | Low | `livoriyo.ps1` untested (no PowerShell in sandbox). | Verify on Windows or via CI windows runner (add later). |
+| KI-004 | Info | "Livoriyo" name may collide with existing trademarks. | Trademark/domain search before commercial launch (spec §2). |
 | KI-005 | Medium | Web stores JWT access+refresh tokens in localStorage (XSS-exposed). | Before launch (B9): move refresh token to httpOnly SameSite cookie with CSRF handling, keep access token in memory; add CSP headers in nginx. |
 | KI-006 | Low | No login rate limiting or email verification/password reset yet (spec §45, §50). | Planned B9 (rate limit) and with email service in B2/B3. |
 | KI-007 | Low | Main web bundle is ~0.9 MB minified (278 kB gzip) after route-level lazy loading; vendor chunk splitting still to do. | B9 performance pass. |
@@ -65,7 +65,7 @@
 - **KI-053 (A7 integrity):** games are practice, not assessment. Memory and Hanoi results are checked by replaying submitted moves, but the layout is visible to the browser, so a determined user can cheat; the daily puzzle is identical for everyone by design. Game time is measured server-side from start to finish (max 20 minutes per game) and counts only finished games.
 - **KI-054 (A7 limits):** the daily game limit is self-set (minors capped at 90 minutes); a guardian-controlled limit arrives in A11. Game-on/off exists in the API but has no settings UI.
 - **KI-055 (A7 custom games):** AI-drafted custom games are validated for structure only, not for factual accuracy. Mobile has no games UI (A12).
-- **KI-056 (A8 scores):** scores come only from activity recorded in LifeOS (tasks, focus, habits, plans). Missing records look like inactivity, so "insufficient data" appears below small thresholds. The formulas (documented in-app) are heuristics, not validated measures. Balance uses 180/360 focus-minute caps as a rule of thumb.
+- **KI-056 (A8 scores):** scores come only from activity recorded in Livoriyo (tasks, focus, habits, plans). Missing records look like inactivity, so "insufficient data" appears below small thresholds. The formulas (documented in-app) are heuristics, not validated measures. Balance uses 180/360 focus-minute caps as a rule of thumb.
 - **KI-057 (A8 nudges):** nudges and tips are pulled when the Today page loads. There is no push, email or SMS delivery. Quiet hours reuse the companion profile.
 - **KI-058 (A8 scope gaps):** not built: cooperative challenges, skill-tree visuals, quotes. Resilience frames are fixed templates, not therapy; crisis detection is English regex (see KI-040). Mobile has no Insights UI (A12).
 - **KI-059 (A9 sources unverified live):** the Crossref, Open Library, Europe PMC, arXiv and OpenAlex adapters were written from their documented response shapes and tested only against `scripts/fake_sources.py`. Real responses, rate limits and terms have not been exercised from the sandbox. Set `LIFEOS_RESOURCES_*` env vars to point at other hosts. OpenAlex needs `LIFEOS_RESOURCES_OPENALEX_KEY`.

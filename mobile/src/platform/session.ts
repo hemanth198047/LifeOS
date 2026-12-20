@@ -22,7 +22,7 @@ export class Session implements Api {
   }
   async signOut() { try { if (this.refresh) await this.raw('POST', '/auth/logout', { refreshToken: this.refresh }, false); } catch { /* offline sign-out is fine */ } this.access = this.refresh = null; await this.secrets.del('access'); await this.secrets.del('refresh'); await this.store.kvDel('email'); this.email = ''; }
 
-  async serverInfo(url: string) { const r = await fetch(Session.normalize(url) + '/api/v1/system/info'); if (!r.ok) throw new ApiError(r.status, 'Not a LifeOS server'); return r.json(); }
+  async serverInfo(url: string) { const r = await fetch(Session.normalize(url) + '/api/v1/system/info'); if (!r.ok) throw new ApiError(r.status, 'Not a Livoriyo server'); return r.json(); }
 
   private async raw(method: string, path: string, body?: any, auth = true): Promise<any> {
     let res: Response;

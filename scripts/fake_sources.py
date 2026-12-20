@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fake research sources for testing LifeOS resource discovery offline. Usage: fake_sources.py PORT"""
+"""Fake research sources for testing Livoriyo resource discovery offline. Usage: fake_sources.py PORT"""
 import json, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs

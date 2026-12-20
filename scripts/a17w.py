@@ -16,7 +16,7 @@ window.__plays=0;const A=window.Audio;window.Audio=function(u){const a=new A(u);
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--autoplay-policy=no-user-gesture-required"])
     ctx=b.new_context(); ctx.add_init_script(STUB); pg=ctx.new_page(); pg.goto(BASE); pg.get_by_label("Email").fill(em); pg.locator("input[type=password]").first.fill("correct-horse-battery"); pg.get_by_role("button",name=re.compile("Sign in|Log in")).first.click(); pg.wait_for_selector("text=Good",timeout=15000)
-    pg.goto(BASE+"/companion"); pg.get_by_role("tab",name="Settings").click(); pg.get_by_role("button",name="Record my voice").click(); pg.wait_for_selector("text=my own voice and I agree to let LifeOS copy it")
+    pg.goto(BASE+"/companion"); pg.get_by_role("tab",name="Settings").click(); pg.get_by_role("button",name="Record my voice").click(); pg.wait_for_selector("text=my own voice and I agree to let Livoriyo copy it")
     start=pg.get_by_role("button",name="Start recording"); check("start disabled until consent ticked", start.is_disabled())
     pg.get_by_label(re.compile("This is my own voice and I am an adult")).check(); start.click(); pg.wait_for_selector("text=Recording")
     stop=pg.get_by_role("button",name=re.compile("Keep going")); check("cannot stop before the minimum length", stop.count()==1 and stop.is_disabled())

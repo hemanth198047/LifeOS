@@ -23,7 +23,7 @@ export const THEMES: Record<ThemeId, { label: string; primary: string; darkPrima
   creative: { label: 'Creative Studio', primary: '#BE185D', darkPrimary: '#F9A8D4', accent: '#9333EA', blurb: 'Expressive and bright' },
   scholar: { label: 'Scholar', primary: '#1D4ED8', darkPrimary: '#93C5FD', accent: '#4F46E5', blurb: 'Focused and studious' },
   calm: { label: 'Calm', primary: '#0F766E', darkPrimary: '#5EEAD4', accent: '#0891B2', blurb: 'Quiet and soft' },
-  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', accent: '#7C3AED', blurb: 'The classic LifeOS look' },
+  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', accent: '#7C3AED', blurb: 'The classic Livoriyo look' },
   minimalist: { label: 'Minimalist', primary: '#374151', darkPrimary: '#D1D5DB', accent: '#6B7280', blurb: 'Plain and distraction-free' },
 };
 export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {

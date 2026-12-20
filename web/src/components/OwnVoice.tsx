@@ -72,7 +72,7 @@ export function OwnVoice({ p, onTest, onChanged }: { p: any; onTest: () => void;
       {!canRecord && <Text size="xs" c="dimmed">This browser cannot record audio.</Text>}
       {consent && (
         <Stack gap="xs" p="sm" style={{ border: '1px solid var(--mantine-color-default-border)', borderRadius: 8 }}>
-          <Checkbox checked={agreed} onChange={(e) => setAgreed(e.currentTarget.checked)} label="This is my own voice and I am an adult. I agree to let LifeOS keep and copy it for my companion." />
+          <Checkbox checked={agreed} onChange={(e) => setAgreed(e.currentTarget.checked)} label="This is my own voice and I am an adult. I agree to let Livoriyo keep and copy it for my companion." />
           <Text size="sm">When you are ready, read this aloud, then keep talking naturally for a few more seconds (about {MIN}–{MAX} seconds in total):</Text>
           <Text fw={600} size="lg" aria-label="Sentence to read">{consent.phrase}</Text>
           {rec === 'idle' && <Group><Button size="xs" disabled={!agreed} onClick={start}>Start recording</Button><Button size="xs" variant="subtle" onClick={() => setConsent(null)}>Cancel</Button></Group>}

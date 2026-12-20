@@ -4,12 +4,12 @@
 
 | Action | Linux / macOS / WSL / Git Bash | Windows |
 |---|---|---|
-| Start all (db + backend + web) | `./lifeos up` | `lifeos.cmd up` |
-| Stop all (data kept) | `./lifeos down` | `lifeos.cmd down` |
-| Status / logs | `./lifeos status` · `./lifeos logs [svc]` | `lifeos.cmd status` · `lifeos.cmd logs` |
-| Check prerequisites | `./lifeos doctor` | `lifeos.cmd doctor` |
-| Run backend tests | `./lifeos test` | `lifeos.cmd test` |
-| Wipe everything incl. data | `./lifeos reset` | `lifeos.cmd reset` |
+| Start all (db + backend + web) | `./livoriyo up` | `livoriyo.cmd up` |
+| Stop all (data kept) | `./livoriyo down` | `livoriyo.cmd down` |
+| Status / logs | `./livoriyo status` · `./livoriyo logs [svc]` | `livoriyo.cmd status` · `livoriyo.cmd logs` |
+| Check prerequisites | `./livoriyo doctor` | `livoriyo.cmd doctor` |
+| Run backend tests | `./livoriyo test` | `livoriyo.cmd test` |
+| Wipe everything incl. data | `./livoriyo reset` | `livoriyo.cmd reset` |
 
 Shortcuts: `./start.sh` / `./stop.sh` (Linux/macOS) and `start.cmd` / `stop.cmd` (Windows, double-clickable) call the same CLI.
 
@@ -26,4 +26,4 @@ Future services (Redis, object storage, Ollama, etc.) are added to the same comp
 `cd backend && mvn spring-boot:run` (needs a Postgres, env `DB_URL/DB_USER/DB_PASSWORD`) · `cd web && npm install && npm run dev` (proxies `/api` to :8080).
 
 ## Verification status
-See `docs/state/KNOWN_ISSUES.md`: the compose stack and `lifeos.ps1` have not yet been executed end-to-end (authoring sandbox has no Docker daemon / PowerShell). CI (`.github/workflows/ci.yml`) builds backend + web and runs the full compose stack with a health check on every push, which will provide the first real verification.
+See `docs/state/KNOWN_ISSUES.md`: the compose stack and `livoriyo.ps1` have not yet been executed end-to-end (authoring sandbox has no Docker daemon / PowerShell). CI (`.github/workflows/ci.yml`) builds backend + web and runs the full compose stack with a health check on every push, which will provide the first real verification.

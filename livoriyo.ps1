@@ -1,4 +1,4 @@
-# LifeOS lifecycle CLI for Windows PowerShell (also works with PowerShell 7 on any OS).
+# Livoriyo lifecycle CLI for Windows PowerShell (also works with PowerShell 7 on any OS).
 # Only prerequisite: Docker Desktop with Compose v2.
 param([Parameter(Position=0)][string]$Cmd = 'help', [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
 $ErrorActionPreference = 'Stop'
@@ -29,15 +29,15 @@ function EnvVal($k, $d) {
 switch ($Cmd) {
   { $_ -in 'up','start' } {
     Doctor; EnsureEnv
-    Write-Host 'Building and starting LifeOS...' -ForegroundColor Cyan
+    Write-Host 'Building and starting Livoriyo...' -ForegroundColor Cyan
     docker compose up -d --build --wait --wait-timeout 600 @Rest
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host 'LifeOS is running:' -ForegroundColor Green
+    Write-Host 'Livoriyo is running:' -ForegroundColor Green
     Write-Host "  App:  http://localhost:$(EnvVal 'WEB_PORT' 8088)"
     Write-Host "  API:  http://localhost:$(EnvVal 'BACKEND_PORT' 8080)/api/v1/system/info"
-    Write-Host '  Stop: .\lifeos.cmd down'
+    Write-Host '  Stop: .\livoriyo.cmd down'
   }
-  { $_ -in 'down','stop' } { Doctor; docker compose down @Rest; Write-Host "LifeOS stopped (data kept). Use 'reset' to delete data." -ForegroundColor Green }
+  { $_ -in 'down','stop' } { Doctor; docker compose down @Rest; Write-Host "Livoriyo stopped (data kept). Use 'reset' to delete data." -ForegroundColor Green }
   'restart' { & $PSCommandPath down; & $PSCommandPath up }
   { $_ -in 'status','ps' } { Doctor; docker compose ps }
   'logs' { Doctor; docker compose logs -f --tail=100 @Rest }
@@ -45,13 +45,13 @@ switch ($Cmd) {
   'test' { Doctor; docker run --rm -v "${PWD}/backend:/src" -w /src maven:3.9-eclipse-temurin-21 mvn -B -q test; Write-Host 'Backend tests passed' -ForegroundColor Green }
   'reset' {
     Doctor
-    $a = Read-Host "This DELETES all LifeOS data (database volume). Type 'delete' to continue"
+    $a = Read-Host "This DELETES all Livoriyo data (database volume). Type 'delete' to continue"
     if ($a -ne 'delete') { Write-Host 'Aborted.'; exit 1 }
     docker compose down -v; Write-Host 'All containers and data removed.' -ForegroundColor Green
   }
   default {
     Write-Host @'
-Usage: .\lifeos.cmd <command>
+Usage: .\livoriyo.cmd <command>
   up | down | restart | status | logs [service] | test | doctor | reset
 '@
   }

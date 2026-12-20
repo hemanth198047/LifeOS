@@ -1,9 +1,9 @@
-# LifeOS — Project Memory for Claude
+# Livoriyo — Project Memory for Claude
 
 > Entry point for every new chat. If the user says **"refer yourself the state from the repo"**, follow "Session start protocol" below.
 
 ## What this is
-LifeOS: AI-powered Personal Life Operating System (web/PWA + mobile). The full 100-section specification is the **source of truth**: [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md) (integrity hash in `docs/MASTER_PROMPT.sha256`). Never edit it without the user's explicit request. Read the relevant sections from it on demand (use `grep -n '^## '` for the section index) instead of loading all 3,900 lines.
+Livoriyo: AI-powered Personal Life Operating System (web/PWA + mobile). The full 100-section specification is the **source of truth**: [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md) (integrity hash in `docs/MASTER_PROMPT.sha256`). Never edit it without the user's explicit request. Read the relevant sections from it on demand (use `grep -n '^## '` for the section index) instead of loading all 3,900 lines.
 
 ## Active enhancement: ALIVE (added 2026-12-19)
 A second specification, [`docs/ALIVE_MASTER_PROMPT.md`](docs/ALIVE_MASTER_PROMPT.md) (hash in `docs/ALIVE_MASTER_PROMPT.sha256`), adds a living voice-enabled AI companion, adaptive learning and timetables, educational games, group study, productivity scales, resource discovery and age-adaptive/child-safe experience. It is **additive**: never rebuild or duplicate existing modules. Status and batch plan: [`docs/ALIVE_IMPLEMENTATION_TRACKER.md`](docs/ALIVE_IMPLEMENTATION_TRACKER.md) (batches A0 to A12); scenarios: `docs/ALIVE_TEST_COVERAGE_MATRIX.md`. If the user says "continue ALIVE" or "next batch" after B11, take the first non-complete A-batch. Read only the spec sections listed for that batch. Child-safety rules (spec §58) ship with the first feature that needs them. Same standing rules apply (code first, test at the end, push to `main`, honest status, reuse libraries).
@@ -14,25 +14,25 @@ Act as a professional technical project manager + engineering team: track everyt
 ## Session start protocol
 1. `git pull origin main`.
 2. Read `docs/state/PROJECT_STATE.md` (current status + next actions) — then `docs/state/SESSION_LOG.md` (last entry only), `docs/IMPLEMENTATION_TRACKER.md`, `docs/state/KNOWN_ISSUES.md`.
-3. Read only the master-prompt sections the next task needs (`docs/MASTER_PROMPT.md` for core LifeOS, `docs/ALIVE_MASTER_PROMPT.md` for ALIVE; the tracker for the active initiative lists which sections each batch needs).
+3. Read only the master-prompt sections the next task needs (`docs/MASTER_PROMPT.md` for core Livoriyo, `docs/ALIVE_MASTER_PROMPT.md` for ALIVE; the tracker for the active initiative lists which sections each batch needs).
 4. Do the next incomplete item. Small, testable increments. Avoid redoing finished work.
 
 ## Session end protocol (mandatory)
-1. Run relevant tests/builds (`./lifeos test` where applicable).
+1. Run relevant tests/builds (`./livoriyo test` where applicable).
 2. Update `docs/IMPLEMENTATION_TRACKER.md`, `docs/state/PROJECT_STATE.md`, append to `docs/state/SESSION_LOG.md`, add ADRs to `docs/state/DECISIONS.md`, update `docs/state/KNOWN_ISSUES.md`.
 3. Commit and **push to `main`** (user requirement: always push when changes are done).
 4. Never mark Implemented as Verified. Never inflate completion numbers.
 
 ## Run the app (one command, any OS with Docker)
-- Linux/macOS/Git-Bash: `./lifeos up` · `./lifeos down` · `./lifeos status|logs|doctor|reset|test`
-- Windows: `lifeos.cmd up` (or `.\lifeos.ps1 up`)
+- Linux/macOS/Git-Bash: `./livoriyo up` · `./livoriyo down` · `./livoriyo status|logs|doctor|reset|test`
+- Windows: `livoriyo.cmd up` (or `.\livoriyo.ps1 up`)
 - Details: `docs/INFRASTRUCTURE.md`.
 
 ## Repo map
 - `backend/` Spring Boot 3 (Java 21), Flyway, PostgreSQL (pgvector image). Modular monolith.
 - `web/` React + TypeScript + Vite PWA (served by nginx in Docker, proxies `/api`).
 - `mobile/` (planned, Phase 8) React Native/Expo.
-- `lifeos`, `lifeos.cmd`, `lifeos.ps1`, `scripts/` cross-platform lifecycle tooling. `docker-compose.yml`, `.env.example`.
+- `livoriyo`, `livoriyo.cmd`, `livoriyo.ps1`, `scripts/` cross-platform lifecycle tooling. `docker-compose.yml`, `.env.example`.
 - `docs/` requirements, architecture, trackers; `docs/state/` persistent project state.
 
 ## Standing rules (from the user)

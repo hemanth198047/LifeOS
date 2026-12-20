@@ -1,6 +1,6 @@
 # Animated avatar characters: how to make them
 
-LifeOS can show a character as two short looping video clips: **idle** (always playing) and **talk** (faded in while the companion speaks). The app ships **no** character clips; you make them. Nothing changes on screen until you add some.
+Livoriyo can show a character as two short looping video clips: **idle** (always playing) and **talk** (faded in while the companion speaks). The app ships **no** character clips; you make them. Nothing changes on screen until you add some.
 
 ## Steps
 1. **Still portrait** with an image tool (Bing Image Creator, Leonardo, Ideogram, or any you like). Use the prompts below.

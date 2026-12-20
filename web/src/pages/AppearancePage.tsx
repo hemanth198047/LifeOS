@@ -18,7 +18,7 @@ export function AppearancePage() {
   return (
     <Stack maw={860}>
       <Title order={2}>Appearance and experience</Title>
-      <Text c="dimmed">Pick how LifeOS looks and feels. Your age group does not limit what you can do; a style is just a starting point and you can change any part of it.</Text>
+      <Text c="dimmed">Pick how Livoriyo looks and feels. Your age group does not limit what you can do; a style is just a starting point and you can change any part of it.</Text>
 
       <Card withBorder><Stack gap="sm">
         <Title order={4}>Experience</Title>

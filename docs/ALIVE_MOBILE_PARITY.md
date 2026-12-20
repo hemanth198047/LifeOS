@@ -2,7 +2,7 @@
 
 Status words: **Implemented** = code written, type-checked, bundled with Metro, and the server calls it makes pass `mobile/test/alive-contract.test.ts` against a live backend. **Not run on a device or emulator** (KI-069). Nothing here is Tested or Verified in the ALIVE sense.
 
-All ALIVE screens need a connection to the LifeOS server (they use `src/online.tsx`). The offline core (tasks, notes, goals, habits, inbox, people, places) is unchanged.
+All ALIVE screens need a connection to the Livoriyo server (they use `src/online.tsx`). The offline core (tasks, notes, goals, habits, inbox, people, places) is unchanged.
 
 | Web page / component | Phone screen (file) | What is the same | Known differences |
 |---|---|---|---|

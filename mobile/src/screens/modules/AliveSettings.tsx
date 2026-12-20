@@ -21,7 +21,7 @@ export function AppearanceScreen() {
   return (
     <OnlineScreen title="Appearance and experience">
       <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>{banner}
-      <Text style={{ margin: 12 }}>Pick how LifeOS looks and feels. Your age group does not limit what you can do; a style is just a starting point.</Text>
+      <Text style={{ margin: 12 }}>Pick how Livoriyo looks and feels. Your age group does not limit what you can do; a style is just a starting point.</Text>
       <Section title="Style">
         <RadioButton.Group value={prefs.experience_mode} onValueChange={changeMode}>
           {Object.entries(MODES).map(([v, m]) => <RadioButton.Item key={v} value={v} label={`${m.label}\n${m.blurb}`} />)}
@@ -80,7 +80,7 @@ export function LearnerProfileScreen() {
   const del = () => Alert.alert('Delete profile', 'Delete your learner profile? This removes everything on this page and cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { const r = await act('DELETE', '/me/learner-profile', undefined, 'Learner profile deleted'); if (r) { setF({}); setTags({}); } } }]);
   return (
     <OnlineScreen title="Learner profile">{banner}
-      <Text style={{ margin: 12 }}>Tell LifeOS what and how you study so plans and explanations fit you. Every field is optional. This stays in your account, is never used for advertising, and you can delete it any time. Nothing here labels you as strong or weak.</Text>
+      <Text style={{ margin: 12 }}>Tell Livoriyo what and how you study so plans and explanations fit you. Every field is optional. This stays in your account, is never used for advertising, and you can delete it any time. Nothing here labels you as strong or weak.</Text>
       <Section title="School or course">
         <Text variant="titleSmall">Board or system</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{BOARDS.map((b) => <Chip key={b} selected={f.board === b} onPress={() => setF({ ...f, board: f.board === b ? '' : b })}>{b}</Chip>)}</View>
         {txt('country', 'Country')}{txt('grade', 'Grade or year', 'e.g. 8')}{txt('standard', 'Standard / level')}{txt('class_name', 'Class or section')}{txt('academic_year', 'Academic year', '2026-27')}{txt('curriculum', 'Curriculum or syllabus', 'e.g. NCERT')}{tg('subjects', 'Subjects')}

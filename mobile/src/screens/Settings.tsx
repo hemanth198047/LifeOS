@@ -29,7 +29,7 @@ export function SettingsScreen({ navigation }: any) {
     <View style={{ flex: 1 }}>
       <Appbar.Header><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Settings and sync" /></Appbar.Header>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
-        <Text variant="titleMedium">Sync with your LifeOS server</Text>
+        <Text variant="titleMedium">Sync with your Livoriyo server</Text>
         <Text variant="bodySmall" style={{ marginBottom: 8 }}>The app works fully without a server. Connect one to keep this phone and the web app in step.</Text>
         {signedIn ? (<>
           <List.Item title={session.email} description={session.serverUrl} left={(p) => <List.Icon {...p} icon="cloud-check-outline" />} />

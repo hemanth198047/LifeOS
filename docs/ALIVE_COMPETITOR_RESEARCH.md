@@ -3,7 +3,7 @@
 Research date: 2026-12-19 (A0, round 1). Legend: **V** = checked on a live source during A0; **Q** = queued, not yet researched (do not rely on it). Proprietary designs, characters, code and content are never copied; we take ideas only.
 
 ## Round 1: verified findings
-| Product | Finding (V) | Opportunity / lesson for LifeOS |
+| Product | Finding (V) | Opportunity / lesson for Livoriyo |
 |---|---|---|
 | Khanmigo (Khan Academy) | Socratic AI tutor that guides rather than gives answers; free for teachers (US and some partner countries), about $4/month or $44/year for learners and parents; learner accounts reported US-only; tied to Khan content | Hint ladder (spec §18) is proven pedagogy; we cannot match a curated content library, so link to open resources (spec §45) and keep AI optional |
 | Duolingo Max | AI Roleplay and Video Call with an animated AI character (Lily) are the paid differentiators; Explain My Answer became free for all in Jan 2026; characters send notifications and call the learner | Explain-my-answer on every wrong answer is table stakes (put it in the free tier); animated voiced character is the "alive" benchmark. Avoid the pushy notification pattern (spec §59) |

@@ -76,7 +76,7 @@ export function CompanionDock({ route }: { route?: string }) {
             <IconButton icon="send" mode="contained" accessibilityLabel="Send" disabled={!text.trim() || busy} onPress={() => void send(text)} />
           </View>
           {canTalk ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}><Switch value={hands} onValueChange={(v) => { setHands(v); noSpeech.current = 0; setErr(null); }} accessibilityLabel="Hands-free conversation" /><Text variant="bodySmall" style={{ flex: 1 }}>Hands-free conversation (microphone stays on between replies until you turn this off)</Text></View>
-            : <Text variant="bodySmall" style={{ marginTop: 4 }}>{!p.voice_input_allowed ? 'Voice input is off for this account.' : !p.stt_enabled ? 'Turn on the microphone in Companion settings to talk out loud.' : 'Talking out loud needs the full LifeOS app. Here, use your keyboard\'s microphone key.'}</Text>}
+            : <Text variant="bodySmall" style={{ marginTop: 4 }}>{!p.voice_input_allowed ? 'Voice input is off for this account.' : !p.stt_enabled ? 'Turn on the microphone in Companion settings to talk out loud.' : 'Talking out loud needs the full Livoriyo app. Here, use your keyboard\'s microphone key.'}</Text>}
         </Surface>
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }} pointerEvents="box-none">

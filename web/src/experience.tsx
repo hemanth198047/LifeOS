@@ -20,7 +20,7 @@ export const THEMES: Record<ThemeId, { label: string; color: string; shade: numb
   creative: { label: 'Creative Studio', color: 'pink', shade: 7, blurb: 'Expressive and bright' },
   scholar: { label: 'Scholar', color: 'blue', shade: 8, blurb: 'Focused and studious' },
   calm: { label: 'Calm', color: 'teal', shade: 7, blurb: 'Quiet and soft' },
-  professional: { label: 'Professional', color: 'indigo', shade: 6, blurb: 'Bright and polished (the LifeOS look)' },
+  professional: { label: 'Professional', color: 'indigo', shade: 6, blurb: 'Bright and polished (the Livoriyo look)' },
   minimalist: { label: 'Minimalist', color: 'dark', shade: 7, blurb: 'Plain and distraction-free' },
 };
 export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LifeOS lifecycle CLI (Linux, macOS, WSL, Git Bash). Only prerequisite: Docker with Compose v2.
+# Livoriyo lifecycle CLI (Linux, macOS, WSL, Git Bash). Only prerequisite: Docker with Compose v2.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -40,16 +40,16 @@ cmd="${1:-help}"; shift || true
 case "$cmd" in
   up|start)
     doctor; ensure_env
-    c_info "Building and starting LifeOS (first run downloads images; later runs are fast)..."
+    c_info "Building and starting Livoriyo (first run downloads images; later runs are fast)..."
     docker compose up -d --build --wait --wait-timeout 600 "$@"
-    c_ok "LifeOS is running:"
+    c_ok "Livoriyo is running:"
     echo "  App:      http://localhost:$(port WEB_PORT || echo 8088)"
     echo "  API:      http://localhost:$(port BACKEND_PORT || echo 8080)/api/v1/system/info"
     if grep -qE "^DOMAIN=." .env 2>/dev/null; then echo "  Public:   https://$(port DOMAIN)"; fi
-    echo "  Stop:     ./lifeos down"
+    echo "  Stop:     ./livoriyo down"
     ;;
   down|stop)
-    doctor; docker compose down "$@"; c_ok "LifeOS stopped (data kept). Use './lifeos reset' to delete data." ;;
+    doctor; docker compose down "$@"; c_ok "Livoriyo stopped (data kept). Use './livoriyo reset' to delete data." ;;
   restart) "$0" down; "$0" up ;;
   status|ps) doctor; docker compose ps ;;
   logs) doctor; docker compose logs -f --tail=100 "$@" ;;
@@ -60,12 +60,12 @@ case "$cmd" in
     c_ok "Backend tests passed" ;;
   reset)
     doctor
-    read -r -p "This DELETES all LifeOS data (database volume). Type 'delete' to continue: " a
+    read -r -p "This DELETES all Livoriyo data (database volume). Type 'delete' to continue: " a
     [ "$a" = "delete" ] || { echo "Aborted."; exit 1; }
     docker compose down -v; c_ok "All containers and data removed." ;;
   *)
     cat <<USAGE
-Usage: ./lifeos <command>
+Usage: ./livoriyo <command>
   up        build + start everything (creates .env automatically)
   down      stop everything (data is kept)
   restart   down then up

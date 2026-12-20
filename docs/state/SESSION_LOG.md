@@ -1,7 +1,7 @@
 # Session Log (append newest at bottom; keep entries short)
 
 ## Session 1 — 2026-12-19
-**Done:** cloned repo; stored master prompt (`docs/MASTER_PROMPT.md` + hash); `CLAUDE.md` with start/end protocols; state docs; section-level feature coverage matrix (100 sections); Spring Boot backend skeleton (Flyway V1 with pgvector/pgcrypto, `/api/v1/system/info`); React/Vite web shell; Docker Compose stack; cross-platform CLI (`lifeos`, `lifeos.ps1`, `lifeos.cmd`, Makefile); CI workflow; infra docs.
+**Done:** cloned repo; stored master prompt (`docs/MASTER_PROMPT.md` + hash); `CLAUDE.md` with start/end protocols; state docs; section-level feature coverage matrix (100 sections); Spring Boot backend skeleton (Flyway V1 with pgvector/pgcrypto, `/api/v1/system/info`); React/Vite web shell; Docker Compose stack; cross-platform CLI (`lifeos`, `livoriyo.ps1`, `livoriyo.cmd`, Makefile); CI workflow; infra docs.
 **Verified:** backend `mvn test` + `package` OK; web `npm run build` OK; `docker compose config` OK; bash script syntax + `doctor` failure path OK.
 **Not verified:** compose runtime, Flyway against real Postgres, PowerShell script (no Docker daemon / pwsh in sandbox).
 **Decisions:** see DECISIONS.md ADR-001..004.
@@ -54,7 +54,7 @@
 ## Session 1 (cont. 9) — batches B7b, B8, B9
 **Done:** V10 (automation, admin flags); automation engine/controller; admin controller; workspace export and tasks CSV; sign-in throttle, disabled accounts, closed registration; PWA; nginx security headers/CSP; web pages Automations and Data & admin; DEPLOYMENT.md; smoke extended.
 **Verification:** local real-Postgres smoke passed; web tsc/build OK. CI to confirm.
-**Next:** user declares coding complete, then B10 test phase (manual platform checks, a11y, load, real AI provider, lifeos.ps1). Revoke the pasted GitHub token.
+**Next:** user declares coding complete, then B10 test phase (manual platform checks, a11y, load, real AI provider, livoriyo.ps1). Revoke the pasted GitHub token.
 
 ## Session 1 (cont. 10) — B10 test phase and 5W1H audit
 **Done:** audited Who/What/When/Where/Why/How coverage and closed gaps (Story on events, habits, routines, vision, savings goals; quick capture who/where/why; Today why-nudge; review and journal prompts; AI context uses links). Added browser e2e and axe scripts. Fixed five defects (see docs/TESTING.md).
@@ -166,3 +166,6 @@ Same session: deployment. Added `docker-compose.prod.yml` + `deploy/Caddyfile` (
 - Converted to 512x512 H.264, no audio, ~0.25-0.5 MB each (raw set was 85 MB): bao (baby), anika, mateo, leo, rosie. Rosie's six source clips were on a green screen; chroma-keyed to white, girl1 = idle, girl3 = talk. girl2/4/5/6 not used (angry/pouty poses suit idle badly).
 - Registered in web/public/avatars/manifest.json (first in list), so they appear in the picker, sign-in page, companion (web + phone via manifest).
 - KI-082 addendum: licence of these clips is "supplied by owner; rights to be confirmed" — repo is public. Anika/Mateo are close-up crops (hair is cut at the top); not verified on a phone or in Safari.
+
+## 2026-12-20 — Rename to Livoriyo
+See ADR-031. Text rename across web/mobile/docs/scripts, logos regenerated, CLI renamed, guide re-issued. Internal identifiers intentionally unchanged.
