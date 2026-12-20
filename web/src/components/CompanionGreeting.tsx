@@ -19,7 +19,7 @@ export function CompanionGreeting() {
   const { current } = useWorkspaces(); const { prefs } = useExperience();
   const q = useQuery({ queryKey: ['companion', 'greeting', current?.id], enabled: !!current, queryFn: () => api<Greeting>(`/workspaces/${current!.id}/companion/greeting`), staleTime: 5 * 60_000 });
   const sp = useSpeaker(); const prof = useQuery({ queryKey: ['companion', 'profile'], queryFn: () => api<any>('/me/companion'), staleTime: 60_000 }); const auto = useRef(false);
-  const vo = { voice: prof.data?.tts_voice, rate: prof.data?.tts_rate, pitch: prof.data?.tts_pitch, gender: voiceKind(prof.data), cloned: prof.data?.voice_source === 'cloned', lipSync: effectiveMotion(prefs) !== 'off' };
+  const vo = { polite: true, voice: prof.data?.tts_voice, rate: prof.data?.tts_rate, pitch: prof.data?.tts_pitch, gender: voiceKind(prof.data), cloned: prof.data?.voice_source === 'cloned', lipSync: effectiveMotion(prefs) !== 'off' };
   useEffect(() => { const g = q.data; if (g?.show && g.speak && prof.data?.tts_enabled && ttsSupported() && !auto.current) { auto.current = true; try { sp.speak(g.text, vo); } catch { /* the browser may require a click first */ } } }, [q.data, prof.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [session, setSession] = useState(false);   // dismissed in this visit (needed for 'every visit')
   const g = q.data; if (!g || !g.show || session) return null;

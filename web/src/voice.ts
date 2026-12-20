@@ -34,7 +34,7 @@ export function useVoices() {
 }
 
 import { pickVoice, pitchFor, type VoiceKind } from './voiceGender';
-export type SpeakOpts = { cloned?: boolean; voice?: string | null; rate?: number; pitch?: number; lipSync?: boolean; gender?: VoiceKind };
+export type SpeakOpts = { polite?: boolean; cloned?: boolean; voice?: string | null; rate?: number; pitch?: number; lipSync?: boolean; gender?: VoiceKind };
 /** Splits into whole sentences, grouped up to `max` characters; never cuts inside a sentence unless a single sentence is longer than `max` (then at a comma or space). */
 export function sentences(t: string, max: number): string[] {
   const out: string[] = []; let cur = '';
@@ -50,17 +50,24 @@ export function sentences(t: string, max: number): string[] {
  * referenced any more, and online voices stop after about 15 seconds. So: a stored (offline) voice is chosen whenever one exists and the whole reply is one utterance; an online voice gets whole
  * sentences spoken one after another with a keep-alive; utterances are kept referenced until they finish; and a watchdog finishes the turn if the browser never reports the end.
  */
+/** The browser has ONE speech engine shared by every component. Whoever is speaking owns it; another component must not cut that speech off (a page change, a greeting, a proactive line). */
+let engineOwner: symbol | null = null; const ownerStops = new Map<symbol, () => void>();
 export function useSpeaker() {
   const [speaking, setSpeaking] = useState(false); const [viseme, setViseme] = useState<Viseme>('closed');
   const token = useRef(0); const timer = useRef<ReturnType<typeof setInterval> | null>(null); const keep = useRef<ReturnType<typeof setInterval> | null>(null); const dog = useRef<ReturnType<typeof setTimeout> | null>(null); const live = useRef<SpeechSynthesisUtterance[]>([]);
-  const abort = useRef<AbortController | null>(null); const audio = useRef<HTMLAudioElement | null>(null); const blobUrl = useRef<string | null>(null); const self = useRef<((t: string, o?: SpeakOpts, e?: () => void) => boolean) | null>(null);
+  const me = useRef(Symbol('speaker')); const abort = useRef<AbortController | null>(null); const audio = useRef<HTMLAudioElement | null>(null); const blobUrl = useRef<string | null>(null); const self = useRef<((t: string, o?: SpeakOpts, e?: () => void) => boolean) | null>(null);
   const clear = () => { for (const r of [timer, keep]) if (r.current) { clearInterval(r.current); r.current = null; } if (dog.current) { clearTimeout(dog.current); dog.current = null; } };
-  const stop = useCallback(() => { token.current++; clear(); abort.current?.abort(); abort.current = null; if (audio.current) { audio.current.pause(); audio.current = null; } if (blobUrl.current) { URL.revokeObjectURL(blobUrl.current); blobUrl.current = null; } live.current = []; if (ttsSupported()) speechSynthesis.cancel(); setSpeaking(false); setViseme('closed'); }, []);
+  const stop = useCallback(() => { token.current++; clear(); abort.current?.abort(); abort.current = null; if (audio.current) { audio.current.pause(); audio.current = null; } if (blobUrl.current) { URL.revokeObjectURL(blobUrl.current); blobUrl.current = null; } live.current = []; if (ttsSupported() && engineOwner === me.current) { speechSynthesis.cancel(); engineOwner = null; } setSpeaking(false); setViseme('closed'); }, []);
+  useEffect(() => { const id = me.current; ownerStops.set(id, stop); return () => { ownerStops.delete(id); }; }, [stop]);
   useEffect(() => stop, [stop]);
   const speak = useCallback((text: string, o: SpeakOpts = {}, onEnd?: () => void) => {
     const clean = cleanForSpeech(text);
+    const other = engineOwner && engineOwner !== me.current ? engineOwner : null;
+    if (other && clean && o.polite) { onEnd?.(); return false; }   // a greeting or a proactive line never talks over a reply that is already being spoken
+    if (other) ownerStops.get(other)?.();                            // a real new request takes over cleanly; the other speaker resets its own state
+    const wasBusy = ttsSupported() && (speechSynthesis.speaking || speechSynthesis.pending);
     if (o.cloned && clean) {   // the user's own recorded voice: audio from the server; any failure falls back to the built-in voice so the companion is never silent
-      stop(); const my = ++token.current; setSpeaking(true);
+      stop(); engineOwner = me.current; const my = ++token.current; setSpeaking(true);
       const ctl = new AbortController(); abort.current = ctl; const to = setTimeout(() => ctl.abort(), 30000);
       const fallback = () => { if (token.current === my) self.current?.(text, { ...o, cloned: false }, onEnd); };
       (async () => {
@@ -77,11 +84,11 @@ export function useSpeaker() {
       })();
       return true;
     }
-    if (!ttsSupported() || !clean) { onEnd?.(); return false; }
-    const busy = speechSynthesis.speaking || speechSynthesis.pending; stop(); const my = ++token.current;
+    if (!ttsSupported() || !clean) { if (engineOwner === me.current) engineOwner = null; onEnd?.(); return false; }
+    const busy = wasBusy || speechSynthesis.speaking || speechSynthesis.pending; stop(); engineOwner = me.current; const my = ++token.current;
     const all = speechSynthesis.getVoices(); const voice = o.voice ? all.find((v) => v.name === o.voice) : pickVoice(all, o.gender ?? 'neutral', navigator.language || 'en-US');
     const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!voice); const offline = voice?.localService === true;   // unknown default voice is treated as online (the cautious case)
-    const pieces = offline ? sentences(clean, 900) : sentences(clean, 170); const rate = o.rate ?? 1;
+    const pieces = offline ? sentences(clean, 900) : sentences(clean, 150); const rate = o.rate ?? 1;
     let gotBoundary = false, finished = false, idx = 0; setSpeaking(true);
     const finish = () => { if (token.current !== my || finished) return; finished = true; clear(); live.current = []; setSpeaking(false); setViseme('closed'); onEnd?.(); };
     // if the browser never says it finished (it sometimes does not), end the turn after a generous estimate
@@ -96,7 +103,7 @@ export function useSpeaker() {
       u.onerror = (e) => { const er = (e as SpeechSynthesisErrorEvent).error; if (er === 'interrupted' || er === 'canceled') return; if (idx >= pieces.length) finish(); else say(pieces[idx++]); };
       speechSynthesis.speak(u);
     };
-    const go = () => { if (token.current !== my) return; say(pieces[idx++]); if (!offline) keep.current = setInterval(() => { if (speechSynthesis.speaking) { speechSynthesis.pause(); speechSynthesis.resume(); } }, 9000); };   // online voices stall after ~15 s without this
+    const go = () => { if (token.current !== my) return; say(pieces[idx++]); };   // no pause/resume keep-alive: pieces are short enough, and a pause/resume every few seconds is itself an audible hitch (and on some browsers ends the speech)
     if (busy) setTimeout(go, 80); else go();   // right after a cancel some browsers swallow the first words
     return true;
   }, [stop]);
