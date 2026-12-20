@@ -145,7 +145,7 @@ public class CompanionController {
 
     /** Allowed values for the person-style avatar. Every field is independent: nothing about skin, hair, face or clothes is tied to a label. */
     static final Map<String, List<String>> LOOK = Map.ofEntries(
-        Map.entry("skin", List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10")), Map.entry("hair_style", List.of("bald", "buzz", "short", "wavy", "long", "bob", "curly", "afro", "braids", "locs", "bun", "ponytail")),
+        Map.entry("skin", List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10")), Map.entry("hair_style", List.of("bald", "buzz", "short", "wavy", "long", "bob", "curly", "afro", "braids", "locs", "bun", "buns", "ponytail")),
         Map.entry("hair_color", List.of("black", "brown", "auburn", "blond", "gray", "white", "blue", "pink", "green")), Map.entry("head_covering", List.of("none", "headscarf", "turban", "cap")),
         Map.entry("facial_hair", List.of("none", "stubble", "mustache", "beard")), Map.entry("eyes", List.of("round", "almond", "hooded")), Map.entry("nose", List.of("small", "medium", "broad")),
         Map.entry("lips", List.of("thin", "medium", "full")), Map.entry("face", List.of("soft", "balanced", "angular")), Map.entry("glasses", List.of("none", "round", "square")),

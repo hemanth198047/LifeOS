@@ -4,6 +4,7 @@ import { Appbar, Button, Divider, HelperText, List, SegmentedButtons, Switch, Te
 import { useApp, useLive } from '../app';
 import { ensurePermission, rescheduleReminders } from '../platform/reminders';
 import { LOCAL } from '../core/store';
+import { LoginCast } from '../alive/LoginCast';
 
 export function SettingsScreen({ navigation }: any) {
   const { store, session, syncer, syncNow, syncing, signedIn, refreshAuth } = useApp();
@@ -38,6 +39,7 @@ export function SettingsScreen({ navigation }: any) {
           <Button mode="contained" icon="sync" loading={syncing} onPress={async () => { const m = await syncNow(); setErr(m); }} style={{ marginVertical: 8 }}>Sync now</Button>
           <Button onPress={signOut}>Sign out</Button>
         </>) : (<>
+          <LoginCast />
           <SegmentedButtons value={mode} onValueChange={setMode} buttons={[{ value: 'login', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} style={{ marginBottom: 8 }} />
           <TextInput label="Server address" placeholder="https://lifeos.example.com" autoCapitalize="none" autoCorrect={false} keyboardType="url" value={url} onChangeText={setUrl} />
           {mode === 'register' && <TextInput label="Your name" value={name} onChangeText={setName} style={{ marginTop: 8 }} />}

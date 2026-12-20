@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg.on("pageerror",lambda e: errs.append(str(e)))
     pg.goto(BASE); pg.get_by_text("Create an account").click(); pg.get_by_label("Your name").fill("Asha Rao"); pg.get_by_label("Email").fill(f"a13c{int(time.time())}@example.com"); pg.locator("input[type=password]").first.fill("correct-horse-battery"); pg.get_by_role("button",name=re.compile("Create")).click(); pg.wait_for_selector("text=Good",timeout=15000)
     pg.goto(BASE+"/companion"); pg.get_by_role("tab",name="Settings").click(); pg.wait_for_selector("text=Simple shapes")
-    check("16 diverse presets offered", pg.get_by_label(re.compile("^Use the look called")).count()==16)
+    check("17 diverse presets offered", pg.get_by_label(re.compile("^Use the look called")).count()==17)
     pg.get_by_label("Use the look called Sam").click(); pg.wait_for_selector("[data-testid=avatar-editor]",timeout=8000)
     check("editor shows after choosing a person", pg.get_by_test_id("avatar-editor").count()==1)
     pg.get_by_role("button",name="Skin tone 2 of 10",exact=True).click(); pg.wait_for_timeout(600); pg.get_by_role("button",name="Hair colour 7 of 9",exact=True).click(); pg.wait_for_timeout(600)

@@ -150,3 +150,6 @@ Web `Shell.tsx`: 4 top items + 6 collapsible groups (Plan & do, Learn, Life & re
 
 ## Softer look (replaces the heavy 3D look)
 User found the 3D look harsh. Web: removed coloured card top edges, chunky gradient buttons, gradient header/stripe, white-on-gradient active nav; now white cards with thin border and soft shadow, solid primary buttons, translucent header, tinted active nav item with accent bar. Phone: Card3D is a thin-border card, Backdrop is a faint tint. axe across themes and nav test still pass. Phone not seen on a device.
+
+## Illustrated, moving avatars
+User wanted a softer illustrated look (shaded skin, glossy eyes, blush, hair highlights, two-bun hair) with eyes that look left/right. `personAvatar.tsx` (web + phone copies) redrawn with gradients (uid-scoped ids); new `useIdleGaze` hook (idle looks, blinks, optional follow target; still when motion is off/reduced); head turns slightly with gaze; new hair style `buns` (backend whitelist) and preset Lila (17 presets). Sign-in page (web `LoginCast`, phone `alive/LoginCast`) shows four animated people; on web they follow the pointer. Original artwork: not copied from any reference picture. Tests: scripts/a18w.py 7/7, a13c, a14w, mobile contract pass. Phone: tsc + bundle only, not seen on a device.

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { voiceKind } from './voiceGender';
 import { View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useIdleGaze } from './useIdleGaze';
 import { buildPerson, describeLook, type Look } from './personAvatar';
 import { Button, Checkbox, IconButton, Text, useTheme } from 'react-native-paper';
 import { Card3D as Card } from './Card3D';
@@ -16,9 +17,10 @@ export type AvatarState = 'idle' | 'thinking' | 'speaking' | 'happy' | 'listenin
 export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud' | 'person';
 
 /** Companion face: the same SVG shapes as web, drawn with react-native-svg. With motion off it is a still picture. */
-export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme, look }: { look?: Look; kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
-  const fill = useTheme().colors.primary;
-  if (kind === 'person') return <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}. ${describeLook(look ?? {})}`} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}><Svg width={size} height={size} viewBox="0 0 100 100">{buildPerson({ G, P: Path, El: Ellipse, C: Circle, R: Rect }, look, state, viseme)}</Svg></View>;
+export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme, look, gaze }: { gaze?: { x: number; y: number } | null; look?: Look; kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
+  const fill = useTheme().colors.primary; const { motion: mo } = useExperience(); const uid = 'pa' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const gz = useIdleGaze(kind === 'person' && mo !== 'off' && mo !== 'reduced' && state !== 'resting', gaze, state === 'speaking' || state === 'listening');
+  if (kind === 'person') return <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}. ${describeLook(look ?? {})}`} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}><Svg width={size} height={size} viewBox="0 0 100 100">{buildPerson({ G, P: Path, El: Ellipse, C: Circle, R: Rect, Defs, LG: LinearGradient, RG: RadialGradient, Stop }, look, state, viseme, gz, uid)}</Svg></View>;
   const shape = kind === 'star' ? <Path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill={fill} />
     : kind === 'leaf' ? <Path d="M50 8C80 14 92 44 84 70 76 90 52 94 30 86 10 76 8 44 24 26 32 16 40 10 50 8z" fill={fill} />
     : kind === 'cloud' ? <Path d="M28 78a20 20 0 01-2-40 24 24 0 0146-6 22 22 0 0112 44z" fill={fill} />

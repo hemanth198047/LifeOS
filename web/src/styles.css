@@ -43,6 +43,8 @@ html[data-motion='off'] .cmp-ring { display: none; }
 html[data-theme='sunrise'] { --lo-a2: var(--mantine-color-pink-5); } html[data-theme='ocean'] { --lo-a2: var(--mantine-color-blue-5); } html[data-theme='forest'] { --lo-a2: var(--mantine-color-teal-5); }
 html[data-theme='space'] { --lo-a2: var(--mantine-color-indigo-5); } html[data-theme='adventure'] { --lo-a2: var(--mantine-color-orange-5); } html[data-theme='creative'] { --lo-a2: var(--mantine-color-grape-5); }
 html:not([data-theme='minimalist']):not([data-focus='true']) { --lo-a1: var(--mantine-primary-color-filled); --lo-line: light-dark(#e6e8ef, rgba(255,255,255,.10)); --lo-shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 16px -8px rgba(16,24,40,.10); }
+html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='light'] { background: #f7f8fc; }
+html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='dark'] { background: #14161c; }
 html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='light'] body { background: linear-gradient(180deg, color-mix(in srgb, var(--lo-a1) 5%, #f7f8fc), #f7f8fc 420px); }
 html:not([data-theme='minimalist']):not([data-focus='true'])[data-mantine-color-scheme='dark'] body { background: linear-gradient(180deg, color-mix(in srgb, var(--lo-a1) 8%, #14161c), #14161c 420px); }
 html:not([data-theme='minimalist']):not([data-focus='true']) .mantine-AppShell-main { background: transparent; }

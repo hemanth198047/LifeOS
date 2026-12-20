@@ -4,6 +4,7 @@ import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { ApiError, login, register } from '../api';
 import { Logo } from '../components/Logo';
+import { LoginCast } from '../components/LoginCast';
 
 export function AuthPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -31,6 +32,7 @@ export function AuthPage() {
 
   return (
     <Container size={420} my={80}>
+      <LoginCast />
       <Group justify="center" mb="xs"><Logo height={72} /></Group>
       <Text c="dimmed" ta="center" mb="lg">Organize Your Day. Transform Your Life.</Text>
       <Paper withBorder p="xl" radius="md">
