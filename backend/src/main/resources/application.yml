@@ -33,3 +33,6 @@ lifeos:
   storage:
     dir: ${LIFEOS_STORAGE_DIR:./data/files}
     key: ${LIFEOS_FILE_KEY:}
+  voice:
+    url: ${LIFEOS_VOICE_URL:}          # optional self-hosted voice server (see voice/README.md)
+    paid-url: ${LIFEOS_VOICE_PAID_URL:https://api.elevenlabs.io}

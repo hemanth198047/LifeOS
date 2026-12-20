@@ -31,3 +31,5 @@ Coding first in batches (`docs/DEVELOPMENT_BATCHES.md`), testing only after the 
 
 
 **Mobile (B11b, 2026-12-19):** feature parity screens for all web modules added (online-only except offline core). Next: device testing; polish KI-033.
+
+**Own voice (2026-12-20):** companion can speak in the user's own recorded voice (adults only, ADR-027). Schema is now V26. Real voice engines untested (KI-079). Optional server: `docker compose --profile voice up -d voice` (voice/README.md).

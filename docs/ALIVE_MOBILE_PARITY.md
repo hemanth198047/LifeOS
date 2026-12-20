@@ -31,3 +31,5 @@ All ALIVE screens need a connection to the LifeOS server (they use `src/online.t
 
 | `CompanionDock` (on every page) | `CompanionDock` (`src/alive/Dock.tsx`, overlay in `App.tsx`) | Same: context from the server, events, hands-free loop, AI label, focus-mode hiding. Difference: speech input needs a development/store build (KI-072); in Expo Go use the keyboard microphone key. |
 | `AvatarPicker` (Companion settings) | `AvatarPicker` (`src/alive/AvatarPicker.tsx`) | Same 16 presets and options; chips and swatches instead of dropdowns. |
+
+- Own recorded voice (ADR-027): web `components/OwnVoice.tsx` ↔ phone `alive/OwnVoice.tsx` (+ `alive/ownVoice.ts` fetches the clip). Same endpoints, same rules. Phone: not run on a device (KI-079).

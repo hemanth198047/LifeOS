@@ -1,3 +1,4 @@
+import { authedFetch } from './api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** ALIVE A3 voice. Uses the browser's own speech engines (no model download, no licence). Availability varies by browser and OS; see docs/VOICE_CAPABILITY_MATRIX.md. */
@@ -33,7 +34,7 @@ export function useVoices() {
 }
 
 import { pickVoice, pitchFor, type VoiceKind } from './voiceGender';
-export type SpeakOpts = { voice?: string | null; rate?: number; pitch?: number; lipSync?: boolean; gender?: VoiceKind };
+export type SpeakOpts = { cloned?: boolean; voice?: string | null; rate?: number; pitch?: number; lipSync?: boolean; gender?: VoiceKind };
 /** Splits into whole sentences, grouped up to `max` characters; never cuts inside a sentence unless a single sentence is longer than `max` (then at a comma or space). */
 export function sentences(t: string, max: number): string[] {
   const out: string[] = []; let cur = '';
@@ -52,11 +53,31 @@ export function sentences(t: string, max: number): string[] {
 export function useSpeaker() {
   const [speaking, setSpeaking] = useState(false); const [viseme, setViseme] = useState<Viseme>('closed');
   const token = useRef(0); const timer = useRef<ReturnType<typeof setInterval> | null>(null); const keep = useRef<ReturnType<typeof setInterval> | null>(null); const dog = useRef<ReturnType<typeof setTimeout> | null>(null); const live = useRef<SpeechSynthesisUtterance[]>([]);
+  const abort = useRef<AbortController | null>(null); const audio = useRef<HTMLAudioElement | null>(null); const blobUrl = useRef<string | null>(null); const self = useRef<((t: string, o?: SpeakOpts, e?: () => void) => boolean) | null>(null);
   const clear = () => { for (const r of [timer, keep]) if (r.current) { clearInterval(r.current); r.current = null; } if (dog.current) { clearTimeout(dog.current); dog.current = null; } };
-  const stop = useCallback(() => { token.current++; clear(); live.current = []; if (ttsSupported()) speechSynthesis.cancel(); setSpeaking(false); setViseme('closed'); }, []);
+  const stop = useCallback(() => { token.current++; clear(); abort.current?.abort(); abort.current = null; if (audio.current) { audio.current.pause(); audio.current = null; } if (blobUrl.current) { URL.revokeObjectURL(blobUrl.current); blobUrl.current = null; } live.current = []; if (ttsSupported()) speechSynthesis.cancel(); setSpeaking(false); setViseme('closed'); }, []);
   useEffect(() => stop, [stop]);
   const speak = useCallback((text: string, o: SpeakOpts = {}, onEnd?: () => void) => {
-    const clean = cleanForSpeech(text); if (!ttsSupported() || !clean) { onEnd?.(); return false; }
+    const clean = cleanForSpeech(text);
+    if (o.cloned && clean) {   // the user's own recorded voice: audio from the server; any failure falls back to the built-in voice so the companion is never silent
+      stop(); const my = ++token.current; setSpeaking(true);
+      const ctl = new AbortController(); abort.current = ctl; const to = setTimeout(() => ctl.abort(), 30000);
+      const fallback = () => { if (token.current === my) self.current?.(text, { ...o, cloned: false }, onEnd); };
+      (async () => {
+        try {
+          const r = await authedFetch('/me/companion/voice/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: clean }), signal: ctl.signal }); clearTimeout(to);
+          if (token.current !== my) return; if (r.status !== 200) return fallback();
+          const blob = await r.blob(); if (token.current !== my) return;
+          const url = URL.createObjectURL(blob); blobUrl.current = url; const a = new Audio(url); audio.current = a;
+          a.onended = () => { if (token.current !== my) return; clear(); stop(); onEnd?.(); };   // same hand-off as the end of a built-in utterance, so the hands-free loop carries on
+          a.onerror = () => fallback();
+          await a.play();
+          if (o.lipSync !== false && token.current === my) { const seq: Viseme[] = ['open', 'wide', 'round', 'closed', 'open', 'closed']; let k = 0; timer.current = setInterval(() => setViseme(seq[k++ % seq.length]), 150); }
+        } catch { clearTimeout(to); fallback(); }
+      })();
+      return true;
+    }
+    if (!ttsSupported() || !clean) { onEnd?.(); return false; }
     const busy = speechSynthesis.speaking || speechSynthesis.pending; stop(); const my = ++token.current;
     const all = speechSynthesis.getVoices(); const voice = o.voice ? all.find((v) => v.name === o.voice) : pickVoice(all, o.gender ?? 'neutral', navigator.language || 'en-US');
     const pitch = o.voice ? (o.pitch ?? 1) : pitchFor(o.gender ?? 'neutral', o.pitch ?? 1, !!voice); const offline = voice?.localService === true;   // unknown default voice is treated as online (the cautious case)
@@ -79,12 +100,13 @@ export function useSpeaker() {
     if (busy) setTimeout(go, 80); else go();   // right after a cancel some browsers swallow the first words
     return true;
   }, [stop]);
+  self.current = speak;
   return { speaking, viseme, speak, stop };
 }
 
 /** What to tell the user when the browser will not give the microphone. Browsers never show their prompt again once it was declined, so the fix is in the site settings. */
 export const MIC_HELP = 'Microphone is blocked for this site. Click the lock (or tune) icon at the left of the address bar, open Site settings, set Microphone to Allow, then reload this page and try again.';
-async function ensureMic(): Promise<string | null> {
+export async function ensureMic(): Promise<string | null> {
   if (typeof window !== 'undefined' && window.isSecureContext === false) return 'Your browser only allows the microphone on secure pages. Open LifeOS with https:// or at http://localhost, not a plain http:// address.';
   if (!navigator.mediaDevices?.getUserMedia) return 'This browser cannot open the microphone here. Try Chrome or Edge, or type instead.';
   try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); return null; }   // this call is what makes the browser show its Allow / Block prompt

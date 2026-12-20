@@ -10,12 +10,13 @@ import { useWorkspaces } from '../workspace';
 import type { Look } from '../components/personAvatar';
 import { AvatarPicker } from '../components/AvatarPicker';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../components/CompanionAvatar';
+import { OwnVoice } from '../components/OwnVoice';
 import { ttsSupported, useListener, useSpeaker, useVoices } from '../voice';
 import { effectiveMotion, useExperience } from '../experience';
 import { IconMicrophone, IconPlayerStop } from '@tabler/icons-react';
 
 type Role = { id: string; label: string; blurb: string };
-type Profile = { name: string; avatar: AvatarKind; look?: Look; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; conversation_mode: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
+type Profile = { name: string; avatar: AvatarKind; look?: Look; voice_source?: string; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; conversation_mode: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionPage() {
@@ -26,7 +27,7 @@ export function CompanionPage() {
   const { prefs } = useExperience(); const sp = useSpeaker(); const voices = useVoices();
   const p = prof.data; const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null); useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs, busy]);
-  const activeRole = role ?? p?.role ?? 'teacher'; const speakOpts = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), lipSync: effectiveMotion(prefs) !== 'off' };
+  const activeRole = role ?? p?.role ?? 'teacher'; const speakOpts = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), cloned: p?.voice_source === 'cloned', lipSync: effectiveMotion(prefs) !== 'off' };
 
   const send = async (spoken?: string) => {
     const q = (spoken ?? text).trim(); if (!q || !current || busy) return; setText(''); sp.stop(); const history = msgs.filter((m) => !m.meta).slice(-8).map(({ role, content }) => ({ role, content })); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true);
@@ -77,6 +78,7 @@ export function CompanionPage() {
             <Stack gap={2}><Text size="sm" fw={500}>Speed ({p.tts_rate.toFixed(1)}x)</Text><Slider min={0.5} max={2} step={0.1} defaultValue={p.tts_rate} onChangeEnd={(v) => save.mutate({ tts_rate: v })} thumbLabel="Voice speed" label={null} /></Stack>
             <Stack gap={2}><Text size="sm" fw={500}>Pitch ({p.tts_pitch.toFixed(1)}) <Text span size="xs" c="dimmed">(not every voice supports it)</Text></Text><Slider min={0} max={2} step={0.1} defaultValue={p.tts_pitch} onChangeEnd={(v) => save.mutate({ tts_pitch: v })} thumbLabel="Voice pitch" label={null} /></Stack>
             <Group><Button size="xs" variant="light" disabled={!ttsSupported()} onClick={() => sp.speak(`Hi, I'm ${p.name}. This is how I sound.`, speakOpts)}>Test voice</Button>{sp.speaking && <Button size="xs" variant="subtle" onClick={sp.stop}>Stop</Button>}</Group>
+            <OwnVoice p={p} onChanged={() => qc.invalidateQueries({ queryKey: ['companion', 'profile'] })} onTest={() => sp.speak(`Hi, this is my voice, but I am still an AI.`, { ...speakOpts, cloned: true })} />
             <Switch label="Talk to me with the microphone (push to talk)" checked={p.stt_enabled && p.voice_input_allowed} disabled={!p.voice_input_allowed || !mic.supported} onChange={(e) => save.mutate({ stt_enabled: e.currentTarget.checked })}
               description={!p.voice_input_allowed ? 'Off for safe-mode accounts until a guardian can approve it.' : !mic.supported ? 'Not available in this browser.' : 'Many browsers send what you say to their speech service (for example Google for Chrome) to turn it into text. Nothing is recorded by LifeOS, and the microphone is only on while you press Talk.'} />
           </Stack></Card>

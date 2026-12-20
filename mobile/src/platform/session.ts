@@ -51,6 +51,17 @@ export class Session implements Api {
     let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go();
     if (!r.ok) { const b = await r.json().catch(() => null); throw new ApiError(r.status, b?.error ?? (r.status === 413 ? 'File is too large (max 25 MB)' : `HTTP ${r.status}`)); }
   }
+  /** Authenticated request that returns the raw Response (audio), with token refresh. */
+  async rawFetch(method: string, path: string, body?: any): Promise<Response> {
+    const go = () => fetch(this.serverUrl + '/api/v1' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.access }, body: body === undefined ? undefined : JSON.stringify(body) });
+    let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go(); return r;
+  }
+  /** Multipart upload of one local file plus text fields; returns parsed JSON. */
+  async uploadWith(path: string, field: string, uri: string, name: string, mime: string, fields: Record<string, string>) {
+    const go = () => { const fd = new FormData(); fd.append(field, { uri, name, type: mime } as any); for (const [k, v] of Object.entries(fields)) fd.append(k, v); return fetch(this.serverUrl + '/api/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + this.access }, body: fd }); };
+    let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go();
+    const b = await r.json().catch(() => null); if (!r.ok) throw new ApiError(r.status, b?.error ?? `HTTP ${r.status}`); return b;
+  }
   /** Download a binary file to the app cache and return its local uri (for sharing/opening). */
   fileUrl(path: string) { return this.serverUrl + '/api/v1' + path; }
   authHeader() { return { Authorization: 'Bearer ' + this.access } as Record<string, string>; }

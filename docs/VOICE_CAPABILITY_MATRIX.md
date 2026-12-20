@@ -28,3 +28,12 @@ Voice activity detection, interruption by speaking over the companion (the inter
 
 ## Conversation (added with companion presence)
 Hands-free loop (listen, think, speak, listen again) on web (browser recogniser) and phone (development or store build only). Context-aware through the server. See `ALIVE_COMPANION_PRESENCE.md`. Not Verified on a real device.
+
+## Own recorded voice (ADR-027)
+| Capability | Web | Phone | Status |
+|---|---|---|---|
+| Record own voice with consent sentence | MediaRecorder | expo-audio | Implemented, fake-engine tested (web), typecheck only (phone) |
+| Speak in that voice | server audio via HTMLAudioElement | expo-audio player | Implemented; real model quality unverified |
+| Fallback to built-in voice | yes | yes | Tested (web) |
+| Engines | self-hosted (optional) then user's paid key | same (server side) | Fake-tested |
+| Adults only, delete, download | yes | yes | API tested |

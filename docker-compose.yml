@@ -33,6 +33,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?run ./lifeos up (it generates .env)}
       LIFEOS_FILE_KEY: ${LIFEOS_FILE_KEY:-}
       LIFEOS_REGISTRATION_OPEN: ${LIFEOS_REGISTRATION_OPEN:-true}
+      LIFEOS_VOICE_URL: ${LIFEOS_VOICE_URL:-}
     volumes:
       - lifeos-files:/data/files
     ports:
@@ -43,6 +44,17 @@ services:
       timeout: 5s
       retries: 30
       start_period: 20s
+
+  # Optional: speak in the user's own recorded voice, self-hosted. Off by default.  Start with:  docker compose --profile voice up -d voice
+  # then set LIFEOS_VOICE_URL=http://voice:8000 in .env and restart the backend. See voice/README.md (needs a strong machine; slow on CPU; check the model licence).
+  voice:
+    profiles: ["voice"]
+    build: ./voice
+    restart: unless-stopped
+    environment:
+      COQUI_TOS_AGREED: ${COQUI_TOS_AGREED:-0}
+    volumes:
+      - lifeos-voice:/data
 
   web:
     build: ./web
@@ -59,5 +71,6 @@ services:
       retries: 10
 
 volumes:
+  lifeos-voice:
   lifeos-files:
   lifeos-db:

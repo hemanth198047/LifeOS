@@ -101,5 +101,11 @@ const today = new Date().toISOString().slice(0, 10);
   r = await call('PUT', '/me/companion', { look: { skin: '99' } }); ok('invalid look rejected', r.s === 400); r = await call('PUT', '/me/companion', { look: { hacker: 'x' } }); ok('unknown look key rejected', r.s === 400);
   r = await call('GET', '/companion/greeting'); ok('greeting carries the look', r.s === 200 && r.b.avatar === 'person' && r.b.look.skin === '9');
   r = await call('PUT', '/me/companion', { look: { identity: 'woman', pronouns: 'she', voice: 'auto' } }); ok('voice type saves in look', r.s === 200 && r.b.look.voice === 'auto'); r = await call('PUT', '/me/companion', { look: { voice: 'robot' } }); ok('bad voice type rejected', r.s === 400);
+  // own voice (the phone uses the same endpoints; the recording itself is made on the device)
+  r = await call('GET', '/me/companion/voice'); ok('own voice: status for an adult', r.s === 200 && r.b.allowed === true && r.b.has_sample === false);
+  r = await call('GET', '/me/companion/voice/consent'); ok('own voice: consent sentence issued', r.s === 200 && /my own voice/.test(r.b.phrase) && !!r.b.token);
+  r = await call('PUT', '/me/companion', { voice_source: 'cloned' }); ok('own voice: cannot choose it without a recording', r.s === 403);
+  r = await call('GET', '/me/companion/voice/consent', undefined, kid); ok('own voice: child account refused', r.s === 403);
+  r = await call('POST', '/me/companion/voice/speak', { text: 'hello' }); ok('own voice: no recording means use the phone voice (204)', r.s === 204);
   void me; console.log(failed ? `\n${failed} FAILED` : '\nALL MOBILE ALIVE CONTRACT TESTS PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

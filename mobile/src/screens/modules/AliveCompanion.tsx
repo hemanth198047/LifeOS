@@ -11,9 +11,11 @@ import { AvatarPicker } from '../../alive/AvatarPicker';
 import { DEFAULT_LOOK, type Look } from '../../alive/personAvatar';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../../alive/parts';
 import { listVoices, useSpeaker } from '../../alive/voice';
+import { OwnVoice } from '../../alive/OwnVoice';
+import { fetchClone } from '../../alive/ownVoice';
 
 type Role = { id: string; label: string; blurb: string };
-type Profile = { name: string; avatar: AvatarKind; look?: Look; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
+type Profile = { voice_source?: string; name: string; avatar: AvatarKind; look?: Look; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionScreen() {
@@ -22,7 +24,7 @@ export function CompanionScreen() {
   const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[]>([]); const scroll = useRef<any>(null);
   useEffect(() => { listVoices().then(setVoices); }, []); useEffect(() => { scroll.current?.scrollToEnd({ animated: motion !== 'off' }); }, [msgs, busy]);   // eslint-disable-line react-hooks/exhaustive-deps
   const p = prof.data; const save = async (b: Partial<Profile>) => { const r = await act<Profile>('PUT', '/me/companion', b); if (r) prof.setData((old) => ({ ...(old as Profile), ...r })); };
-  const activeRole = role ?? p?.role ?? 'teacher'; const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), lipSync: motion !== 'off' };
+  const activeRole = role ?? p?.role ?? 'teacher'; const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), clone: p?.voice_source === 'cloned' ? (t: string) => fetchClone(o.session, t) : undefined, lipSync: motion !== 'off' };
   const send = async () => {
     const q = text.trim(); if (!q || busy) return; setText(''); sp.stop(); const history = msgs.filter((m) => !m.meta).slice(-8).map(({ role, content }) => ({ role, content })); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true);
     try { const r = await o.send<any>('POST', '/companion/chat', { message: q, role: activeRole, history }); if (r.ok && p?.tts_enabled) sp.speak(r.answer, vo);
@@ -64,6 +66,7 @@ export function CompanionScreen() {
             <Text>Pitch ({p.tts_pitch.toFixed(1)})</Text><Slider minimumValue={0} maximumValue={2} step={0.1} value={p.tts_pitch} onSlidingComplete={(v) => save({ tts_pitch: v })} accessibilityLabel="Voice pitch" />
             <Text variant="titleSmall">Voice type</Text><Text variant="bodySmall">Your companion looks {voiceKind(p)}. The voice follows the picture unless you choose otherwise.</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{([['auto', 'Match my companion'], ['feminine', 'Feminine'], ['masculine', 'Masculine'], ['neutral', 'Device default']] as const).map(([v, l]) => <Chip key={v} selected={(p.look?.voice ?? 'auto') === v} onPress={() => save({ look: { ...DEFAULT_LOOK, ...(p.look ?? {}), voice: v } } as any)}>{l}</Chip>)}</View>
             <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="outlined" onPress={() => sp.speak(`Hi, I'm ${p.name}. This is how I sound.`, vo)}>Test voice</Button>{sp.speaking && <Button onPress={sp.stop}>Stop</Button>}</View>
+            <OwnVoice onChanged={() => prof.reload?.()} onTest={() => sp.speak('Hi, this is my voice, but I am still an AI.', { ...vo, clone: (t: string) => fetchClone(o.session, t) })} />
             <HelperText type="info" visible>Speaking to {p.name}: use your keyboard's microphone key (dictation). Built-in push-to-talk needs a native speech module that Expo Go does not include.</HelperText>
           </Card.Content></Card>
           <Card><Card.Title title="Greetings" /><Card.Content style={{ gap: 8 }}>

@@ -46,7 +46,7 @@ public class CompanionController {
 
     private Map<String, Object> row(UUID u) {
         jdbc.sql("insert into companion_profiles(user_id, role) values (?, ?) on conflict do nothing").param(u).param(defaultRole(u)).update();
-        return new LinkedHashMap<>(jdbc.sql("select name, avatar, personality, role, proactivity, greeting_frequency, spoken_greeting, tts_enabled, tts_voice, tts_rate, tts_pitch, stt_enabled, sees_context, conversation_mode, look, to_char(quiet_start,'HH24:MI') quiet_start, to_char(quiet_end,'HH24:MI') quiet_end from companion_profiles where user_id = ?").param(u).query().singleRow());
+        return new LinkedHashMap<>(jdbc.sql("select name, avatar, personality, role, proactivity, greeting_frequency, spoken_greeting, tts_enabled, tts_voice, tts_rate, tts_pitch, stt_enabled, sees_context, conversation_mode, look, voice_source, to_char(quiet_start,'HH24:MI') quiet_start, to_char(quiet_end,'HH24:MI') quiet_end from companion_profiles where user_id = ?").param(u).query().singleRow());
     }
     private String defaultRole(UUID u) {
         String mode = jdbc.sql("select experience_mode from experience_prefs where user_id = ?").param(u).query(String.class).optional().orElse("professional");
@@ -75,6 +75,9 @@ public class CompanionController {
         if (b.containsKey("stt_enabled")) { boolean on = Boolean.TRUE.equals(b.get("stt_enabled")); if (on && ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Voice input stays off for safe-mode accounts until a guardian can approve it."); jdbc.sql("update companion_profiles set stt_enabled = ? where user_id = ?").param(on).param(u).update(); }
         if (b.containsKey("tts_voice")) { String v = b.get("tts_voice") == null ? null : b.get("tts_voice").toString().trim(); if (v != null && (v.isEmpty() || v.length() > 200)) v = null; jdbc.sql("update companion_profiles set tts_voice = ? where user_id = ?").param(v).param(u).update(); }
         for (var e : Map.of("tts_rate", new double[] { 0.5, 2.0 }, "tts_pitch", new double[] { 0.0, 2.0 }).entrySet()) if (b.get(e.getKey()) != null) { double v; try { v = Double.parseDouble(b.get(e.getKey()).toString()); } catch (NumberFormatException x) { throw new ApiException(HttpStatus.BAD_REQUEST, e.getKey() + " must be a number"); } if (v < e.getValue()[0] || v > e.getValue()[1]) throw new ApiException(HttpStatus.BAD_REQUEST, e.getKey() + " out of range"); jdbc.sql("update companion_profiles set " + e.getKey() + " = ? where user_id = ?").param((float) v).param(u).update(); }
+        if (b.containsKey("voice_source")) { String vs = String.valueOf(b.get("voice_source")); if (!List.of("builtin", "cloned").contains(vs)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown voice source.");
+            if (vs.equals("cloned") && (ExperienceController.safeMode(jdbc, u) || jdbc.sql("select count(*) from voice_samples where user_id = ?").param(u).query(Integer.class).single() == 0)) throw new ApiException(HttpStatus.FORBIDDEN, "Record your own voice first (adult accounts only).");
+            jdbc.sql("update companion_profiles set voice_source = ? where user_id = ?").param(vs).param(u).update(); }
         for (String k : List.of("sees_context", "conversation_mode")) if (b.containsKey(k)) { boolean on = Boolean.TRUE.equals(b.get(k)); if (k.equals("conversation_mode") && on && ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Hands-free voice stays off for safe-mode accounts until a guardian can approve it."); jdbc.sql("update companion_profiles set " + k + " = ? where user_id = ?").param(on).param(u).update(); }
         if (b.get("look") instanceof Map<?, ?> lk) {
             Map<String, String> out = new LinkedHashMap<>();

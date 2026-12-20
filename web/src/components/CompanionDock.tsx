@@ -12,7 +12,7 @@ import type { Look } from './personAvatar';
 import { CompanionAvatar, type AvatarKind } from './CompanionAvatar';
 import { currentPageContext, minutesInSession, onCompanionEvent, recentEvents, resetSessionClock, screenForPath } from '../companionBus';
 
-type Profile = { name: string; avatar: AvatarKind; look?: Look; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean; conversation_mode: boolean };
+type Profile = { name: string; avatar: AvatarKind; look?: Look; voice_source?: string; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean; conversation_mode: boolean };
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 /**
@@ -32,7 +32,7 @@ export function CompanionDock() {
   useEffect(() => { const f = () => { gesture.current = true; }; window.addEventListener('pointerdown', f, { once: true }); window.addEventListener('keydown', f, { once: true }); return () => { window.removeEventListener('pointerdown', f); window.removeEventListener('keydown', f); }; }, []);
 
   const ctx = useCallback((mode: 'voice' | 'text') => { const pc = currentPageContext(); return { screen: pc.screen ?? screenForPath(pathname), entity_type: pc.entity_type, entity_id: pc.entity_id, recent_events: recentEvents(), mode }; }, [pathname]);
-  const speakOut = useCallback((t: string, then?: () => void) => { if (!p) return; speaker.speak(t, { voice: p.tts_voice, rate: p.tts_rate, pitch: p.tts_pitch, gender: voiceKind(p) }, then); }, [p, speaker]);
+  const speakOut = useCallback((t: string, then?: () => void) => { if (!p) return; speaker.speak(t, { voice: p.tts_voice, rate: p.tts_rate, pitch: p.tts_pitch, gender: voiceKind(p), cloned: p.voice_source === 'cloned' }, then); }, [p, speaker]);
 
   const send = useCallback(async (raw: string) => {
     const q = raw.trim(); if (!q || !ws || !p) return; setErr(null); setText(''); setOpen(true); const hist = msgsRef.current.slice(-8); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true); speaker.stop();

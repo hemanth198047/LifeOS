@@ -1,3 +1,4 @@
+import { fetchClone } from './ownVoice';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceKind } from './voiceGender';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -10,7 +11,7 @@ import type { Look } from './personAvatar';
 import { useListener } from './listen';
 import { currentPageContext, currentRoute, minutesInSession, onCompanionEvent, recentEvents, resetSessionClock, emitCompanionEvent } from './bus';
 
-type Profile = { name: string; avatar: AvatarKind; look?: Look; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean };
+type Profile = { voice_source?: string; name: string; avatar: AvatarKind; look?: Look; role: string; proactivity: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; voice_input_allowed: boolean; sees_context: boolean };
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 /** The companion on every screen (same behaviour as the web dock). Always says it is an AI; the microphone starts only when the user turns it on and is shown while it is on. */
@@ -21,7 +22,7 @@ export function CompanionDock({ route }: { route?: string }) {
   const handsRef = useRef(false); handsRef.current = hands; const msgsRef = useRef<Msg[]>([]); msgsRef.current = msgs; const noSpeech = useRef(0); const scroll = useRef<any>(null);
   const sp = useSpeaker();
   useEffect(() => { if (!o.ready) return; let live = true; o.send<Profile>('GET', '/me/companion').then((r) => { if (live) setP(r); }).catch(() => undefined); return () => { live = false; }; }, [o.ready, open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), lipSync: motion !== 'off' };
+  const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), clone: p?.voice_source === 'cloned' ? (t: string) => fetchClone(o.session, t) : undefined, lipSync: motion !== 'off' };
   const ctx = useCallback((mode: 'voice' | 'text') => { const c = currentPageContext(); return { screen: c.screen, entity_type: c.entity_type, entity_id: c.entity_id, recent_events: recentEvents(), mode }; }, []);
 
   const send = useCallback(async (raw: string) => {
