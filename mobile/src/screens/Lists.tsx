@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { Appbar, Button, Dialog, FAB, List, Portal, TextInput } from 'react-native-paper';
+import { PageHeader } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { Empty } from '../components/ui';
@@ -15,7 +16,7 @@ function Simple({ navigation, table, type, title, fields, defaults }: { navigati
     if (edit.id) await store.update(table, edit.id, d); else await store.create(table, { ...defaults, ...d }); setEdit(null); };
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title={title} /></Appbar.Header>
+      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title={title} /></PageHeader>
       <FlatList data={rows} keyExtractor={(r) => r.id} ListEmptyComponent={<Empty text={`No ${title.toLowerCase()} yet.`} />} contentContainerStyle={{ paddingBottom: 96 }}
         renderItem={({ item }) => <List.Item title={item.name} description={fields.map(([k]) => item[k]).filter(Boolean).join(' · ') || undefined} onPress={() => setEdit(item)} />} />
       <FAB icon="plus" style={{ position: 'absolute', right: 16, bottom: 16 }} onPress={() => setEdit({ name: '' })} accessibilityLabel="Add" />

@@ -12,6 +12,8 @@ import { useSpeaker } from './voice';
 import { voiceKind } from './voiceGender';
 import { secrets } from '../platform/secrets';
 import type { Look } from './personAvatar';
+import { useTokens } from '../ui/kit';
+import { mix } from '../experience';
 
 const INK = '#2b2350';
 const WX: [number, string][] = [[0, '☀️'], [2, '🌤️'], [3, '☁️'], [48, '🌫️'], [57, '🌦️'], [67, '🌧️'], [77, '❄️'], [82, '🌧️'], [86, '🌨️'], [99, '⛈️']];
@@ -53,27 +55,27 @@ export function Tap({ children, onPress, style, label, glow }: { children: React
 
 /** Top bar: gradient "Lo" mark, product name, date pill, bell, and the greeting line. */
 export function LandingHeader({ name, unread, onBell }: { name?: string; unread: boolean; onBell: () => void }) {
-  const wx = useWeather();
+  const wx = useWeather(); const k = useTokens();
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <LinearGradient colors={['#6366f1', '#a855f7', '#fb7185']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' }}>
+          <LinearGradient colors={[k.primary, k.accent, '#fb7185']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>Lo</Text>
           </LinearGradient>
-          <Text style={{ fontWeight: '800', fontSize: 22, color: INK }}>Today</Text>
+          <Text style={{ fontWeight: '800', fontSize: 22, color: k.ink }}>Today</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.75)', borderColor: 'rgba(99,102,241,0.18)', borderWidth: 1, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 }}>
-            <MaterialCommunityIcons name="calendar-today" size={14} color="#6366f1" /><Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>{dayLabel()}{wx ? ` • ${wx}` : ''}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: k.card, borderColor: k.line, borderWidth: 1, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 }}>
+            <MaterialCommunityIcons name="calendar-today" size={14} color={k.primary} /><Text style={{ fontSize: 12, fontWeight: '700', color: k.ink }}>{dayLabel()}{wx ? ` • ${wx}` : ''}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={unread ? 'Notifications, you have new ones' : 'Notifications'} onPress={onBell} style={{ padding: 4 }}>
-            <MaterialCommunityIcons name="bell-outline" size={26} color={INK} />
+            <MaterialCommunityIcons name="bell-outline" size={26} color={k.ink} />
             {unread ? <View style={{ position: 'absolute', top: 5, right: 5, width: 10, height: 10, borderRadius: 5, backgroundColor: '#f43f5e', borderWidth: 2, borderColor: '#fff' }} /> : null}
           </Pressable>
         </View>
       </View>
-      <Text style={{ fontSize: 22, fontWeight: '700', color: INK, marginTop: 14 }}>{hourWord()}{name ? `, ${name}` : ''}! 👋</Text>
+      <Text style={{ fontSize: 22, fontWeight: '700', color: k.ink, marginTop: 14 }}>{hourWord()}{name ? `, ${name}` : ''}! 👋</Text>
     </View>
   );
 }
@@ -87,6 +89,7 @@ const CHIPS = [
 
 /** Purple companion card: avatar with sparkles, speech bubble that types out replies, talk / listen buttons and quick chips. */
 export function CompanionHero({ allowed }: { allowed: (route: string) => boolean }) {
+  const k = useTokens();
   const nav = useNavigation<any>(); const { prefs, mode, motion } = useExperience(); const g = useGet<Greeting>('/companion/greeting'); const prof = useGet<any>('/me/companion'); const sp = useSpeaker();
   const d = g.data; const name = d?.companion ?? 'Your companion'; const base = d?.text ?? 'Nothing urgent. What would you like to do today?';
   const [bubble, setBubble] = useState<string | null>(null); const [shown, setShown] = useState(''); const [open, setOpen] = useState(true); const [typing, setTyping] = useState(false);
@@ -103,7 +106,7 @@ export function CompanionHero({ allowed }: { allowed: (route: string) => boolean
   const chips = CHIPS.filter((c) => allowed(c.go));
   const sparkle = (left: number, top: number, d0: number) => <Animated.Text style={{ position: 'absolute', left, top, fontSize: 14, opacity: star.interpolate({ inputRange: [0, 1], outputRange: [0.25 + d0, 1 - d0] }), transform: [{ translateY: star.interpolate({ inputRange: [0, 1], outputRange: [2, -4] }) }] }}>✨</Animated.Text>;
   return (
-    <LinearGradient colors={['#6366f1', '#9333ea', '#4f46e5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: 14, marginTop: 14, borderRadius: 28, padding: 16, overflow: 'hidden', shadowColor: '#4f46e5', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+    <LinearGradient colors={[k.primary, mix(k.primary, k.accent, 0.55), mix(k.primary, '#000000', 0.18)] as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: 14, marginTop: 14, borderRadius: 28, padding: 16, overflow: 'hidden', shadowColor: k.primary, shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
       <View style={{ position: 'absolute', right: -40, top: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.10)' }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>{name} · AI Companion ✨</Text>
@@ -123,7 +126,7 @@ export function CompanionHero({ allowed }: { allowed: (route: string) => boolean
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
         <Tap style={{ flex: 1 }} label={`Talk to ${name}`} onPress={() => nav.navigate('Companion')}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#fff', borderRadius: 24, paddingVertical: 12 }}>
-            <MaterialCommunityIcons name="chat-processing" size={18} color="#4f46e5" /><Text style={{ color: '#4f46e5', fontWeight: '800' }} numberOfLines={1}>Talk to {name}</Text>
+            <MaterialCommunityIcons name="chat-processing" size={18} color={k.primary} /><Text style={{ color: k.primary, fontWeight: '800' }} numberOfLines={1}>Talk to {name}</Text>
           </View>
         </Tap>
         <Tap label={sp.speaking ? 'Stop' : 'Listen'} onPress={() => (sp.speaking ? sp.stop() : sp.speak(text, vo))}>
@@ -145,24 +148,25 @@ export function CompanionHero({ allowed }: { allowed: (route: string) => boolean
 
 /** "Your Day" widget: a ring with the percentage done and a quick add button. */
 export function DayWidget({ done, total, onAdd }: { done: number; total: number; onAdd: () => void }) {
+  const k = useTokens();
   const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0; const R = 28; const C = 2 * Math.PI * R;
   const msg = !total ? 'Add a task or start a game to kickstart your day!' : done >= total ? 'Everything is done. Well done! ⭐' : done === 0 ? 'Start with one small step.' : 'Nice pace, keep going! 🚀';
   return (
-    <View accessible accessibilityLabel={`Your day. ${done} of ${total} things done. ${msg}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 22, backgroundColor: 'rgba(238,242,255,0.85)', borderWidth: 1, borderColor: 'rgba(199,210,254,0.7)' }}>
+    <View accessible accessibilityLabel={`Your day. ${done} of ${total} things done. ${msg}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 22, backgroundColor: k.soft(0.1), borderWidth: 1, borderColor: k.line }}>
       <View style={{ alignItems: 'center', width: 78 }}>
         <View style={{ width: 66, height: 66, alignItems: 'center', justifyContent: 'center' }}>
           <Svg width={66} height={66} viewBox="0 0 66 66" style={{ position: 'absolute' }}>
-            <Circle cx="33" cy="33" r={R} stroke="#e0e7ff" strokeWidth="7" fill="none" />
-            <Circle cx="33" cy="33" r={R} stroke="#6366f1" strokeWidth="7" fill="none" strokeLinecap="round" strokeDasharray={`${C}`} strokeDashoffset={`${C * (1 - pct / 100)}`} rotation="-90" origin="33, 33" />
+            <Circle cx="33" cy="33" r={R} stroke={k.soft(0.2)} strokeWidth="7" fill="none" />
+            <Circle cx="33" cy="33" r={R} stroke={k.primary} strokeWidth="7" fill="none" strokeLinecap="round" strokeDasharray={`${C}`} strokeDashoffset={`${C * (1 - pct / 100)}`} rotation="-90" origin="33, 33" />
           </Svg>
-          <Text style={{ fontWeight: '800', color: INK, fontSize: 15 }}>{pct}%</Text>
+          <Text style={{ fontWeight: '800', color: k.ink, fontSize: 15 }}>{pct}%</Text>
         </View>
-        <Text style={{ fontSize: 10.5, fontWeight: '700', color: '#6366f1', marginTop: 2 }}>{pct === 0 ? 'Fresh Start! ✨' : pct >= 100 ? 'Perfect! 🌟' : 'Going well!'}</Text>
+        <Text style={{ fontSize: 10.5, fontWeight: '700', color: k.primary, marginTop: 2 }}>{pct === 0 ? 'Fresh Start! ✨' : pct >= 100 ? 'Perfect! 🌟' : 'Going well!'}</Text>
       </View>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={{ fontWeight: '800', color: INK }}>Your Day • {done} of {total} things done</Text>
-        <Text variant="bodySmall" style={{ color: '#4b5563' }}>{msg}</Text>
-        <Button mode="outlined" compact icon="plus" onPress={onAdd} style={{ alignSelf: 'flex-start', marginTop: 4, borderColor: '#c7d2fe' }} textColor="#4f46e5">Add Task</Button>
+        <Text style={{ fontWeight: '800', color: k.ink }}>Your Day • {done} of {total} things done</Text>
+        <Text variant="bodySmall" style={{ color: k.muted }}>{msg}</Text>
+        <Button mode="outlined" compact icon="plus" onPress={onAdd} style={{ alignSelf: 'flex-start', marginTop: 4, borderColor: k.line }} textColor={k.primary}>Add Task</Button>
       </View>
     </View>
   );
@@ -171,27 +175,30 @@ export function DayWidget({ done, total, onAdd }: { done: number; total: number;
 type G = { route: string; label: string; icon: string; bg: [string, string]; line: string; sub: string };
 /** 3 x 3 pastel feature cards. Only the ones suitable for the person's age mode appear. */
 export function FeatureGrid({ navigation, pending, habitsDone, habitsTotal }: { navigation: any; pending: number; habitsDone: number; habitsTotal: number }) {
-  const { mode } = useExperience(); const child = mode === 'child';
-  const all: G[] = [
-    { route: 'Tasks', label: 'Tasks', icon: 'check-circle-outline', bg: ['#ecfdf5', '#d1fae5'], line: '#a7f3d0', sub: `${pending} pending` },
-    { route: 'Games', label: 'Games', icon: 'gamepad-variant-outline', bg: ['#fff1f2', '#ffe4e6'], line: '#fecdd3', sub: 'Play now' },
-    { route: 'StudyToday', label: 'Study', icon: 'book-open-page-variant-outline', bg: ['#eff6ff', '#dbeafe'], line: '#bfdbfe', sub: 'Learn' },
-    { route: 'Habits', label: 'Habits', icon: 'fire', bg: ['#fff7ed', '#ffedd5'], line: '#fed7aa', sub: `${habitsDone} of ${habitsTotal} done` },
-    { route: 'Notes', label: 'Notes', icon: 'note-edit-outline', bg: ['#fffbeb', '#fef3c7'], line: '#fde68a', sub: 'Quick draft' },
-    { route: 'Focus', label: 'Focus', icon: 'timer-outline', bg: ['#f5f3ff', '#ede9fe'], line: '#ddd6fe', sub: '25m timer' },
-    { route: 'Calendar', label: 'Calendar', icon: 'calendar-month-outline', bg: ['#ecfeff', '#cffafe'], line: '#a5f3fc', sub: dayLabel() },
-    { route: 'Goals', label: 'Goals', icon: 'flag-checkered', bg: ['#fdf2f8', '#fce7f3'], line: '#fbcfe8', sub: 'Set targets' },
-    { route: 'Companion', label: 'Chat', icon: 'chat-processing-outline', bg: ['#f0fdf4', '#dcfce7'], line: '#bbf7d0', sub: 'AI chat' },
+  const { mode } = useExperience(); const child = mode === 'child'; const k = useTokens();
+  const all: (G & { hue: string })[] = [
+    { route: 'Tasks', label: 'Tasks', icon: 'check-circle', hue: '#10b981', bg: ['#ecfdf5', '#bbf7d0'], line: '#a7f3d0', sub: `${pending} pending` },
+    { route: 'Games', label: 'Games', icon: 'gamepad-variant', hue: '#f43f5e', bg: ['#fff1f2', '#fecdd3'], line: '#fecdd3', sub: 'Play now' },
+    { route: 'StudyToday', label: 'Study', icon: 'book-open-page-variant', hue: '#3b82f6', bg: ['#eff6ff', '#bfdbfe'], line: '#bfdbfe', sub: 'Learn' },
+    { route: 'Habits', label: 'Habits', icon: 'fire', hue: '#f97316', bg: ['#fff7ed', '#fed7aa'], line: '#fed7aa', sub: `${habitsDone} of ${habitsTotal} done` },
+    { route: 'Notes', label: 'Notes', icon: 'note-edit', hue: '#eab308', bg: ['#fffbeb', '#fde68a'], line: '#fde68a', sub: 'Quick draft' },
+    { route: 'Focus', label: 'Focus', icon: 'timer', hue: '#8b5cf6', bg: ['#f5f3ff', '#ddd6fe'], line: '#ddd6fe', sub: '25m timer' },
+    { route: 'Calendar', label: 'Calendar', icon: 'calendar-month', hue: '#06b6d4', bg: ['#ecfeff', '#a5f3fc'], line: '#a5f3fc', sub: dayLabel() },
+    { route: 'Goals', label: 'Goals', icon: 'flag-checkered', hue: '#ec4899', bg: ['#fdf2f8', '#fbcfe8'], line: '#fbcfe8', sub: 'Set targets' },
+    { route: 'Companion', label: 'Chat', icon: 'chat-processing', hue: '#22c55e', bg: ['#f0fdf4', '#bbf7d0'], line: '#bbf7d0', sub: 'AI chat' },
   ];
   const items = all.filter((x) => ['Tasks', 'Habits', 'Notes', 'Companion'].includes(x.route) || routeAllowed(mode, x.route)).slice(0, child ? 6 : 9); const per = child ? 2 : 3;
+  const tab = (r: string) => r === 'Tasks' || r === 'Notes' || r === 'Habits';
   return (
     <View style={{ marginHorizontal: 14, marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {items.map((x) => (
-        <Tap key={x.route} label={`${x.label}, ${x.sub}`} glow={x.line} style={{ width: `${100 / per - 3.2}%`, flexGrow: 1 }} onPress={() => navigation.navigate(x.route === 'Tasks' || x.route === 'Notes' || x.route === 'Habits' ? 'Tabs' : x.route, x.route === 'Tasks' || x.route === 'Notes' || x.route === 'Habits' ? { screen: x.route } : undefined)}>
-          <LinearGradient colors={x.bg} style={{ borderRadius: 22, borderWidth: 1, borderColor: x.line, paddingVertical: child ? 20 : 14, alignItems: 'center', gap: 3, shadowColor: x.line, shadowOpacity: 0.6, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}>
-            <MaterialCommunityIcons name={x.icon as any} size={child ? 38 : 28} color={INK} />
-            <Text style={{ color: INK, fontWeight: '800', fontSize: child ? 16 : 14 }}>{x.label}</Text>
-            <Text style={{ color: '#6b7280', fontSize: 11 }} numberOfLines={1}>{x.sub}</Text>
+        <Tap key={x.route} label={`${x.label}, ${x.sub}`} glow={x.line} style={{ width: `${100 / per - 3.2}%`, flexGrow: 1 }} onPress={() => navigation.navigate(tab(x.route) ? 'Tabs' : x.route, tab(x.route) ? { screen: x.route } : undefined)}>
+          <LinearGradient colors={(k.dark ? [k.card, k.tint(x.hue, 0.25)] : x.bg) as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: k.dark ? k.line : x.line, paddingVertical: child ? 18 : 14, alignItems: 'center', gap: 4, shadowColor: x.hue, shadowOpacity: k.dark ? 0 : 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
+            <View style={{ width: child ? 54 : 44, height: child ? 54 : 44, borderRadius: 18, backgroundColor: x.hue, alignItems: 'center', justifyContent: 'center', shadowColor: x.hue, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
+              <MaterialCommunityIcons name={x.icon as any} size={child ? 30 : 24} color="#fff" />
+            </View>
+            <Text style={{ color: k.ink, fontWeight: '800', fontSize: child ? 16 : 14, marginTop: 2 }}>{x.label}</Text>
+            <Text style={{ color: k.muted, fontSize: 11 }} numberOfLines={1}>{x.sub}</Text>
           </LinearGradient>
         </Tap>))}
     </View>
@@ -200,12 +207,13 @@ export function FeatureGrid({ navigation, pending, habitsDone, habitsTotal }: { 
 
 /** Calm status card with a sleepy mascot when nothing is due. */
 export function DueCard({ count, onNew }: { count: number; onNew: () => void }) {
+  const k = useTokens();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 22, backgroundColor: '#fffdf8', borderWidth: 1, borderColor: '#f3ead7' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 22, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>
       <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: '#fff1dc', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 32 }}>{count ? '🐱' : '😴'}</Text></View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontWeight: '800', color: INK, fontSize: 16 }}>{count ? `${count} due today or overdue` : 'All Caught Up! ✨'}</Text>
-        <Text variant="bodySmall" style={{ color: '#6b7280' }}>{count ? 'Pick one and start small.' : 'Nothing due today. Enjoy the calm.'}</Text>
+        <Text style={{ fontWeight: '800', color: k.ink, fontSize: 16 }}>{count ? `${count} due today or overdue` : 'All Caught Up! ✨'}</Text>
+        <Text variant="bodySmall" style={{ color: k.muted }}>{count ? 'Pick one and start small.' : 'Nothing due today. Enjoy the calm.'}</Text>
       </View>
       <Button mode="contained-tonal" compact icon="plus" onPress={onNew}>New</Button>
     </View>
@@ -214,31 +222,33 @@ export function DueCard({ count, onNew }: { count: number; onNew: () => void }) 
 
 /** One gentle tip on a warm banner. */
 export function TipBanner({ text }: { text?: string }) {
+  const k = useTokens(); const tc = k.dark ? '#fde68a' : '#78350f';
   return (
-    <View accessible style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: 'rgba(255,251,235,0.9)', borderWidth: 1, borderColor: 'rgba(253,230,138,0.7)' }}>
+    <View accessible style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: k.dark ? k.tint('#f59e0b', 0.2) : 'rgba(255,251,235,0.9)', borderWidth: 1, borderColor: 'rgba(253,230,138,0.7)' }}>
       <Text style={{ fontSize: 24 }}>💡</Text>
-      <Text style={{ flex: 1, color: '#78350f' }}><Text style={{ fontWeight: '800', color: '#78350f' }}>Daily Tip: </Text>{text ?? 'Start with one small step instead of trying to finish everything at once.'}</Text>
+      <Text style={{ flex: 1, color: tc }}><Text style={{ fontWeight: '800', color: tc }}>Daily Tip: </Text>{text ?? 'Start with one small step instead of trying to finish everything at once.'}</Text>
     </View>
   );
 }
 
 /** Soft page background: lavender to cream. */
 export function SoftBackground({ children }: { children: React.ReactNode }) {
-  return <LinearGradient colors={['#f3efff', '#fdf2f8', '#fff8ee']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
+  const k = useTokens();
+  return <LinearGradient colors={(k.dark || k.flat ? ['transparent', 'transparent'] : [k.soft(0.1), '#fdf2f8', '#fff8ee']) as any} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
 }
 
 /** "+ Capture" pill with the companion's avatar peeking over the top edge. */
-export function CaptureFab({ onPress }: { onPress: () => void }) {
-  const g = useGet<Greeting>('/companion/greeting'); const d = g.data; const { motion } = useExperience(); const b = useRef(new Animated.Value(0)).current;
+export function CaptureFab({ onPress, onAvatar }: { onPress: () => void; onAvatar?: () => void }) {
+  const k = useTokens(); const g = useGet<Greeting>('/companion/greeting'); const d = g.data; const { motion } = useExperience(); const b = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (motion === 'off' || motion === 'reduced') return; const a = Animated.loop(Animated.sequence([Animated.timing(b, { toValue: 1, duration: 1400, useNativeDriver: true }), Animated.timing(b, { toValue: 0, duration: 1400, useNativeDriver: true })])); a.start(); return () => a.stop(); }, [motion, b]);
   return (
     <View style={{ position: 'absolute', right: 16, bottom: 16, alignItems: 'center' }} pointerEvents="box-none">
-      <Animated.View pointerEvents="none" style={{ width: 60, height: 32, overflow: 'hidden', alignItems: 'center', marginBottom: -8, zIndex: 2, transform: [{ translateY: b.interpolate({ inputRange: [0, 1], outputRange: [3, -2] }) }] }}>
-        <View style={{ borderRadius: 30, borderWidth: 3, borderColor: '#fff' }}><CompanionAvatar look={d?.look} kind={d?.avatar ?? 'person'} state="happy" size={56} label={d?.companion ?? 'Companion'} /></View>
+      <Animated.View style={{ width: 60, height: 40, overflow: 'hidden', alignItems: 'center', marginBottom: -10, zIndex: 2, transform: [{ translateY: b.interpolate({ inputRange: [0, 1], outputRange: [3, -2] }) }] }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Open ${d?.companion ?? 'your companion'}`} onPress={onAvatar} style={{ borderRadius: 30, borderWidth: 3, borderColor: '#fff' }}><View pointerEvents="none"><CompanionAvatar look={d?.look} kind={d?.avatar ?? 'person'} state="happy" size={56} label={d?.companion ?? 'Companion'} /></View></Pressable>
       </Animated.View>
       <Tap label="Capture" onPress={onPress}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#e0e7ff', borderRadius: 26, paddingVertical: 14, paddingHorizontal: 22, elevation: 6, shadowColor: '#6366f1', shadowOpacity: 0.3, shadowRadius: 10 }}>
-          <MaterialCommunityIcons name="plus" size={20} color="#4338ca" /><Text style={{ color: '#4338ca', fontWeight: '800' }}>Capture</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: k.soft(0.28), borderRadius: 26, paddingVertical: 14, paddingHorizontal: 22, elevation: 6, shadowColor: k.primary, shadowOpacity: 0.3, shadowRadius: 10 }}>
+          <MaterialCommunityIcons name="plus" size={20} color={k.primary} /><Text style={{ color: k.primary, fontWeight: '800' }}>Capture</Text>
         </View>
       </Tap>
     </View>

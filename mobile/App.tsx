@@ -21,7 +21,8 @@ import { GoalsScreen, GoalEditScreen } from './src/screens/Goals';
 import { PeopleScreen, PlacesScreen } from './src/screens/Lists';
 import { InboxScreen } from './src/screens/Inbox';
 import { SettingsScreen } from './src/screens/Settings';
-import { MoreScreen } from './src/screens/More';
+import { MoreScreen, MoreGroupScreen } from './src/screens/More';
+import { CompanionStudioScreen } from './src/screens/modules/CompanionStudio';
 import { TasksPlusScreen, NotesPlusScreen, LifeAreasScreen, StoryScreen } from './src/screens/modules/Work';
 import { HabitsPlusScreen, GoalsPlusScreen } from './src/screens/modules/Tracking';
 import { AssistantScreen, AiSettingsScreen, AutomationsScreen, DataScreen } from './src/screens/modules/AI';
@@ -51,7 +52,7 @@ const icons: Record<string, string> = { Today: 'calendar-today', Tasks: 'check-c
 function Tabs() {
   const theme: any = useTheme();
   return (
-    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, tabBarStyle: { backgroundColor: theme.colors.elevation.level3, borderTopWidth: 0, elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
+    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : 'rgba(255,255,255,0.97)', borderTopWidth: 1, borderTopColor: theme.dark ? 'rgba(255,255,255,0.08)' : '#ECE8FA', elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
       <Tab.Screen name="Today" component={TodayScreen} /><Tab.Screen name="Tasks" component={TasksScreen} /><Tab.Screen name="Notes" component={NotesScreen} /><Tab.Screen name="Habits" component={HabitsScreen} /><Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
@@ -111,7 +112,7 @@ function Themed() {
             <Stack.Screen name="Reviews" component={ReviewsScreen} />
             <Stack.Screen name="Projects" component={ProjectsScreen} />
             <Stack.Screen name="Vision" component={VisionScreen} />
-            <Stack.Screen name="Planner" component={PlannerScreen} />
+            <Stack.Screen name="Planner" component={PlannerScreen} /><Stack.Screen name="MoreGroup" component={MoreGroupScreen} /><Stack.Screen name="CompanionStudio" component={CompanionStudioScreen} />
           </Stack.Navigator>
           <UpdateBar />
           <CompanionDock route={routeName} onOpenFull={() => navRef.isReady() && navRef.navigate('Companion' as never)} />

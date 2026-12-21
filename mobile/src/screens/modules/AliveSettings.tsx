@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { DateField } from '../../components/ui';
 import { Banner, Button, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from 'react-native-paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet } from '../../online';
+import { Panel, useTokens } from '../../ui/kit';
 import { MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
 
 type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => <Card style={{ marginHorizontal: 12, marginVertical: 6 }}><Card.Title title={title} /><Card.Content style={{ gap: 8 }}>{children}</Card.Content></Card>;
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => { const k = useTokens(); return <Panel style={{ gap: 10 }}><Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{title}</Text>{children}</Panel>; };
+const EMOJI: Record<string, string> = { child: '🧒', teen: '🧑‍🎓', young_adult: '🎓', professional: '💼', lifelong: '📚' };
 
 /** Appearance and experience: same choices as web (style, age group, theme, text size, motion, focus, safety). */
 export function AppearanceScreen() {
-  const { prefs, save } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
+  const k = useTokens(); const { prefs, save } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
   const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
   const set = async (patch: Partial<Prefs>) => { const e = await save(patch); if (e) setMsg(e); };
   const setSafety = async (b: Partial<Safety>) => { const r = await act<Safety>('PUT', '/me/safety', b); if (r) safety.setData(r); };
@@ -23,32 +27,40 @@ export function AppearanceScreen() {
       <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>{banner}
       <Text style={{ margin: 12 }}>Pick how Livoriyo looks and feels. Your age group does not limit what you can do; a style is just a starting point.</Text>
       <Section title="Style">
-        <RadioButton.Group value={prefs.experience_mode} onValueChange={changeMode}>
-          {Object.entries(MODES).map(([v, m]) => <RadioButton.Item key={v} value={v} label={`${m.label}\n${m.blurb}`} />)}
-        </RadioButton.Group>
-        <Text variant="titleSmall">Age group (self-declared, not verified)</Text>
-        <RadioButton.Group value={prefs.age_group} onValueChange={changeAge}>
-          <RadioButton.Item value="under13" label="Under 13" /><RadioButton.Item value="teen" label="13 to 17" /><RadioButton.Item value="adult" label="18 or over" />
-        </RadioButton.Group>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {Object.entries(MODES).map(([v, m]) => { const on = prefs.experience_mode === v; return (
+            <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${m.label}. ${m.blurb}`} onPress={() => changeMode(v)} style={{ width: '47.5%', flexGrow: 1, padding: 12, borderRadius: 18, borderWidth: 2, borderColor: on ? k.primary : k.line, backgroundColor: on ? k.soft(0.12) : 'transparent', gap: 2 }}>
+              <Text style={{ fontSize: 24 }}>{EMOJI[v] ?? '✨'}</Text><Text style={{ fontWeight: '800', color: k.ink, fontSize: 14 }}>{m.label.replace(/ \(.*\)/, '')}</Text><Text style={{ color: k.muted, fontSize: 11.5 }}>{m.blurb}</Text>
+              {on ? <MaterialCommunityIcons name="check-circle" size={20} color={k.primary} style={{ position: 'absolute', top: 8, right: 8 }} /> : null}</Pressable>); })}
+        </View>
+        <Text style={{ fontWeight: '700', color: k.ink }}>Age group (self-declared, not verified)</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>{[['under13', 'Under 13'], ['teen', '13 to 17'], ['adult', '18 or over']].map(([v, l]) => <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: prefs.age_group === v }} onPress={() => changeAge(v)} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: prefs.age_group === v ? k.primary : k.soft(0.1) }}><Text style={{ fontWeight: '700', color: prefs.age_group === v ? '#fff' : k.ink, fontSize: 13 }}>{l}</Text></Pressable>)}</View>
         {prefs.age_group !== 'adult' && <HelperText type="info" visible>Safe mode is on for your age group. It cannot be switched off from this account.</HelperText>}
       </Section>
-      <Section title="Theme">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {(Object.entries(THEMES) as [ThemeId, (typeof THEMES)[ThemeId]][]).map(([id, th]) => (
-            <Chip key={id} selected={prefs.theme === id} showSelectedCheck onPress={() => set({ theme: id })} accessibilityLabel={`${th.label} theme`} icon="circle" textStyle={{ color: t.colors.onSurface }}>{th.label}</Chip>))}
+      <Section title="Color theme">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {(Object.entries(THEMES) as [ThemeId, (typeof THEMES)[ThemeId]][]).map(([id, th]) => { const on = prefs.theme === id; return (
+            <Pressable key={id} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${th.label} theme`} onPress={() => set({ theme: id })} style={{ width: 64, alignItems: 'center', gap: 4 }}>
+              <LinearGradient colors={[th.primary, th.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 3 : 0, borderColor: k.ink }}>{on ? <MaterialCommunityIcons name="check" size={22} color="#fff" /> : null}</LinearGradient>
+              <Text style={{ fontSize: 11, textAlign: 'center', fontWeight: on ? '800' : '500', color: k.ink }} numberOfLines={2}>{th.label}</Text></Pressable>); })}
         </View>
-        <Text variant="bodySmall">{THEMES[prefs.theme].blurb}</Text>
-        <Switch value={prefs.day_night} onValueChange={(v) => set({ day_night: v })} accessibilityLabel="Day and night" />
-        <Text variant="bodySmall">Day and night: dark between 7 pm and 6 am. Off follows your phone's setting.</Text>
-        <Text>Text size ({size}%)</Text>
-        <Slider minimumValue={80} maximumValue={150} step={5} value={size} onValueChange={setSize} onSlidingComplete={(v) => set({ text_scale: v })} accessibilityLabel="Text size" />
+        <Text style={{ color: k.muted, fontSize: 12.5 }}>{THEMES[prefs.theme].blurb}</Text>
+      </Section>
+      <Section title="Text and visuals">
+        <Text style={{ fontWeight: '700', color: k.ink }}>Text size ({size}%)</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ fontSize: 12, color: k.muted }}>A</Text>
+          <Slider style={{ flex: 1 }} minimumValue={80} maximumValue={150} step={5} value={size} onValueChange={setSize} onSlidingComplete={(v) => set({ text_scale: v })} minimumTrackTintColor={k.primary} thumbTintColor={k.primary} accessibilityLabel="Text size" /><Text style={{ fontSize: 20, color: k.muted }}>A</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <MaterialCommunityIcons name="weather-night" size={22} color={k.primary} />
+          <View style={{ flex: 1 }}><Text style={{ fontWeight: '700', color: k.ink }}>Dark mode at night</Text><Text style={{ color: k.muted, fontSize: 12 }}>Dark between 7 pm and 6 am. Off follows your phone's setting.</Text></View>
+          <Switch value={prefs.day_night} onValueChange={(v) => set({ day_night: v })} accessibilityLabel="Day and night" color={k.primary} /></View>
       </Section>
       <Section title="Motion and focus">
         <RadioButton.Group value={prefs.motion} onValueChange={(v) => set({ motion: v as Prefs['motion'] })}>
           <RadioButton.Item value="auto" label="Follow my phone's setting (recommended)" /><RadioButton.Item value="full" label="Full" /><RadioButton.Item value="reduced" label="Reduced (fades only)" /><RadioButton.Item value="off" label="Off" />
         </RadioButton.Group>
         <Text>Animation intensity: {['', 'Gentle', 'Normal', 'Lively'][prefs.intensity]}</Text>
-        <Slider minimumValue={1} maximumValue={3} step={1} value={prefs.intensity} onSlidingComplete={(v) => set({ intensity: v })} accessibilityLabel="Animation intensity" />
+        <Slider minimumTrackTintColor={k.primary} thumbTintColor={k.primary} minimumValue={1} maximumValue={3} step={1} value={prefs.intensity} onSlidingComplete={(v) => set({ intensity: v })} accessibilityLabel="Animation intensity" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={prefs.focus_mode} onValueChange={(v) => set({ focus_mode: v })} accessibilityLabel="Distraction-free mode" /><Text style={{ flex: 1 }}>Distraction-free mode: no decorative animation or celebrations.</Text></View>
       </Section>
       <Section title="Safety">

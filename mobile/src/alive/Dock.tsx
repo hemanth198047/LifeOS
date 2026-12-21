@@ -50,10 +50,10 @@ export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFul
   useEffect(() => { if (!caption) return; const t = setTimeout(() => setCaption(null), 12_000); return () => clearTimeout(t); }, [caption]);
   useEffect(() => { scroll.current?.scrollToEnd?.({ animated: false }); }, [msgs, busy]);
 
-  if (!o.ready || !p || prefs.focus_mode || (route ?? currentRoute()) === 'Companion') return null;
+  if (!o.ready || !p || prefs.focus_mode || ['Companion', 'Today'].includes(String(route ?? currentRoute()))) return null;
   const state = ls.listening ? 'listening' : sp.speaking ? 'speaking' : busy ? 'thinking' : 'idle';
   return (
-    <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ position: 'absolute', left: 0, right: 0, bottom: 150, alignItems: 'flex-end', paddingHorizontal: 12 }}>
+    <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ position: 'absolute', left: 0, right: 0, bottom: 176, alignItems: 'flex-end', paddingHorizontal: 12 }}>
       {open ? (
         <Surface elevation={4} style={{ width: '100%', maxWidth: 420, borderRadius: 16, padding: 10, maxHeight: 420 }} accessibilityLabel={`${p.name}, your AI companion`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

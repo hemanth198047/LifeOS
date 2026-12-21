@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { Appbar, Button, Divider, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { PageHeader } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { ensurePermission, rescheduleReminders } from '../platform/reminders';
 import { LOCAL } from '../core/store';
@@ -30,8 +31,13 @@ export function SettingsScreen({ navigation }: any) {
 
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Settings and sync" /></Appbar.Header>
+      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Settings and sync" /></PageHeader>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
+        <Text variant="titleMedium">Companion, look and AI</Text>
+        <List.Item title="AI Companion & Appearance" description="Change your companion's avatar, name and voice" left={(p) => <List.Icon {...p} icon="face-woman-shimmer-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('CompanionStudio')} />
+        <List.Item title="Style, theme and text size" description="Colours, dark mode, motion, safety" left={(p) => <List.Icon {...p} icon="palette-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('Appearance')} />
+        <List.Item title="AI providers and models" description="Choose the AI, free options first" left={(p) => <List.Icon {...p} icon="robot-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('AiSettings')} />
+        <Divider style={{ marginVertical: 12 }} />
         <Text variant="titleMedium">Sync with your Livoriyo server</Text>
         <Text variant="bodySmall" style={{ marginBottom: 8 }}>The app works fully without a server. Connect one to keep this phone and the web app in step.</Text>
         {signedIn ? (<>

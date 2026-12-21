@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Appbar, Banner, Button, Text, useTheme } from 'react-native-paper';
+import { PageHeader } from './ui/kit';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useApp, useLive } from './app';
 import { LOCAL } from './core/store';
@@ -43,7 +44,7 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
       <Button mode="contained" onPress={() => nav.navigate('Settings')}>Open Settings and sync</Button></View>) : children;
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header>{back && <Appbar.BackAction onPress={() => nav.goBack()} />}<Appbar.Content title={title} />{o.ready ? actions : null}</Appbar.Header>
+      <PageHeader>{back && <Appbar.BackAction onPress={() => nav.goBack()} />}<Appbar.Content title={title} />{o.ready ? actions : null}</PageHeader>
       {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 150 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
     </View>
   );

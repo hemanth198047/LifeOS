@@ -1,6 +1,7 @@
 import React from 'react';
 import { FlatList, View } from 'react-native';
 import { Appbar, Button, Text } from 'react-native-paper';
+import { PageHeader } from '../ui/kit';
 import { Card3D as Card } from '../alive/Card3D';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
@@ -12,7 +13,7 @@ export function InboxScreen({ navigation }: any) {
   const done = (id: string, status = 'processed') => store.update('inbox_items', id, { status, processed_at: new Date().toISOString() });
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Inbox" /></Appbar.Header>
+      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Inbox" /></PageHeader>
       <FlatList data={items} keyExtractor={(i) => i.id} ListEmptyComponent={<Empty text="Inbox zero." />} contentContainerStyle={{ padding: 12, gap: 8 }}
         renderItem={({ item }) => <Card><Card.Content><Text>{item.raw_text}</Text></Card.Content><Card.Actions>
           <Button onPress={async () => { const p = parseCapture(item.raw_text); await store.create('tasks', { title: p.title || item.raw_text, status: 'todo', priority: p.priority, due_date: p.due_date }); await done(item.id); }}>To task</Button>

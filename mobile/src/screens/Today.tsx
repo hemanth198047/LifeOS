@@ -9,6 +9,7 @@ import { TaskRow } from './Tasks';
 import { CompanionGreeting, NudgeCard, StudyTodayCard } from '../alive/parts';
 import { routeAllowed, useExperience } from '../experience';
 import { useGet } from '../online';
+import { SectionTitle } from '../ui/kit';
 import { CompanionHero, DayWidget, DueCard, FeatureGrid, LandingHeader, SoftBackground, TipBanner, CaptureFab } from '../alive/Landing';
 
 export function TodayScreen({ navigation }: any) {
@@ -30,7 +31,7 @@ export function TodayScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1 }}>
       <SoftBackground>
-      <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <LandingHeader name={me.data?.displayName} unread={(nudgeCount.data?.nudges?.length ?? 0) + (data?.inbox ?? 0) > 0} onBell={() => navigation.navigate('Notifications')} />
         {signedIn && <Button compact icon={syncing ? 'sync' : 'cloud-sync-outline'} style={{ alignSelf: 'flex-end', marginRight: 10 }} onPress={async () => setMsg((await syncNow()) ?? 'Up to date')}>{syncing ? 'Syncing' : 'Sync now'}</Button>}
         <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>
@@ -39,16 +40,16 @@ export function TodayScreen({ navigation }: any) {
         <FeatureGrid navigation={navigation} pending={data?.pending ?? 0} habitsDone={habitsDone} habitsTotal={data?.habits.length ?? 0} />
         <DueCard count={data?.due.length ?? 0} onNew={() => setCap(true)} />
         <TipBanner text={tips.data?.tips?.[0]?.text} />
-        <StudyTodayCard /><NudgeCard />
+        <StudyTodayCard /><NudgeCard showTip={false} />
         {data && data.inbox > 0 && <Card style={{ margin: 12 }} onPress={() => navigation.navigate('Inbox')}><Card.Content><Text>{data.inbox} item(s) in your inbox to sort</Text></Card.Content></Card>}
-        <List.Subheader>Due today and overdue</List.Subheader>
-        {data?.due.length ? data.due.map((t) => <TaskRow key={t.id} t={t} onOpen={() => navigation.navigate('TaskEdit', { id: t.id })} />) : <Text style={{ marginHorizontal: 16 }}>Nothing due. Enjoy the space.</Text>}
-        <List.Subheader>Habits</List.Subheader>
-        {data?.habits.length ? data.habits.map((h) => { const done = data.logs.has(h.id); return <List.Item key={h.id} title={h.name} onPress={() => navigation.navigate('HabitEdit', { id: h.id })} left={() => <Checkbox status={done ? 'checked' : 'unchecked'} onPress={() => toggleHabit(h.id, done)} />} />; }) : <Text style={{ marginHorizontal: 16 }}>No habits yet.</Text>}
+        {data?.due.length ? <SectionTitle>Due today and overdue</SectionTitle> : null}
+        {data?.due.length ? data.due.map((t) => <TaskRow key={t.id} t={t} onOpen={() => navigation.navigate('TaskEdit', { id: t.id })} />) : null}
+        {data?.habits.length ? <SectionTitle>Habits</SectionTitle> : null}
+        {data?.habits.length ? data.habits.map((h) => { const done = data.logs.has(h.id); return <List.Item key={h.id} title={h.name} onPress={() => navigation.navigate('HabitEdit', { id: h.id })} left={() => <Checkbox status={done ? 'checked' : 'unchecked'} onPress={() => toggleHabit(h.id, done)} />} />; }) : null}
         {data && data.noWhy.length > 0 && <Card style={{ margin: 12 }} onPress={() => navigation.navigate('TaskEdit', { id: data.noWhy[0].id })}><Card.Content><Text variant="titleSmall">Why?</Text><Text>{data.noWhy.length} important task(s) are not linked to a goal, e.g. “{data.noWhy[0].title}”. Tap to connect the story.</Text></Card.Content></Card>}
       </ScrollView>
       </SoftBackground>
-      <CaptureFab onPress={() => setCap(true)} />
+      <CaptureFab onPress={() => setCap(true)} onAvatar={() => navigation.navigate('Companion')} />
       <Portal><Dialog visible={cap} onDismiss={() => setCap(false)}><Dialog.Title>Capture</Dialog.Title><Dialog.Content>
         <TextInput autoFocus label="What's on your mind?" value={text} onChangeText={setText} multiline />
         <Text variant="bodySmall" style={{ marginTop: 6 }}>Try: “Call mum tomorrow p2”. p1-p4 sets priority; today, tomorrow, next week or 2027-01-31 sets the date.</Text></Dialog.Content>

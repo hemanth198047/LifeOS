@@ -79,9 +79,9 @@ export function CompanionGreeting({ fallback = null }: { fallback?: React.ReactN
 }
 
 /** Calm, optional suggestions and one tip. Hidden when empty, switched off, or in quiet hours. */
-export function NudgeCard() {
+export function NudgeCard({ showTip = true }: { showTip?: boolean }) {
   const nav = useNavigation<any>(); const n = useGet<{ nudges: { kind: string; text: string; path: string }[] }>('/nudges'); const t = useGet<{ tips: { id: string; text: string }[] }>('/tips');
-  const nudges = n.data?.nudges ?? []; const tip = t.data?.tips?.[0]; if (!nudges.length && !tip) return null;
+  const nudges = n.data?.nudges ?? []; const tip = showTip ? t.data?.tips?.[0] : undefined; if (!nudges.length && !tip) return null;
   const go = (path: string) => { const m: Record<string, string> = { '/study-plan': 'StudyToday', '/library': 'LibraryM', '/insights': 'Insights', '/rooms': 'Rooms', '/games': 'Games', '/curriculum': 'Curriculum', '/companion': 'Companion', '/learning': 'Learning', '/focus': 'Focus', '/habits': 'HabitsPlus', '/goals': 'GoalsPlus', '/tasks': 'TasksPlus', '/wellbeing': 'Wellbeing' }; nav.navigate(m[path] ?? 'More'); };
   return (
     <Card style={{ margin: 12 }}><Card.Content style={{ gap: 6 }}>

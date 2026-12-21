@@ -19,9 +19,9 @@ type Role = { id: string; label: string; blurb: string };
 type Profile = { voice_source?: string; name: string; avatar: AvatarKind; look?: Look; personality: string[]; role: string; proactivity: string; greeting_frequency: string; spoken_greeting: boolean; quiet_start: string; quiet_end: string; tts_enabled: boolean; tts_voice: string | null; tts_rate: number; tts_pitch: number; stt_enabled: boolean; sees_context: boolean; voice_input_allowed: boolean; roles: Role[]; traits: string[] };
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
-export function CompanionScreen() {
+export function CompanionScreen({ route }: any) {
   const o = useOnline(); const nav = useNavigation<any>(); const { motion } = useExperience(); const prof = useGet<Profile>('/me/companion'); const ai = useGet<any>('/me/ai'); const { act, banner, msg, setMsg } = useAct(); const sp = useSpeaker();
-  const [tab, setTab] = useState('chat'); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
+  const [tab, setTab] = useState(route?.params?.tab === 'settings' ? 'settings' : 'chat'); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
   const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[]>([]); const scroll = useRef<any>(null);
   useEffect(() => { listVoices().then(setVoices); }, []); useEffect(() => { scroll.current?.scrollToEnd({ animated: motion !== 'off' }); }, [msgs, busy]);   // eslint-disable-line react-hooks/exhaustive-deps
   const p = prof.data; const save = async (b: Partial<Profile>) => { const before = prof.data; prof.setData((old) => ({ ...(old as Profile), ...b })); const r = await act<Profile>('PUT', '/me/companion', b, 'Saved'); if (r) prof.setData((old) => ({ ...(old as Profile), ...r })); else prof.setData(before); };   // shows the change at once; undone (with a message at the bottom) if the server says no

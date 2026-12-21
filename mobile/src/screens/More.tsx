@@ -1,11 +1,18 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import { Appbar, List } from 'react-native-paper';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Text } from 'react-native-paper';
+import { useGet } from '../online';
+import { Panel, ScreenHeader, SectionTitle, Soft, useTokens } from '../ui/kit';
+import { today } from '../core/util';
+import { PageHeader } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { routeAllowed, useExperience } from '../experience';
 
-const GROUPS: { title: string; items: [string, string, string, string?][] }[] = [
+export const GROUPS: { title: string; items: [string, string, string, string?][] }[] = [
   { title: 'Plan', items: [['Calendar', 'calendar-month-outline', 'Calendar', 'Day, week, month, agenda, ICS'], ['Planner', 'calendar-clock', 'Planner', 'Plan my day, rollover, close day'], ['Projects', 'folder-outline', 'Projects'], ['Vision', 'telescope', 'Vision'], ['Routines', 'format-list-checks', 'Routines'], ['Reviews', 'clipboard-check-outline', 'Reviews']] },
   { title: 'Work (online)', items: [['Tasks, all views', 'view-list', 'TasksPlus', 'Board, matrix, tags, bulk, trash'], ['Notes, folders and links', 'note-multiple-outline', 'NotesPlus'], ['Habits, full', 'repeat', 'HabitsPlus', 'Heatmap, groups, rest days'], ['Goals, full', 'flag-checkered', 'GoalsPlus', 'Milestones, journal, links'], ['Focus', 'timer-outline', 'Focus'], ['Time tracking', 'clock-outline', 'Time']] },
   { title: 'Life (online)', items: [['Family', 'home-heart', 'Family'], ['Finance', 'cash-multiple', 'Finance'], ['Learning', 'school-outline', 'Learning'], ['Career', 'briefcase-outline', 'Career'], ['Travel', 'airplane', 'Travel'], ['Documents', 'file-document-outline', 'Documents'], ['People hub', 'account-heart-outline', 'PeopleHub'], ['Journal', 'book-open-variant', 'Journal'], ['Wellbeing', 'heart-pulse', 'Wellbeing']] },
@@ -15,27 +22,77 @@ const GROUPS: { title: string; items: [string, string, string, string?][] }[] = 
   { title: 'AI and system', items: [['Assistant', 'robot-outline', 'Assistant'], ['AI settings', 'cog-outline', 'AiSettings'], ['Automations', 'cog-sync-outline', 'Automations'], ['Reminders', 'bell-outline', 'Notifications'], ['Search everything', 'magnify', 'Search'], ['Your data and admin', 'database-export-outline', 'Data']] },
 ];
 
-const GROUP_ICONS = ['calendar-month-outline', 'briefcase-outline', 'heart-outline', 'school-outline', 'palette-outline', 'chart-line', 'robot-outline'];
+const EVERYDAY: [string, string, string, string?][] = [['Inbox', 'inbox', 'Inbox'], ['Goals (why)', 'flag-outline', 'Goals'], ['People (who)', 'account-multiple-outline', 'People'], ['Places (where)', 'map-marker-outline', 'Places'], ['Settings and sync', 'cloud-sync-outline', 'Settings']];
+/** Card order and colours on the More screen. The "Look, feel and safety" group is shown as the highlighted companion card instead. */
+export const TILES: { title: string; label: string; icon: string; hue: string; items: [string, string, string, string?][] }[] = [
+  { title: 'Everyday', label: 'Everyday', icon: 'cloud-check-outline', hue: '#10b981', items: EVERYDAY },
+  ...GROUPS.filter((g) => g.title !== 'Look, feel and safety').map((g, i) => ({ title: g.title, label: g.title.replace(' (online)', ''), icon: ['calendar-month-outline', 'briefcase-outline', 'heart-outline', 'school-outline', 'chart-line', 'robot-outline'][i % 6], hue: ['#6366f1', '#3b82f6', '#ec4899', '#f59e0b', '#06b6d4', '#8b5cf6'][i % 6], items: g.items })),
+];
+const isOnline = (t: string) => /online/.test(t);
 
 export function MoreScreen({ navigation }: any) {
-  const { signedIn } = useApp(); const { mode } = useExperience(); const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
-  const row = (title: string, icon: string, to: string, desc?: string) => !routeAllowed(mode, to) ? null : <List.Item key={to + title} title={title} description={desc} left={(p) => <List.Icon {...p} icon={icon} />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate(to)} />;
+  const { signedIn, store } = useApp(); const { mode } = useExperience(); const k = useTokens(); const me = useGet<any>('/me');
+  const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
+  const st = useLive(async (s) => { const habits = await s.list('habits', { where: `${col('archived_at')} is null` }); const logs = await s.list('habit_logs', { where: `${col('log_date')} = ?`, params: [today()] });
+    return { habits: habits.length, done: new Set(logs.map((l) => l.habit_id)).size, pending: await s.count('tasks', `${col('status')} in ('todo','in_progress','waiting')`) }; });
+  const name = me.data?.displayName ?? 'Livoriyo'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to)) })).filter((g) => g.its.length);
+  const look = [['Avatar and look', 'face-woman-shimmer-outline', 'CompanionStudio'], ['Themes and style', 'palette-outline', 'Appearance'], ['Safety', 'shield-check-outline', 'GuardianM']].filter(([, , to]) => routeAllowed(mode, to) || to === 'CompanionStudio');
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header><Appbar.Content title="More" /><Appbar.Action icon="magnify" accessibilityLabel="Search" onPress={() => navigation.navigate('Search')} /></Appbar.Header>
-      <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
-        <List.AccordionGroup>
-          <List.Accordion id="offline" title="Everyday (works offline)" left={(p) => <List.Icon {...p} icon="cloud-check-outline" />}>
-            {row('Inbox', 'inbox', 'Inbox', inbox ? `${inbox} to sort` : undefined)}
-            {row('Goals (why)', 'flag-outline', 'Goals')}
-            {row('People (who)', 'account-multiple-outline', 'People')}
-            {row('Places (where)', 'map-marker-outline', 'Places')}
-            {row('Settings and sync', 'cloud-sync-outline', 'Settings', signedIn ? 'Connected' : 'Not connected: works offline')}
-          </List.Accordion>
-          {GROUPS.map((g, i) => { const its = g.items.filter(([, , to]) => routeAllowed(mode, to)); return its.length ? <List.Accordion key={g.title} id={g.title} title={g.title} description={`${its.length} items`} left={(p) => <List.Icon {...p} icon={GROUP_ICONS[i % GROUP_ICONS.length]} />}>{its.map(([t, ic, to, d]) => row(t, ic, to, d))}</List.Accordion> : null; })}
-        </List.AccordionGroup>
-        {row('Server inbox', 'inbox-arrow-down', 'ServerInbox', 'Items captured on web or other devices')}
-      </ScrollView>
+      <Soft>
+        <ScreenHeader title="More & Explore" />
+        <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+          <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <LinearGradient colors={[k.primary, k.accent]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>{String(name).slice(0, 1).toUpperCase()}</Text></LinearGradient>
+            <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', fontSize: 17, color: k.ink }}>{name}</Text><Text style={{ color: k.muted, fontSize: 12.5 }}>{signedIn ? 'Connected to your server' : 'Works offline on this phone'}</Text></View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Settings and sync" onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}><MaterialCommunityIcons name="cog-outline" size={24} color={k.primary} /></Pressable>
+          </Panel>
+          <Pressable accessibilityRole="search" accessibilityLabel="Search everything" onPress={() => navigation.navigate('Search')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 14, marginTop: 12, padding: 13, borderRadius: 18, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>
+            <MaterialCommunityIcons name="magnify" size={20} color={k.muted} /><Text style={{ color: k.muted }}>Search everything…</Text></Pressable>
+          <LinearGradient colors={[k.primary, k.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: 14, marginTop: 14, borderRadius: 24, padding: 14, shadowColor: k.primary, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 }}>
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>✨ AI Companion & Appearance</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 12.5, marginTop: 2 }}>Choose who talks with you, how they look and sound, and how the app looks.</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              {look.map(([l, ic, to]) => <Pressable key={to} accessibilityRole="button" accessibilityLabel={l} onPress={() => navigation.navigate(to)} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 16, backgroundColor: pressed ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.22)' })}>
+                <MaterialCommunityIcons name={ic as any} size={24} color="#fff" /><Text style={{ color: '#fff', fontWeight: '700', fontSize: 11.5, textAlign: 'center' }}>{l}</Text></Pressable>)}
+            </View>
+          </LinearGradient>
+          <SectionTitle>Explore</SectionTitle>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginHorizontal: 14, marginTop: 8 }}>
+            {tiles.map((g) => <Pressable key={g.title} accessibilityRole="button" accessibilityLabel={`${g.label}, ${g.its.length} items`} onPress={() => navigation.navigate('MoreGroup', { title: g.title })}
+              style={({ pressed }) => ({ width: '48.2%', flexGrow: 1, padding: 14, borderRadius: 22, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, gap: 8, shadowColor: g.hue, shadowOpacity: k.dark ? 0 : 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 2, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+              <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: g.hue, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={g.icon as any} size={24} color="#fff" /></View>
+              <View><Text style={{ fontWeight: '800', fontSize: 15, color: k.ink }}>{g.label}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{g.its.length} items{isOnline(g.title) ? ' · online' : ''}{g.title === 'Everyday' && inbox ? ` · ${inbox} to sort` : ''}</Text></View></Pressable>)}
+          </View>
+          {st ? <View style={{ flexDirection: 'row', gap: 10, marginHorizontal: 14, marginTop: 14 }}>
+            {[['🔥', `${st.done}/${st.habits}`, 'Habits today'], ['✅', String(st.pending), 'Open tasks']].map(([e, v, l]) => <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 20, backgroundColor: k.soft(0.1), borderWidth: 1, borderColor: k.line }}>
+              <Text style={{ fontSize: 26 }}>{e}</Text><View><Text style={{ fontWeight: '800', fontSize: 18, color: k.ink }}>{v}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{l}</Text></View></View>)}
+          </View> : null}
+          {routeAllowed(mode, 'ServerInbox') ? <Pressable accessibilityRole="button" onPress={() => navigation.navigate('ServerInbox')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>
+            <MaterialCommunityIcons name="inbox-arrow-down" size={24} color={k.primary} /><View style={{ flex: 1 }}><Text style={{ fontWeight: '700', color: k.ink }}>Server inbox</Text><Text style={{ color: k.muted, fontSize: 12 }}>Items captured on web or other devices</Text></View><MaterialCommunityIcons name="chevron-right" size={22} color={k.muted} /></Pressable> : null}
+        </ScrollView>
+      </Soft>
+    </View>
+  );
+}
+
+/** One group of the More screen, listed as rich rows. */
+export function MoreGroupScreen({ route, navigation }: any) {
+  const { mode } = useExperience(); const k = useTokens(); const { signedIn } = useApp(); const g = TILES.find((x) => x.title === route.params?.title) ?? TILES[0];
+  const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
+  const its = g.items.filter(([, , to]) => routeAllowed(mode, to));
+  return (
+    <View style={{ flex: 1 }}>
+      <Soft>
+        <ScreenHeader title={g.label} onBack={() => navigation.goBack()} subtitle={isOnline(g.title) ? 'These need your server connection' : undefined} />
+        <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+          {its.map(([t, ic, to, d]) => <Pressable key={to + t} accessibilityRole="button" onPress={() => navigation.navigate(to)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 10, padding: 14, borderRadius: 20, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, shadowColor: g.hue, shadowOpacity: k.dark ? 0 : 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+            <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: k.tint(g.hue, 0.3), alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={ic as any} size={23} color={g.hue} /></View>
+            <View style={{ flex: 1 }}><Text style={{ fontWeight: '700', fontSize: 15, color: k.ink }}>{t}</Text>
+              {(d || (to === 'Inbox' && inbox) || (to === 'Settings')) ? <Text style={{ color: k.muted, fontSize: 12 }}>{to === 'Inbox' && inbox ? `${inbox} to sort` : to === 'Settings' ? (signedIn ? 'Connected' : 'Not connected: works offline') : d}</Text> : null}</View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color={k.muted} /></Pressable>)}
+        </ScrollView>
+      </Soft>
     </View>
   );
 }
