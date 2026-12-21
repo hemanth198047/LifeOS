@@ -1,3 +1,4 @@
+import { UpdatePrompt } from './components/UpdatePrompt';
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MantineProvider, type CSSVariablesResolver } from '@mantine/core';
@@ -32,7 +33,7 @@ function Themed() {
     <MantineProvider theme={theme} cssVariablesResolver={resolver} defaultColorScheme="light">
       <DayNight on={prefs.day_night} />
       <Notifications position="top-right" />
-      <BrowserRouter><App /></BrowserRouter>
+      <BrowserRouter><App /><UpdatePrompt /></BrowserRouter>
     </MantineProvider>
   );
 }

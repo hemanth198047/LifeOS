@@ -5,6 +5,7 @@ import { ExperienceProvider } from './src/experience';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NavigationContainer, DarkTheme as NavDark, DefaultTheme as NavLight, useNavigationContainerRef } from '@react-navigation/native';
 import { CompanionDock } from './src/alive/Dock';
+import { UpdateBar } from './src/components/UpdateBar';
 import { setRoute } from './src/alive/bus';
 import { Backdrop } from './src/alive/Backdrop';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -112,6 +113,7 @@ function Themed() {
             <Stack.Screen name="Vision" component={VisionScreen} />
             <Stack.Screen name="Planner" component={PlannerScreen} />
           </Stack.Navigator>
+          <UpdateBar />
           <CompanionDock route={routeName} onOpenFull={() => navRef.isReady() && navRef.navigate('Companion' as never)} />
         </NavigationContainer>
         <StatusBar style="auto" />

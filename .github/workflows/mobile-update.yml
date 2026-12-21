@@ -1,0 +1,46 @@
+name: mobile-update
+# After CI passes on main, publish the phone app's JavaScript to installed phones over the air (EAS Update).
+# Does nothing until the repository secret EXPO_TOKEN exists. See docs/AUTO_UPDATE.md.
+# Phones only receive it if the change needs no new native code. When native code changes, raise "version" in mobile/app.json and build a new APK.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check setup
+        id: cfg
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::notice::Phone over-the-air updates are not set up yet (missing EXPO_TOKEN). See docs/AUTO_UPDATE.md. Skipping."; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.go == 'yes'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.go == 'yes'
+        with:
+          node-version: 22
+      - name: Publish update
+        if: steps.cfg.outputs.go == 'yes'
+        working-directory: mobile
+        env:
+          COMMIT_MSG: ${{ github.event.workflow_run.head_commit.message || 'manual update' }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx --yes eas-cli@latest update --branch production --message "$COMMIT_MSG" --non-interactive

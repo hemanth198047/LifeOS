@@ -5,8 +5,11 @@ import { useApp, useLive } from '../app';
 import { ensurePermission, rescheduleReminders } from '../platform/reminders';
 import { LOCAL } from '../core/store';
 import { LoginCast } from '../alive/LoginCast';
+import { checkForUpdateNow } from '../components/UpdateBar';
+import Constants from 'expo-constants';
 
 export function SettingsScreen({ navigation }: any) {
+  const [upd, setUpd] = React.useState<string | null>(null);
   const { store, session, syncer, syncNow, syncing, signedIn, refreshAuth } = useApp();
   const info = useLive(async (s) => ({ last: await s.kvGet('last_sync'), err: await s.kvGet('last_error'), pending: await s.pendingCount(), log: await s.recentLog(15), reminders: (await s.kvGet('reminders')) === '1', ws: await s.workspaceId() }));
   const [url, setUrl] = useState(session.serverUrl); const [email, setEmail] = useState(session.email); const [pw, setPw] = useState(''); const [name, setName] = useState(''); const [mode, setMode] = useState('login');
@@ -51,6 +54,11 @@ export function SettingsScreen({ navigation }: any) {
         {err ? <HelperText type="error" visible>{err}</HelperText> : null}
         <Divider style={{ marginVertical: 16 }} />
         <List.Item title="Reminders" description="Local notifications for due tasks and habits. Only titles are used." right={() => <Switch value={!!info?.reminders} onValueChange={toggleRem} />} />
+        <Divider style={{ marginVertical: 16 }} />
+        <Text variant="titleMedium">App updates</Text>
+        <Text variant="bodySmall">Version {Constants.expoConfig?.version ?? '1.0.0'}. The app looks for a new version each time it opens.</Text>
+        <Button mode="outlined" compact style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={async () => setUpd(await checkForUpdateNow())}>Check for updates</Button>
+        {upd ? <Text variant="bodySmall" accessibilityLiveRegion="polite" style={{ marginTop: 4 }}>{upd}</Text> : null}
         <Divider style={{ marginVertical: 16 }} />
         <Text variant="titleMedium">Recent sync activity</Text>
         {(info?.log ?? []).length === 0 ? <Text variant="bodySmall">Nothing yet.</Text> : info!.log.map((l: any, i: number) => <Text key={i} variant="bodySmall" style={{ marginTop: 4 }}>{new Date(l.at).toLocaleTimeString()} · {l.message}</Text>)}
