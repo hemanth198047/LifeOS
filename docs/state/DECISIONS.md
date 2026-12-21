@@ -139,3 +139,6 @@ User: "LifeOS not recommended by many". Renamed everything a person sees or type
 
 ## ADR-033 — Self-updating apps (2026-12-21)
 Web: each build writes `/version.json` and embeds the same id; `UpdatePrompt` polls it (5 min and on tab focus), shows "A new version is ready: Later / Update", never reloads by itself. nginx serves `version.json` uncached and the service worker skips it. Phone: `expo-updates` (EAS Update), runtime version follows `app.json` version, channel `production`; `UpdateBar` + Settings "Check for updates"; workflow `mobile-update.yml` publishes on green main when `EXPO_TOKEN` exists. Native changes still need a new APK. Server stays on workflow `deploy`; no in-app "update the server" button (it would give the app control of Docker).
+
+## ADR-034 — Landing page redesign from the "Lo Today" spec (2026-12-21)
+The phone Today screen follows the user's design brief (lavender/peach/mint pastel, gradient "Lo" mark, purple companion hero with typing-effect chips, ring progress widget, 3x3 pastel feature grid, sleepy-mascot due card, tip banner, "+ Capture" pill). Built with the existing stack (react-native-paper, expo-linear-gradient, RN Animated springs) instead of Tailwind/Framer Motion. Code: `mobile/src/alive/Landing.tsx`. Weather was left out (no weather source in the app). Child mode keeps 6 big tiles. Not yet seen on a real phone.
