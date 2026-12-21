@@ -16,7 +16,7 @@ import { DEFAULT_LOOK, type Look } from '../../alive/personAvatar';
 import { CompanionAvatar, type AvatarKind, type AvatarState } from '../../alive/parts';
 import { listVoices, useSpeaker } from '../../alive/voice';
 import { OwnVoice } from '../../alive/OwnVoice';
-import { fetchClone } from '../../alive/ownVoice';
+import { fetchClone } from '../../alive/voiceClone';
 
 const ROLE_ICON: Record<string, string> = { co_student: 'account-multiple', teacher: 'school', mentor: 'compass', productivity_coach: 'rocket-launch', critical_reviewer: 'magnify-scan', executive_assistant: 'briefcase', accountability: 'handshake' };
 const STARTERS: Record<string, string[]> = {

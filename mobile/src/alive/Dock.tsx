@@ -1,4 +1,4 @@
-import { fetchClone } from './ownVoice';
+import { fetchClone } from './voiceClone';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceKind } from './voiceGender';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
