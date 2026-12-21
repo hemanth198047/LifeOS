@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Panel, Purpose, SectionTitle, TabPills, useTokens } from '../../ui/kit';
 import { Button, Checkbox, Chip, Dialog, IconButton, List, Portal, SegmentedButtons, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
@@ -64,22 +66,33 @@ export function TasksPlusScreen() {
   const list = useGet<any[]>(`/tasks?${params}`, [params]); const tags = useGet<any[]>('/tags'); const areas = useGet<any[]>('/life-areas'); const tmpl = useGet<any[]>('/task-templates'); const rows = list.data ?? [];
   const toggle = (id: string) => { const s = new Set(sel); s.has(id) ? s.delete(id) : s.add(id); setSel(s); };
   const bulk = async (action: string, value?: string) => { const r = await act('POST', '/tasks/bulk', { ids: [...sel], action, value }, `${sel.size} updated`); if (r) { setSel(new Set()); list.reload(); } };
-  const row = (t: any) => <List.Item key={t.id} title={t.title} description={[t.dueDate, `P${t.priority}`, ...(t.tags ?? []).map((x: string) => '#' + x)].filter(Boolean).join(' · ')} titleStyle={t.status === 'done' ? { textDecorationLine: 'line-through' } : undefined}
-    onPress={() => (sel.size ? toggle(t.id) : filter === 'trash' ? undefined : nav.navigate('TaskEdit', { id: t.id }))} onLongPress={() => toggle(t.id)} left={() => <Checkbox status={sel.has(t.id) ? 'checked' : 'unchecked'} onPress={() => toggle(t.id)} />}
-    right={() => filter === 'trash' ? <View style={{ flexDirection: 'row' }}><Button compact onPress={async () => { await act('POST', `/tasks/${t.id}/restore`); list.reload(); }}>Restore</Button><Button compact onPress={async () => { await act('DELETE', `/tasks/${t.id}/purge`); list.reload(); }}>Purge</Button></View> : null} />;
-  const col = (title: string, xs: any[]) => <View key={title}><List.Subheader>{title} ({xs.length})</List.Subheader>{xs.map(row)}</View>;
+  const k = useTokens(); const PRI = ['', '#94a3b8', '#3b82f6', '#f59e0b', '#ef4444'];
+  const row = (t: any) => { const on = sel.has(t.id); const late = t.dueDate && t.dueDate < today() && t.status !== 'done'; return (
+    <Pressable key={t.id} accessibilityRole="button" onPress={() => (sel.size ? toggle(t.id) : filter === 'trash' ? undefined : nav.navigate('TaskEdit', { id: t.id }))} onLongPress={() => toggle(t.id)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, marginHorizontal: 14, marginTop: 8, borderRadius: 18, backgroundColor: on ? k.tint(k.primary, 0.2) : k.card, borderWidth: 1, borderColor: on ? k.primary : k.line }}>
+      <View style={{ width: 5, alignSelf: 'stretch', borderRadius: 3, backgroundColor: PRI[t.priority] ?? '#94a3b8' }} />
+      <Pressable onPress={() => toggle(t.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: on }}><MaterialCommunityIcons name={on ? 'checkbox-marked-circle' : 'circle-outline'} size={24} color={on ? k.primary : k.muted} /></Pressable>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontWeight: '800', color: k.ink, textDecorationLine: t.status === 'done' ? 'line-through' : 'none' }} numberOfLines={2}>{t.title}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {t.dueDate ? <Text style={{ color: late ? '#dc2626' : k.muted, fontSize: 12, fontWeight: late ? '800' : '500' }}>📅 {t.dueDate}{late ? ' · overdue' : ''}</Text> : null}
+          <Text style={{ color: k.muted, fontSize: 12 }}>P{t.priority}</Text>{(t.tags ?? []).map((x: string) => <Text key={x} style={{ color: k.primary, fontSize: 12 }}>#{x}</Text>)}</View></View>
+      {filter === 'trash' ? <View style={{ flexDirection: 'row' }}><Button compact onPress={async () => { await act('POST', `/tasks/${t.id}/restore`); list.reload(); }}>Restore</Button><Button compact onPress={async () => { await act('DELETE', `/tasks/${t.id}/purge`); list.reload(); }}>Purge</Button></View> : null}
+    </Pressable>); };
+  const col = (title: string, xs: any[], hue?: string) => <View key={title}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 14, marginTop: 14 }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: hue ?? k.primary }} /><Text style={{ fontWeight: '800', color: k.ink, textTransform: 'capitalize' }}>{title}</Text><Text style={{ color: k.muted }}>{xs.length}</Text></View>{xs.length ? xs.map(row) : <Text style={{ color: k.muted, marginHorizontal: 14, marginTop: 6, fontSize: 12.5 }}>Nothing here</Text>}</View>;
   return (<OnlineScreen title="Tasks (all views)">{banner}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 12 }}>{FILTERS.map(([v, l]) => <Chip key={v} selected={filter === v} onPress={() => { setFilter(v); setSel(new Set()); }}>{l}</Chip>)}</View>
-    <View style={{ paddingHorizontal: 12, gap: 6 }}><SegmentedButtons value={view} onValueChange={setView} buttons={[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }, { value: 'matrix', label: 'Matrix' }, { value: 'table', label: 'Table' }]} />
-      <TextInput label="Search" value={qq} onChangeText={setQq} /><PickField label="Tag" value={tag} onChange={setTag} options={(tags.data ?? []).map((t) => ({ value: t.name, label: `#${t.name}` }))} /><PickField label="Life area" value={area} onChange={setArea} options={(areas.data ?? []).map((a) => ({ value: a.id, label: a.name }))} /></View>
+    <Purpose title="Every task, your way" icon="view-dashboard-outline" hue="#10b981">Switch between a list, a board by progress, a priority matrix and a table. Long-press a task to select several and change them together.</Purpose>
+    <TabPills value={view} onChange={setView} items={[{ value: 'list', label: 'List', icon: 'format-list-bulleted' }, { value: 'board', label: 'Board', icon: 'view-column' }, { value: 'matrix', label: 'Matrix', icon: 'view-grid' }, { value: 'table', label: 'Table', icon: 'table' }]} />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginHorizontal: 14 }}>{FILTERS.map(([v, l]) => <Chip key={v} selected={filter === v} onPress={() => { setFilter(v); setSel(new Set()); }}>{l}</Chip>)}</View>
+    <Panel style={{ gap: 6 }}><TextInput label="Search tasks" value={qq} onChangeText={setQq} /><PickField label="Tag" value={tag} onChange={setTag} options={(tags.data ?? []).map((t) => ({ value: t.name, label: `#${t.name}` }))} /><PickField label="Life area" value={area} onChange={setArea} options={(areas.data ?? []).map((a) => ({ value: a.id, label: a.name }))} /></Panel>
     {sel.size > 0 && <Stat><Text>{sel.size} selected</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 6 }}><Button compact mode="outlined" onPress={() => bulk('complete')}>Complete</Button><Button compact mode="outlined" onPress={() => bulk('postpone', addDays(today(), 1))}>Tomorrow</Button>{[1, 2, 3, 4].map((p) => <Button key={p} compact mode="outlined" onPress={() => bulk('priority', String(p))}>P{p}</Button>)}<Button compact mode="outlined" onPress={() => bulk('status', 'waiting')}>Waiting</Button><Button compact mode="outlined" onPress={() => bulk('trash')}>Trash</Button><Button compact onPress={() => setSel(new Set())}>Clear</Button></View></Stat>}
-    {rows.length === 0 ? <Empty text="No tasks here." /> :
-      view === 'board' ? ['todo', 'in_progress', 'waiting', 'someday', 'done'].map((s) => col(s.replace('_', ' '), rows.filter((t) => t.status === s))) :
-      view === 'matrix' ? [['Do first (important, urgent)', (t: any) => t.importance >= 4 && t.urgency >= 4], ['Schedule (important)', (t: any) => t.importance >= 4 && !(t.urgency >= 4)], ['Delegate (urgent)', (t: any) => !(t.importance >= 4) && t.urgency >= 4], ['Eliminate / later', (t: any) => !(t.importance >= 4) && !(t.urgency >= 4)]].map(([l, fn]: any) => col(l, rows.filter(fn))) :
-      view === 'table' ? rows.map((t) => <List.Item key={t.id} title={t.title} description={`${t.status} · P${t.priority} · due ${t.dueDate ?? '–'} · est ${t.estimateMinutes ?? '–'}m · area ${(areas.data ?? []).find((a) => a.id === t.lifeAreaId)?.name ?? '–'}`} onPress={() => nav.navigate('TaskEdit', { id: t.id })} />) : rows.map(row)}
-    <Text variant="titleSmall" style={{ margin: 12 }}>Task templates</Text>{(tmpl.data ?? []).map((t) => <List.Item key={t.id} title={t.name} right={() => <Button compact onPress={async () => { await act('POST', `/task-templates/${t.id}/instantiate`, undefined, 'Task created from template'); list.reload(); }}>Use</Button>} />)}
+    {rows.length === 0 ? <Empty emoji="✅" text="No tasks here." /> :
+      view === 'board' ? ['todo', 'in_progress', 'waiting', 'someday', 'done'].map((s, n) => col(s.replace('_', ' '), rows.filter((t) => t.status === s), ['#64748b', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981'][n])) :
+      view === 'matrix' ? [['Do first (important, urgent)', (t: any) => t.importance >= 4 && t.urgency >= 4], ['Schedule (important)', (t: any) => t.importance >= 4 && !(t.urgency >= 4)], ['Delegate (urgent)', (t: any) => !(t.importance >= 4) && t.urgency >= 4], ['Eliminate / later', (t: any) => !(t.importance >= 4) && !(t.urgency >= 4)]].map(([l, fn]: any, n: number) => col(l, rows.filter(fn), ['#ef4444', '#3b82f6', '#f59e0b', '#94a3b8'][n])) :
+      view === 'table' ? rows.map((t) => <Pressable key={t.id} onPress={() => nav.navigate('TaskEdit', { id: t.id })} style={{ marginHorizontal: 14, marginTop: 8, padding: 12, borderRadius: 16, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}><Text style={{ fontWeight: '800', color: k.ink }}>{t.title}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{`${t.status} · P${t.priority} · due ${t.dueDate ?? '–'} · est ${t.estimateMinutes ?? '–'}m · ${(areas.data ?? []).find((a) => a.id === t.lifeAreaId)?.name ?? 'no area'}`}</Text></Pressable>) : rows.map(row)}
+    <SectionTitle>Task templates</SectionTitle>{(tmpl.data ?? []).map((t) => <List.Item key={t.id} title={t.name} right={() => <Button compact onPress={async () => { await act('POST', `/task-templates/${t.id}/instantiate`, undefined, 'Task created from template'); list.reload(); }}>Use</Button>} />)}
     {(tmpl.data ?? []).length === 0 && <Text style={{ marginHorizontal: 12 }}>Save any task as a template from its server details.</Text>}
-    <Text variant="titleSmall" style={{ margin: 12 }}>Tags</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12 }}>{(tags.data ?? []).map((t) => <Chip key={t.id} onClose={async () => { await act('DELETE', `/tags/${t.id}`); tags.reload(); }}>#{t.name}</Chip>)}</View>
+    <SectionTitle>Tags</SectionTitle><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12 }}>{(tags.data ?? []).map((t) => <Chip key={t.id} onClose={async () => { await act('DELETE', `/tags/${t.id}`); tags.reload(); }}>#{t.name}</Chip>)}</View>
   </OnlineScreen>);
 }
 
@@ -88,14 +101,25 @@ export function NotesPlusScreen() {
   const nav = useNavigation<any>(); const o = useOnline(); const [folder, setFolder] = useState<string | null>(null); const [archived, setArchived] = useState(false); const [qq, setQq] = useState(''); const [tag, setTag] = useState('');
   const qs = new URLSearchParams({ ...(folder ? { folder } : {}), ...(archived ? { archived: 'true' } : {}), ...(qq ? { q: qq } : {}), ...(tag ? { tag } : {}) }).toString(); const list = useGet<any[]>(`/notes${qs ? '?' + qs : ''}`, [qs]); const folders = useGet<any[]>('/notes/folders'); const graph = useGet<any>('/notes/graph');
   const { act, banner, setMsg } = useAct(); const [fname, setFname] = useState(''); const [open, setOpen] = useState<string | null>(null);
+  const k = useTokens();
   return (<OnlineScreen title="Notes (folders, links, history)">{banner}
-    <View style={{ padding: 12, gap: 6 }}><TextInput label="Search" value={qq} onChangeText={setQq} /><TextInput label="Tag" autoCapitalize="none" value={tag} onChangeText={setTag} />
-      <PickField label="Folder" value={folder} onChange={setFolder} options={(folders.data ?? []).map((f) => ({ value: f.id, label: f.name }))} />
-      <View style={{ flexDirection: 'row', gap: 8 }}><TextInput style={{ flex: 1 }} label="New folder" value={fname} onChangeText={setFname} /><Button disabled={!fname.trim()} onPress={async () => { if (await act('POST', '/notes/folders', { name: fname, parentId: folder })) { setFname(''); folders.reload(); } }}>Add</Button></View>
-      {folder && <ConfirmButton label="Delete this folder" onConfirm={async () => { await act('DELETE', `/notes/folders/${folder}`); setFolder(null); folders.reload(); }} />}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Chip selected={archived} onPress={() => setArchived(!archived)}>Archived</Chip><Button compact mode="outlined" onPress={async () => { const r = await act('POST', '/notes/daily'); if (r) { list.reload(); setOpen(r.id); } }}>Today's daily note</Button>
-        <Button compact mode="outlined" onPress={async () => { const f = await pickText(['text/markdown', 'text/plain', '*/*']); if (!f) return; const r = await act('POST', '/notes/import', { title: f.name.replace(/\.[^.]+$/, ''), body: f.text }, 'Imported'); if (r) list.reload(); }}>Import .md</Button></View></View>
-    {(list.data ?? []).map((n) => <List.Item key={n.id} title={n.title} description={`${n.snippet ?? ''}`} descriptionNumberOfLines={2} left={(p) => <List.Icon {...p} icon={n.pinned ? 'pin' : 'note-text-outline'} />} onPress={() => setOpen(open === n.id ? null : n.id)} />)}
+    <Purpose title="Notes that connect" icon="note-multiple-outline" hue="#eab308">Keep notes in folders. Write [[Note title]] inside a note to link two notes, and link notes to tasks, goals and projects. Tap a note to see its links, history and tools.</Purpose>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginTop: 8 }}>
+      <Button compact icon="plus" mode="contained" onPress={() => nav.navigate('NoteEdit', {})}>New note</Button>
+      <Button compact icon="calendar-today" mode="outlined" onPress={async () => { const r = await act('POST', '/notes/daily'); if (r) { list.reload(); setOpen(r.id); } }}>Today's daily note</Button>
+      <Button compact icon="file-import" mode="outlined" onPress={async () => { const f = await pickText(['text/markdown', 'text/plain', '*/*']); if (!f) return; const r = await act('POST', '/notes/import', { title: f.name.replace(/\.[^.]+$/, ''), body: f.text }, 'Imported'); if (r) list.reload(); }}>Import a .md file</Button></View>
+    <SectionTitle>Folders</SectionTitle>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginHorizontal: 14 }}>
+      <Chip icon="folder-multiple-outline" selected={!folder && !archived} onPress={() => { setFolder(null); setArchived(false); }}>All notes</Chip>
+      {(folders.data ?? []).map((f) => <Chip key={f.id} icon="folder-outline" selected={folder === f.id} onPress={() => setFolder(folder === f.id ? null : f.id)}>{f.name}</Chip>)}
+      <Chip icon="archive-outline" selected={archived} onPress={() => setArchived(!archived)}>Archived</Chip></View>
+    <Panel style={{ gap: 6 }}><TextInput label="Search notes" value={qq} onChangeText={setQq} /><TextInput label="Only with tag" autoCapitalize="none" value={tag} onChangeText={setTag} />
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><TextInput style={{ flex: 1 }} label="New folder name" value={fname} onChangeText={setFname} /><Button disabled={!fname.trim()} onPress={async () => { if (await act('POST', '/notes/folders', { name: fname, parentId: folder })) { setFname(''); folders.reload(); } }}>Add</Button></View>
+      {folder && <ConfirmButton label="Delete this folder" onConfirm={async () => { await act('DELETE', `/notes/folders/${folder}`); setFolder(null); folders.reload(); }} />}</Panel>
+    {(list.data ?? []).length === 0 && <Empty emoji="📝" text="No notes here yet." actionLabel="Write the first one" onAction={() => nav.navigate('NoteEdit', {})} />}
+    {(list.data ?? []).map((n) => <Pressable key={n.id} accessibilityRole="button" onPress={() => setOpen(open === n.id ? null : n.id)} style={{ flexDirection: 'row', gap: 12, padding: 12, marginHorizontal: 14, marginTop: 8, borderRadius: 18, backgroundColor: open === n.id ? k.tint('#eab308', 0.2) : k.card, borderWidth: 1, borderColor: k.line }}>
+      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: k.tint('#eab308', 0.25), alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={n.pinned ? 'pin' : 'note-text-outline'} size={21} color="#ca8a04" /></View>
+      <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', color: k.ink }} numberOfLines={1}>{n.title || 'Untitled'}</Text><Text style={{ color: k.muted, fontSize: 12.5 }} numberOfLines={2}>{n.snippet ?? ''}</Text></View></Pressable>)}
     {open && <NoteTools id={open} onClose={() => { setOpen(null); list.reload(); }} onEdit={() => nav.navigate('NoteEdit', { id: open })} />}
     {graph.data && <Stat><Text variant="titleSmall">Knowledge graph</Text><Text variant="bodySmall">{graph.data.nodes.length} notes · {graph.data.edges.length} [[links]]</Text>{[...graph.data.nodes].sort((a: any, b: any) => Number(b.degree) - Number(a.degree)).slice(0, 8).map((n: any) => <Text key={n.id}>{n.title} · {n.degree} links</Text>)}</Stat>}
   </OnlineScreen>);
@@ -115,8 +139,12 @@ function NoteTools({ id, onClose, onEdit }: { id: string; onClose: () => void; o
 }
 
 /* ---------------- Life areas, Story ---------------- */
+const AREAS = [['Health and fitness', '#10b981'], ['Career and work', '#3b82f6'], ['Family and friends', '#ec4899'], ['Money', '#f59e0b'], ['Learning and growth', '#8b5cf6'], ['Fun and rest', '#06b6d4']];
 export function LifeAreasScreen() {
-  return (<OnlineScreen title="Life areas"><Text style={{ margin: 12 }} variant="bodySmall">Areas are specific to this workspace and are never shared with your other workspaces.</Text>
+  const { act, banner } = useAct(); const areas = useGet<any[]>('/life-areas');
+  return (<OnlineScreen title="Life areas">{banner}
+    <Purpose title="What are life areas?" icon="shape-outline" hue="#6366f1">Areas are the big parts of your life, like health, work and family. Give a task or goal an area and you can see where your time and effort really go, and which part of life is being neglected. Start with the standard set and rename it any time. Areas stay in this workspace.</Purpose>
+    {(areas.data ?? []).length === 0 && <View style={{ margin: 14 }}><Button mode="contained" icon="shape-plus" onPress={async () => { for (const [name, color] of AREAS) await act('POST', '/life-areas', { name, color }); areas.reload(); }}>Add the standard 6 areas</Button></View>}
     <ResourceList path="/life-areas" fields={[{ key: 'name', label: 'Name', required: true }, { key: 'color', label: 'Colour (#hex)' }, { key: 'description', label: 'Description' }]} /></OnlineScreen>);
 }
 export function StoryScreen() {

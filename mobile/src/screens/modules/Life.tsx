@@ -1,3 +1,4 @@
+import { Purpose } from '../../ui/kit';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Checkbox, List, Text, TextInput } from '../../ui/paper';
@@ -25,7 +26,8 @@ const L = { items: [{ key: 'title', label: 'Title', required: true }, { key: 'ki
 export function LearningScreen() {
   const rep = useGet<any>('/learning/report'); const r = rep.data; const { act } = useAct();
   return (<OnlineScreen title="Learning">
-    {r && <Text style={{ margin: 12 }}>Study streak: {r.streakDays} day{r.streakDays === 1 ? '' : 's'} · {r.cardsDue} cards due</Text>}
+    <Purpose title="Learn and remember" icon="school-outline" hue="#3b82f6">Review flashcards that come back just before you forget them, keep a library of what you are studying, log study time and see your progress.</Purpose>
+    {r && <View style={{ flexDirection: 'row', gap: 10, marginHorizontal: 14, marginTop: 10 }}>{[['🔥', String(r.streakDays), r.streakDays === 1 ? 'day streak' : 'day streak'], ['🃏', String(r.cardsDue), 'cards due']].map(([e, v, l]) => <View key={l} style={{ flex: 1, alignItems: 'center', padding: 12, borderRadius: 18, backgroundColor: '#eff6ff', borderWidth: 1, borderColor: '#bfdbfe' }}><Text style={{ fontSize: 22 }}>{e}</Text><Text style={{ fontWeight: '800', fontSize: 20, color: '#1e3a8a' }}>{v}</Text><Text style={{ color: '#475569', fontSize: 12 }}>{l}</Text></View>)}</View>}
     <Tabbed tabs={[
       { key: 'rev', label: 'Review', render: () => <Review /> },
       { key: 'lib', label: 'Library', render: () => <ResourceList path="/learning/items" storyType="learning_item" fields={L.items} rowActions={(row) => <Button compact onPress={async () => { await act('POST', `/learning/items/${row.id}/plan`, { sessions: 6, minutes: 45, everyDays: 3 }, 'Created 6 study tasks, 3 days apart'); }}>Make plan</Button>} /> },

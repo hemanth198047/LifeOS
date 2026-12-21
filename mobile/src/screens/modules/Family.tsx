@@ -1,3 +1,4 @@
+import { Purpose } from '../../ui/kit';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Checkbox, List, Text, TextInput } from '../../ui/paper';
@@ -30,7 +31,7 @@ export function FamilyScreen() {
   const chips = u ? [...u.chores.map((c: any) => ({ key: 'c' + c.id, label: `Chore: ${c.title} · ${c.nextDue}` })), ...u.maintenance.map((c: any) => ({ key: 'm' + c.id, label: `${c.name} · ${c.nextDue}` })), ...u.warranties.map((c: any) => ({ key: 'w' + c.id, label: `Warranty: ${c.name} · ${c.warrantyUntil}` })), ...u.birthdays.map((c: any) => ({ key: 'b' + c.id, label: `${c.name}'s birthday` }))] : [];
   return (<OnlineScreen title="Family and household">{banner}
     {(u?.chores?.length ?? 0) === 0 && <View style={{ marginHorizontal: 12 }}><Button icon="playlist-plus" mode="outlined" onPress={async () => { for (const c of [['Take out the rubbish', 2], ['Do the laundry', 3], ['Water the plants', 4], ['Clean the kitchen', 1]] as const) await act('POST', '/family/chores', { title: c[0], everyDays: c[1], nextDue: addDays(today(), 1) }); up.reload(); }}>Add example chores to get started</Button></View>}
-    <Text style={{ margin: 12 }} variant="bodySmall">Shared with members of this workspace. Your journal, finances, documents and contacts are never shown here.</Text>
+    <Purpose title="Run the household together" icon="home-heart" hue="#ec4899">Chores, shopping lists, meals, maintenance and the people in your family. Shared with members of this workspace; your journal, finances, documents and contacts are never shown here.</Purpose>
     {chips.length > 0 && <Stat><Text variant="titleSmall">Coming up (30 days)</Text><Chips items={chips} /></Stat>}
     <Tabbed tabs={[
       { key: 'chores', label: 'Chores', render: () => <ResourceList path="/family/chores" fields={chores} rowActions={(r, rl) => <Button compact onPress={async () => { await act('POST', `/family/chores/${r.id}/done`); rl(); up.reload(); }}>Done</Button>} /> },

@@ -1,6 +1,8 @@
 import { MicButton } from '../../alive/Composer';
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { EmptyState, Purpose, TabPills, useTokens } from '../../ui/kit';
 import { Button, Chip, List, ProgressBar, SegmentedButtons, Switch, Text, TextInput, IconButton } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
@@ -95,13 +97,29 @@ export function ProgressScreen() {
 }
 
 /* ---------------- Templates ---------------- */
+const TKIND: Record<string, { label: string; icon: string; hue: string; what: string }> = {
+  goal: { label: 'Goals', icon: 'flag-checkered', hue: '#ec4899', what: 'Start a goal with milestones' },
+  habit: { label: 'Habits', icon: 'repeat', hue: '#f97316', what: 'Build a daily or weekly habit' },
+  routine: { label: 'Routines', icon: 'format-list-checks', hue: '#8b5cf6', what: 'Step-by-step routines like a morning start' },
+  project: { label: 'Projects', icon: 'folder-outline', hue: '#3b82f6', what: 'Plan something with several tasks' },
+  journal: { label: 'Journal', icon: 'notebook-outline', hue: '#10b981', what: 'Prompts for reflection' },
+  note: { label: 'Notes', icon: 'note-text-outline', hue: '#eab308', what: 'Ready-made note layouts' },
+};
 export function TemplatesScreen() {
-  const nav = useNavigation<any>(); const [kind, setKind] = useState<string | null>(null); const q = useGet<any[]>(`/templates${kind ? `?kind=${kind}` : ''}`, [kind]); const { act, banner } = useAct();
+  const nav = useNavigation<any>(); const k = useTokens(); const [kind, setKind] = useState('all'); const q = useGet<any[]>('/templates'); const { act, banner } = useAct();
   const go: Record<string, string> = { project: 'Projects', routine: 'Routines', habit: 'Habits', goal: 'Goals', journal: 'Journal' };
-  return (<OnlineScreen title="Templates">{banner}<View style={{ padding: 12 }}><PickField label="Type" value={kind} onChange={setKind} options={['note', 'project', 'routine', 'habit', 'goal', 'journal'].map((k) => ({ value: k, label: k }))} /></View>
-    {(q.data ?? []).map((t) => <Card key={t.id} style={{ marginHorizontal: 12, marginVertical: 5 }}><Card.Title title={t.name} subtitle={t.kind} /><Card.Content><Text>{t.description}</Text></Card.Content><Card.Actions>
-      <Button mode="contained" onPress={async () => { const r = await act('POST', `/templates/use?id=${encodeURIComponent(t.id)}`, undefined, 'Created. Check Sync, then open it.'); if (r && go[r.kind]) nav.navigate(go[r.kind]); }}>Use</Button>
-      {!t.builtin && <ConfirmButton label="Delete" onConfirm={async () => { await act('DELETE', `/templates/${t.id}`); q.reload(); }} />}</Card.Actions></Card>)}</OnlineScreen>);
+  const all = q.data ?? []; const kinds = Object.keys(TKIND).filter((x) => all.some((t) => t.kind === x)); const shown = kind === 'all' ? kinds : [kind];
+  return (<OnlineScreen title="Templates">{banner}
+    <Purpose title="Ready-made starting points" icon="shape-plus" hue="#06b6d4">Do not start from a blank page. Pick a template, tap Use, and it is created for you to edit.</Purpose>
+    <TabPills value={kind} onChange={setKind} items={[{ value: 'all', label: 'All', icon: 'view-grid-outline' }, ...kinds.map((x) => ({ value: x, label: TKIND[x].label, icon: TKIND[x].icon }))]} />
+    {all.length === 0 && <EmptyState emoji="🧩" title="No templates yet" />}
+    {shown.map((x) => { const m = TKIND[x]; const items = all.filter((t) => t.kind === x); return (<View key={x}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 14, marginTop: 14 }}><View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: m.hue, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={m.icon as any} size={19} color="#fff" /></View><View><Text style={{ fontWeight: '800', color: k.ink, fontSize: 16 }}>{m.label}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{m.what}</Text></View></View>
+      {items.map((t) => <View key={t.id} style={{ marginHorizontal: 14, marginTop: 8, padding: 14, borderRadius: 18, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, gap: 4 }}>
+        <Text style={{ fontWeight: '800', color: k.ink }}>{t.name}</Text>{t.description ? <Text style={{ color: k.muted, fontSize: 13 }}>{t.description}</Text> : null}
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}><Button mode="contained" compact onPress={async () => { const r = await act('POST', `/templates/use?id=${encodeURIComponent(t.id)}`, undefined, 'Created. Check Sync, then open it.'); if (r && go[r.kind]) nav.navigate(go[r.kind]); }}>Use</Button>
+          {!t.builtin && <ConfirmButton label="Delete" onConfirm={async () => { await act('DELETE', `/templates/${t.id}`); q.reload(); }} />}</View></View>)}</View>); })}
+  </OnlineScreen>);
 }
 
 /* ---------------- Reviews ---------------- */

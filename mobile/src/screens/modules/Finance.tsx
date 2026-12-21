@@ -1,3 +1,4 @@
+import { Purpose } from '../../ui/kit';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, ProgressBar, Text } from '../../ui/paper';
@@ -38,6 +39,7 @@ export function FinanceScreen() {
   const o = useOnline(); const [month, setMonth] = useState(today().slice(0, 7)); const { act, banner, setMsg } = useAct(); const [rev, setRev] = useState(0);
   const shift = (n: number) => { const [y, m] = month.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); };
   return (<OnlineScreen title="Finance">{banner}
+    <Purpose title="Your money, in one place" icon="wallet-outline" hue="#f59e0b">Track spending and income, set budgets, never miss a bill and watch savings goals grow. This stays private: your finance records are never sent to AI.</Purpose>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 }}><Button icon="chevron-left" onPress={() => shift(-1)}>Prev</Button><Text variant="titleMedium">{month}</Text><Button icon="chevron-right" contentStyle={{ flexDirection: 'row-reverse' }} onPress={() => shift(1)}>Next</Button></View>
     <Tabbed key={rev} tabs={[
       { key: 'ov', label: 'Overview', render: () => <Overview month={month} /> },

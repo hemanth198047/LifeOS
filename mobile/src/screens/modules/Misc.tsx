@@ -1,3 +1,4 @@
+import { Purpose } from '../../ui/kit';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Chip, List, Text, TextInput } from '../../ui/paper';
@@ -29,6 +30,7 @@ export function SearchScreen() {
 export function ServerInboxScreen() {
   const q = useGet<any[]>('/inbox'); const { act, banner } = useAct(); const [edit, setEdit] = useState<string | null>(null); const [title, setTitle] = useState('');
   return (<OnlineScreen title="Inbox (server)">{banner}
+    <Purpose title="A holding place for things to sort" icon="inbox-arrow-down" hue="#f97316">Anything you captured on the web app, another device or a connected tool lands here first, so nothing gets lost. Turn each item into a task, or dismiss it. Your phone's own Inbox works the same way for things captured on this phone.</Purpose>
     {(q.data ?? []).length === 0 ? <Empty text="Inbox zero." /> : q.data!.map((i) => <Card key={i.id} style={{ marginHorizontal: 12, marginBottom: 8 }}><Card.Title title={i.rawText ?? i.raw_text} subtitle={`${i.kind ?? ''} · ${i.source ?? ''}`} /><Card.Content>
       {edit === i.id && <><TextInput label="Task title" value={title} onChangeText={setTitle} /><Button mode="contained" disabled={!title.trim()} onPress={async () => { if (await act('POST', `/inbox/${i.id}/convert`, { title }, 'Converted to task')) { setEdit(null); q.reload(); } }}>Create task</Button></>}</Card.Content>
       <Card.Actions><Button onPress={() => { setEdit(i.id); setTitle(i.rawText ?? i.raw_text ?? ''); }}>To task</Button><Button onPress={async () => { await act('POST', `/inbox/${i.id}/dismiss`); q.reload(); }}>Dismiss</Button></Card.Actions></Card>)}
