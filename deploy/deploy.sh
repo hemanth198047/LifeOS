@@ -6,7 +6,7 @@ set -euo pipefail
 
 main() {
   cd "$(dirname "${BASH_SOURCE[0]}")/.."
-  exec 9>/tmp/livoriyo-deploy.lock
+  exec 9>"/tmp/livoriyo-deploy-$(id -u).lock"
   flock -n 9 || { echo "Another deploy is already running. Try again in a few minutes."; exit 1; }
 
   echo "== $(date -u +%FT%TZ) deploy started on $(hostname)"
