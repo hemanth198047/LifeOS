@@ -38,6 +38,8 @@ export function useAct() {
 }
 
 /** Screen scaffold for online modules: header, back button, sign-in gate, error banner. */
+/** Screens that hold private data: no AI shortcut there (journal, money, contacts, wellbeing, documents are never sent to AI). */
+const PRIVATE = /journal|financ|people|wellbeing|document|vault|guardian|contact|health|mood|ai settings|settings|data|privacy/i;
 export function OnlineScreen({ title, children, actions, scroll = true, back = true }: { title: string; children: React.ReactNode; actions?: React.ReactNode; scroll?: boolean; back?: boolean }) {
   const o = useOnline(); const nav = useNavigation<any>(); const t = useTheme();
   const body = !o.ready ? (
@@ -52,6 +54,7 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
         <View style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: m.hue, alignItems: 'center', justifyContent: 'center', shadowColor: m.hue, shadowOpacity: 0.4, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}><MaterialCommunityIcons name={m.icon as any} size={23} color="#fff" /></View>
         <View style={{ flex: 1 }}><Text accessibilityRole="header" numberOfLines={1} style={{ fontSize: 21, fontWeight: '800', color: k.ink }}>{title}</Text>{m.blurb ? <Text numberOfLines={1} style={{ fontSize: 12, color: k.muted }}>{m.blurb}</Text> : null}</View>
         {o.ready ? actions : null}
+        {o.ready && !PRIVATE.test(title) && title !== 'Assistant' ? <Pressable accessibilityRole="button" accessibilityLabel={`Ask your AI companion for help with ${title}`} onPress={() => nav.navigate('Companion', { prompt: `Help me with ${title}: what should I do first?` })} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: k.tint(k.primary, 0.16), alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="creation" size={20} color={k.primary} /></Pressable> : null}
       </View>
       {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 150 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
     </View>

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Button, Checkbox, List, Text, TextInput } from '../../ui/paper';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { Field, PickField, ResourceList } from '../../components/forms';
+import { addDays, today } from '../../core/util';
 import { Chips, Stat, Tabbed } from '../../components/ui';
 
 function Shopping() {
@@ -21,13 +22,14 @@ const chores: Field[] = [{ key: 'title', label: 'Chore', required: true }, { key
 const meals: Field[] = [{ key: 'mealDate', label: 'Date', type: 'date', required: true }, { key: 'slot', label: 'Meal', type: 'select', options: ['breakfast', 'lunch', 'dinner', 'snack'] }, { key: 'title', label: 'What', required: true }, { key: 'recipeId', label: 'Recipe', type: 'ref', refPath: '/family/recipes', refLabel: 'title' }];
 const recipes: Field[] = [{ key: 'title', label: 'Recipe', required: true }, { key: 'servings', label: 'Serves', type: 'number' }, { key: 'ingredients', label: 'Ingredients (one per line)', type: 'longtext', table: false }, { key: 'steps', label: 'Steps', type: 'longtext', table: false }, { key: 'tags', label: 'Tags', type: 'tags', table: false }];
 const maint: Field[] = [{ key: 'name', label: 'Item', required: true }, { key: 'kind', label: 'Type', type: 'select', options: ['household', 'vehicle', 'appliance'] }, { key: 'everyDays', label: 'Every (days)', type: 'number' }, { key: 'nextDue', label: 'Next due', type: 'date' }, { key: 'warrantyUntil', label: 'Warranty until', type: 'date' }, { key: 'vendor', label: 'Vendor', table: false }, { key: 'notes', label: 'Notes', type: 'longtext', table: false }];
-const members: Field[] = [{ key: 'name', label: 'Name', required: true }, { key: 'relation', label: 'Relation' }, { key: 'birthday', label: 'Birthday', type: 'date' }, { key: 'phone', label: 'Phone', table: false }, { key: 'emergency', label: 'Emergency contact', type: 'bool' }, { key: 'notes', label: 'Notes', type: 'longtext', table: false }];
+const members: Field[] = [{ key: 'name', label: 'Name', required: true }, { key: 'relation', label: 'Relationship', type: 'select', options: ['Mother', 'Father', 'Spouse or partner', 'Son', 'Daughter', 'Brother', 'Sister', 'Grandparent', 'Grandchild', 'Uncle or aunt', 'Cousin', 'In-law', 'Friend', 'Other'] }, { key: 'birthday', label: 'Birthday', type: 'date' }, { key: 'phone', label: 'Phone', table: false }, { key: 'emergency', label: 'Emergency contact', type: 'bool' }, { key: 'notes', label: 'Notes', type: 'longtext', table: false }];
 const fnotes: Field[] = [{ key: 'title', label: 'Title', required: true }, { key: 'kind', label: 'Type', type: 'select', options: ['meeting', 'school', 'activity', 'appointment', 'vacation', 'document'] }, { key: 'noteDate', label: 'Date', type: 'date' }, { key: 'body', label: 'Details', type: 'longtext', table: false }];
 
 export function FamilyScreen() {
   const up = useGet<any>('/family/upcoming'); const lists = useGet<any[]>('/family/shopping-lists'); const { act, banner } = useAct(); const u = up.data;
   const chips = u ? [...u.chores.map((c: any) => ({ key: 'c' + c.id, label: `Chore: ${c.title} · ${c.nextDue}` })), ...u.maintenance.map((c: any) => ({ key: 'm' + c.id, label: `${c.name} · ${c.nextDue}` })), ...u.warranties.map((c: any) => ({ key: 'w' + c.id, label: `Warranty: ${c.name} · ${c.warrantyUntil}` })), ...u.birthdays.map((c: any) => ({ key: 'b' + c.id, label: `${c.name}'s birthday` }))] : [];
   return (<OnlineScreen title="Family and household">{banner}
+    {(u?.chores?.length ?? 0) === 0 && <View style={{ marginHorizontal: 12 }}><Button icon="playlist-plus" mode="outlined" onPress={async () => { for (const c of [['Take out the rubbish', 2], ['Do the laundry', 3], ['Water the plants', 4], ['Clean the kitchen', 1]] as const) await act('POST', '/family/chores', { title: c[0], everyDays: c[1], nextDue: addDays(today(), 1) }); up.reload(); }}>Add example chores to get started</Button></View>}
     <Text style={{ margin: 12 }} variant="bodySmall">Shared with members of this workspace. Your journal, finances, documents and contacts are never shown here.</Text>
     {chips.length > 0 && <Stat><Text variant="titleSmall">Coming up (30 days)</Text><Chips items={chips} /></Stat>}
     <Tabbed tabs={[

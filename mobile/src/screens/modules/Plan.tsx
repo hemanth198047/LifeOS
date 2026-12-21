@@ -62,6 +62,16 @@ const GROUPS: Record<string, { label: string; kinds: [string, string][] }> = {
   dreams: { label: 'Dreams', kinds: [['dream', 'Dream'], ['bucket', 'Bucket list'], ['travel', 'Travel dream'], ['skill', 'Skill to master'], ['book', 'Book to read'], ['experience', 'Experience'], ['milestone', 'Life milestone']] },
   inspire: { label: 'Inspiration', kinds: [['quote', 'Quote']] }, letters: { label: 'Legacy & letters', kinds: [['legacy', 'Legacy'], ['letter', 'Letter to future self']] },
 };
+/** Example wording per type: tap to fill the title, then change it to your own. */
+const EXAMPLES: Record<string, { t: string; b: string }[]> = {
+  vision: [{ t: 'A calm, healthy and curious life', b: 'In five years I am fit, financially secure, learning something new each year and spending time with people I love.' }],
+  mission: [{ t: 'Help others while growing myself', b: 'I use my skills to make things easier for people around me.' }],
+  purpose: [{ t: 'Learn, create and be kind', b: 'What gets me up in the morning is learning, making things and helping.' }],
+  value: [{ t: 'Honesty', b: 'I tell the truth, kindly.' }, { t: 'Health first', b: 'Sleep, movement and food come before busyness.' }, { t: 'Family time', b: 'I protect time with the people who matter.' }],
+  dream: [{ t: 'Start my own project', b: '' }], bucket: [{ t: 'See the northern lights', b: '' }, { t: 'Run a 10 km race', b: '' }], travel: [{ t: 'Visit a place I have never been', b: '' }],
+  skill: [{ t: 'Learn to play an instrument', b: '' }, { t: 'Become fluent in a new language', b: '' }], book: [{ t: 'Read 12 books this year', b: '' }], experience: [{ t: 'Go on a solo trek', b: '' }], milestone: [{ t: 'Graduate / get my dream job', b: '' }],
+  quote: [{ t: 'Small steps every day add up', b: '' }], legacy: [{ t: 'What I want to be remembered for', b: '' }], letter: [{ t: 'A letter to me one year from now', b: 'Dear me, by now I hope…' }],
+};
 export function VisionScreen() {
   const q = useGet<any[]>('/vision'); const items = q.data ?? []; const [group, setGroup] = useState('core'); const [adding, setAdding] = useState(false); const { act, banner } = useAct(); const [story, setStory] = useState<string | null>(null);
   const [f, setF] = useState<any>({ kind: 'dream', title: '', body: '', imageUrl: '', deliverOn: null }); const kinds = GROUPS[group].kinds.map(([v]) => v); const shown = items.filter((i) => kinds.includes(i.kind)); const all = Object.values(GROUPS).flatMap((g) => g.kinds); const label = (k: string) => all.find(([v]) => v === k)?.[1] ?? k;
@@ -74,7 +84,7 @@ export function VisionScreen() {
         {['goal', 'habit', 'task'].map((t) => <Button key={t} onPress={async () => { await act('POST', `/vision/${i.id}/convert?to=${t}`, undefined, `Created a ${t} from this`); q.reload(); }}>→ {t}</Button>)}<Button onPress={() => setStory(story === i.id ? null : i.id)}>Story</Button><ConfirmButton label="Delete" onConfirm={async () => { await act('DELETE', `/vision/${i.id}`); q.reload(); }} /></Card.Actions>
       {story === i.id && <Card.Content><OnlineStory type="vision" id={i.id} /></Card.Content>}</Card>)}
     <Portal><Dialog visible={adding} onDismiss={() => setAdding(false)}><Dialog.Title>Add to your vision</Dialog.Title><Dialog.ScrollArea style={{ maxHeight: 400 }}><ScrollView keyboardShouldPersistTaps="handled">
-      <PickField label="Type" clearable={false} value={f.kind} onChange={(v) => setF({ ...f, kind: v ?? 'dream' })} options={all.map(([value, l]) => ({ value, label: l }))} /><TextInput label="Title" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} /><TextInput label="Details" multiline value={f.body} onChangeText={(v) => setF({ ...f, body: v })} /><TextInput label="Image link (optional, https)" value={f.imageUrl} onChangeText={(v) => setF({ ...f, imageUrl: v })} />
+      <PickField label="Type" clearable={false} value={f.kind} onChange={(v) => setF({ ...f, kind: v ?? 'dream' })} options={all.map(([value, l]) => ({ value, label: l }))} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 6 }}>{(EXAMPLES[f.kind] ?? []).map((x) => <Chip key={x.t} compact onPress={() => setF({ ...f, title: x.t, body: f.body || x.b })}>{x.t}</Chip>)}</View><TextInput label="Title" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} /><TextInput label="Details" multiline value={f.body} onChangeText={(v) => setF({ ...f, body: v })} /><TextInput label="Image link (optional, https)" value={f.imageUrl} onChangeText={(v) => setF({ ...f, imageUrl: v })} />
       {f.kind === 'letter' && <DateField label="Deliver on" value={f.deliverOn} onChange={(v) => setF({ ...f, deliverOn: v })} />}</ScrollView></Dialog.ScrollArea>
       <Dialog.Actions><Button onPress={() => setAdding(false)}>Cancel</Button><Button disabled={!f.title.trim()} onPress={async () => { if (await act('POST', '/vision', { ...f, imageUrl: f.imageUrl || undefined, deliverOn: f.deliverOn ?? undefined })) { setAdding(false); setF({ ...f, title: '', body: '', imageUrl: '' }); q.reload(); } }}>Save</Button></Dialog.Actions></Dialog></Portal>
   </OnlineScreen>);

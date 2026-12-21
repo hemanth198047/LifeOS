@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Button, Checkbox, Chip, IconButton, List, ProgressBar, Switch, Text, TextInput } from '../../ui/paper';
@@ -61,14 +62,14 @@ export function HabitsPlusScreen() {
 const HORIZONS = [['lifetime', 'Lifetime'], ['20y', '20 years'], ['10y', '10 years'], ['5y', '5 years'], ['3y', '3 years'], ['annual', 'Annual'], ['quarterly', 'Quarterly'], ['monthly', 'Monthly'], ['weekly', 'Weekly'], ['daily', 'Daily']].map(([value, label]) => ({ value, label }));
 
 export function GoalsPlusScreen() {
-  const list = useGet<any[]>('/goals'); const { act, banner } = useAct(); const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState(false); const [title, setTitle] = useState(''); const [horizon, setHorizon] = useState<string | null>('annual'); const [parent, setParent] = useState<string | null>(null);
+  const nav = useNavigation<any>(); const list = useGet<any[]>('/goals'); const { act, banner } = useAct(); const [open, setOpen] = useState<string | null>(null); const [creating, setCreating] = useState(false); const [title, setTitle] = useState(''); const [horizon, setHorizon] = useState<string | null>('annual'); const [parent, setParent] = useState<string | null>(null);
   const goals = list.data ?? []; const ids = new Set(goals.map((g) => g.id)); const roots = goals.filter((g) => !g.parentId || !ids.has(g.parentId)); const kids = (id: string) => goals.filter((g) => g.parentId === id);
   const node = (g: any, depth: number): React.ReactNode => (<View key={g.id} style={{ marginLeft: depth * 14 }}>
     <Card style={{ marginBottom: 6, opacity: g.status === 'active' ? 1 : 0.65 }} onPress={() => setOpen(open === g.id ? null : g.id)}><Card.Title title={g.title} subtitle={[HORIZONS.find((h) => h.value === g.horizon)?.label, g.status !== 'active' ? g.status : '', g.noActions ? 'no actions' : '', g.stalledDays ? `stalled ${g.stalledDays}d` : ''].filter(Boolean).join(' · ')} right={() => <Text style={{ marginRight: 12 }}>{g.progressPct}%</Text>} />
       <Card.Content><ProgressBar progress={Math.min(1, (g.progressPct ?? 0) / 100)} />{g.suggestion ? <Text variant="bodySmall">{g.suggestion}</Text> : null}</Card.Content></Card>
     {open === g.id && <GoalDetail id={g.id} goals={goals} onChange={list.reload} onClose={() => setOpen(null)} />}{kids(g.id).map((c) => node(c, depth + 1))}</View>);
   return (<OnlineScreen title="Goals (full)">{banner}<View style={{ padding: 12 }}>
-    <Button mode="contained" onPress={() => setCreating(!creating)}>New goal</Button>
+    <Button mode="contained" icon="map-marker-path" onPress={() => nav.navigate('PlanWizard')}>Build a plan for a goal</Button><Button mode="outlined" style={{ marginTop: 6 }} onPress={() => setCreating(!creating)}>New goal (quick)</Button>
     {creating && <Card style={{ marginVertical: 8 }}><Card.Content><TextInput label="Goal" value={title} onChangeText={setTitle} /><PickField label="Horizon" clearable={false} value={horizon} onChange={setHorizon} options={HORIZONS} /><PickField label="Part of (optional)" value={parent} onChange={setParent} options={goals.map((g) => ({ value: g.id, label: g.title }))} />
       <Button mode="contained" disabled={!title.trim()} onPress={async () => { const r = await act('POST', '/goals', { title, horizon, parentId: parent }, 'Goal created'); if (r) { setTitle(''); setParent(null); setCreating(false); list.reload(); setOpen(r.id); } }}>Create</Button></Card.Content></Card>}
     {goals.length === 0 && <Text style={{ marginTop: 8 }}>No goals yet. Start with one thing that matters this year.</Text>}

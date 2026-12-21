@@ -24,6 +24,7 @@ import { SettingsScreen } from './src/screens/Settings';
 import { MoreScreen, MoreGroupScreen } from './src/screens/More';
 import { CompanionStudioScreen } from './src/screens/modules/CompanionStudio';
 import { TasksPlusScreen, NotesPlusScreen, LifeAreasScreen, StoryScreen } from './src/screens/modules/Work';
+import { PlanWizardScreen } from './src/screens/modules/PlanWizard';
 import { HabitsPlusScreen, GoalsPlusScreen } from './src/screens/modules/Tracking';
 import { AssistantScreen, AiSettingsScreen, AutomationsScreen, DataScreen } from './src/screens/modules/AI';
 import { NotificationsScreen, SearchScreen, ServerInboxScreen } from './src/screens/modules/Misc';
@@ -83,7 +84,7 @@ function Themed() {
             <Stack.Screen name="LifeAreas" component={LifeAreasScreen} />
             <Stack.Screen name="Story" component={StoryScreen} />
             <Stack.Screen name="HabitsPlus" component={HabitsPlusScreen} />
-            <Stack.Screen name="GoalsPlus" component={GoalsPlusScreen} />
+            <Stack.Screen name="GoalsPlus" component={GoalsPlusScreen} /><Stack.Screen name="PlanWizard" component={PlanWizardScreen} />
             <Stack.Screen name="Assistant" component={AssistantScreen} />
             <Stack.Screen name="AiSettings" component={AiSettingsScreen} />
             <Stack.Screen name="Automations" component={AutomationsScreen} />

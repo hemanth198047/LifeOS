@@ -50,7 +50,7 @@ export function navAllowed(mode: Mode, path: string): boolean {
   return true;
 }
 /** Items with no web path (Settings, Search, Server inbox) are always shown. */
-export function routeAllowed(mode: Mode, route: string): boolean { const p = ROUTE_PATH[route]; return p === undefined ? ['Settings', 'Search', 'ServerInbox', 'CompanionStudio', 'MoreGroup'].includes(route) || mode !== 'child' : navAllowed(mode, p); }
+export function routeAllowed(mode: Mode, route: string): boolean { const p = ROUTE_PATH[route]; return p === undefined ? ['Settings', 'Search', 'ServerInbox', 'CompanionStudio', 'MoreGroup', 'PlanWizard'].includes(route) || mode !== 'child' : navAllowed(mode, p); }
 
 export function effectiveMotion(p: Prefs, reduceOs: boolean): 'full' | 'reduced' | 'off' { if (p.focus_mode) return 'off'; if (p.motion !== 'auto') return p.motion; return reduceOs ? 'reduced' : 'full'; }
 
