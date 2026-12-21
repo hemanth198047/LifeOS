@@ -1,3 +1,4 @@
+import { MicButton } from '../alive/Composer';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Banner, Button, Checkbox, Chip, Dialog, List, Portal, Text, TextInput } from '../ui/paper';
@@ -50,7 +51,7 @@ export function TodayScreen({ navigation }: any) {
       </ScrollView>
       </SoftBackground>
       <Portal><Dialog visible={cap} onDismiss={() => setCap(false)}><Dialog.Title>Capture</Dialog.Title><Dialog.Content>
-        <TextInput autoFocus label="What's on your mind?" value={text} onChangeText={setText} multiline />
+        <TextInput autoFocus label="What's on your mind?" value={text} onChangeText={setText} multiline /><MicButton onText={(t) => setText((v) => (v ? v + ' ' : '') + t)} />
         <Text variant="bodySmall" style={{ marginTop: 6 }}>Try: “Call mum tomorrow p2”. p1-p4 sets priority; today, tomorrow, next week or 2027-01-31 sets the date.</Text></Dialog.Content>
         <Dialog.Actions><Button onPress={toInbox}>Save to inbox</Button><Button mode="contained" onPress={addTask}>Add task</Button></Dialog.Actions></Dialog></Portal>
     </View>

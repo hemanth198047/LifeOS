@@ -1,3 +1,4 @@
+import { MicButton } from '../../alive/Composer';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Chip, List, ProgressBar, SegmentedButtons, Switch, Text, TextInput, IconButton } from '../../ui/paper';
@@ -29,7 +30,7 @@ export function JournalScreen() {
       <DateField label="Date" value={f.entryDate} onChange={(v) => setF({ ...f, entryDate: v })} />
       <TextInput label="Title (optional)" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ flex: 1 }} variant="bodySmall">Prompt: {prompts.data?.[pi % (prompts.data?.length || 1)]}</Text><Button compact onPress={() => setPi(pi + 1)}>Another</Button></View>
-      <TextInput label="Write freely…" multiline value={f.body} onChangeText={(v) => setF({ ...f, body: v })} style={{ minHeight: 120 }} />
+      <TextInput label="Write freely…" multiline value={f.body} onChangeText={(v) => setF({ ...f, body: v })} style={{ minHeight: 120 }} /><MicButton onText={(t) => setF((o: any) => ({ ...o, body: (o.body ? o.body + ' ' : '') + t }))} />
       <View style={{ flexDirection: 'row' }}>{MOODS.map((m, i) => <IconButton key={m} mode={f.mood === i + 1 ? 'contained' : undefined} icon={() => <Text>{m}</Text>} accessibilityLabel={`Mood ${i + 1} of 5`} onPress={() => setF({ ...f, mood: f.mood === i + 1 ? null : i + 1 })} />)}</View>
       <List.Item title="Hide content" right={() => <Switch value={f.hidden} onValueChange={(v) => setF({ ...f, hidden: v })} />} /><Button mode="contained" disabled={!f.body.trim()} onPress={save}>Save entry</Button></Card.Content></Card>
     {(otd.data ?? []).length > 0 && <Stat><Text variant="titleSmall">On this day</Text>{otd.data!.map((e) => <Text key={e.id}>{e.entryDate}: {e.body}</Text>)}</Stat>}

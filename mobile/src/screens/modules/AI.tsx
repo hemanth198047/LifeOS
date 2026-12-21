@@ -1,3 +1,4 @@
+import { MicButton } from '../../alive/Composer';
 import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Badge, Button, Checkbox, Chip, IconButton, List, SegmentedButtons, Switch, Text, TextInput } from '../../ui/paper';
@@ -36,7 +37,7 @@ export function AssistantScreen() {
           {m.citations?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 2 }}>{m.citations.map((c: any) => <Chip key={c.n} compact>[{c.n}] {String(c.title).slice(0, 36)}</Chip>)}</View> : null}{m.meta ? <Text variant="labelSmall">{m.meta}</Text> : null}</View>)}
       {busy && <Text>Thinking…</Text>}
     </ScrollView>
-    <View style={{ padding: 8 }}><TextInput label="Ask something…" multiline value={text} onChangeText={setText} />
+    <View style={{ padding: 8 }}><TextInput label="Ask something…" multiline value={text} onChangeText={setText} /><MicButton onText={(t) => setText((v) => (v ? v + ' ' : '') + t)} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}><Switch value={power} disabled={!s?.hasPaid} onValueChange={setPower} /><Text variant="bodySmall" style={{ flex: 1, marginLeft: 6 }}>{s?.hasPaid ? 'Full power (paid key first)' : 'Full power (add a paid key in AI settings)'}</Text></View><Button mode="contained" loading={busy} disabled={!text.trim() || !s?.ready} onPress={send}>Send</Button></View></View>
   </OnlineScreen>);
 }

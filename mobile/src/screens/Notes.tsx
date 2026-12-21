@@ -1,3 +1,4 @@
+import { MicButton } from '../alive/Composer';
 import React, { useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
 import { Appbar, Banner, List, Searchbar, Text, TextInput } from '../ui/paper';
@@ -44,7 +45,7 @@ export function NoteEditScreen({ route, navigation }: any) {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
         {(html || locked) && <Banner visible icon="information">{locked ? 'This note is locked.' : 'This note has rich formatting. It is read-only here; edit it on the web so nothing is lost.'}</Banner>}
         <TextInput label="Title" value={title} onChangeText={(v) => setF({ ...f, title: v })} />
-        <TextInput label="Note" value={text} onChangeText={(v) => setF({ ...f, text: v })} multiline editable={!html && !locked} style={{ marginTop: 8, minHeight: 240 }} />
+        <TextInput label="Note" value={text} onChangeText={(v) => setF({ ...f, text: v })} multiline editable={!html && !locked} style={{ marginTop: 8, minHeight: 240 }} />{!html && !locked && <MicButton onText={(t) => setF((o: any) => ({ ...o, text: (o.text ? o.text + ' ' : '') + t }))} />}
         {id && <StorySection type="note" id={id} />}
       </ScrollView>
     </View>
