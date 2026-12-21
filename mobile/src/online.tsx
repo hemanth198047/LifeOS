@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Appbar, Banner, Button, Text, useTheme } from 'react-native-paper';
-import { PageHeader } from './ui/kit';
+import { Appbar, Banner, Button, Text, useTheme } from './ui/paper';
+import { Pressable } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { metaFor, useTokens } from './ui/kit';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useApp, useLive } from './app';
 import { LOCAL } from './core/store';
@@ -42,9 +44,15 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
     <View style={{ padding: 24, gap: 12 }}><Text variant="titleMedium">Connect your server to use {title}</Text>
       <Text style={{ color: t.colors.onSurfaceVariant }}>This module lives on your Livoriyo server. Tasks, notes, goals, habits, inbox, people and places work offline; everything else needs a connection.</Text>
       <Button mode="contained" onPress={() => nav.navigate('Settings')}>Open Settings and sync</Button></View>) : children;
+  const k = useTokens(); const m = metaFor(title, k.primary);
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader>{back && <Appbar.BackAction onPress={() => nav.goBack()} />}<Appbar.Content title={title} />{o.ready ? actions : null}</PageHeader>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 }}>
+        {back ? <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => nav.goBack()} hitSlop={8} style={{ padding: 4 }}><MaterialCommunityIcons name="arrow-left" size={26} color={k.ink} /></Pressable> : null}
+        <View style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: m.hue, alignItems: 'center', justifyContent: 'center', shadowColor: m.hue, shadowOpacity: 0.4, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}><MaterialCommunityIcons name={m.icon as any} size={23} color="#fff" /></View>
+        <View style={{ flex: 1 }}><Text accessibilityRole="header" numberOfLines={1} style={{ fontSize: 21, fontWeight: '800', color: k.ink }}>{title}</Text>{m.blurb ? <Text numberOfLines={1} style={{ fontSize: 12, color: k.muted }}>{m.blurb}</Text> : null}</View>
+        {o.ready ? actions : null}
+      </View>
       {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 150 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
     </View>
   );

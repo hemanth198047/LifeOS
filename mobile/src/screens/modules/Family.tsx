@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Checkbox, List, Text, TextInput } from 'react-native-paper';
+import { Button, Checkbox, List, Text, TextInput } from '../../ui/paper';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { Field, PickField, ResourceList } from '../../components/forms';
 import { Chips, Stat, Tabbed } from '../../components/ui';

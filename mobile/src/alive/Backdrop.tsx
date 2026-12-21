@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme } from 'react-native-paper';
+import { useTheme } from '../ui/paper';
 import { mix } from '../experience';
 
 /** Soft multi-colour page background behind every screen. Plain when the theme is Minimalist or focus mode is on. */

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Chip, Text } from 'react-native-paper';
+import { Button, Chip, Text } from '../ui/paper';
 import { CompanionAvatar, type AvatarKind } from './parts';
 import { isVideo, useAvatars } from './avatarManifest';
 import { DEFAULT_LOOK, HAIR, IDENTITIES, OPTIONS, OUTFIT, PRESETS, PRONOUNS, SKIN, randomLook, type Look } from './personAvatar';

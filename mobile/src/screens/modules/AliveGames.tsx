@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chip, IconButton, Menu, RadioButton, SegmentedButtons, Text, TextInput } from 'react-native-paper';
+import { Button, Chip, IconButton, Menu, RadioButton, SegmentedButtons, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { useExperience } from '../../experience';

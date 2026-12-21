@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Appbar, Button, ProgressBar, Text, TextInput } from 'react-native-paper';
-import { EmptyState, PageHeader, Panel, PillFab, ScreenHeader, SectionTitle, Soft, useTokens } from '../ui/kit';
+import { Appbar, Button, ProgressBar, Text, TextInput } from '../ui/paper';
+import { EmptyState, PageHeader, Panel, PillFab, ScreenHeader, SectionTitle, Soft, useTokens , ScreenTop } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { addDays, today } from '../core/util';
@@ -76,7 +76,7 @@ export function HabitEditScreen({ route, navigation }: any) {
   const { store } = useApp(); const id: string | undefined = route.params?.id;
   const existing = useLive(async (s) => (id ? s.get('habits', id) : null), [id]);
   const [f, setF] = useState<any>(null);
-  if (id && !existing) return <View style={{ flex: 1 }}><PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Habit" /></PageHeader></View>;
+  if (id && !existing) return <View style={{ flex: 1 }}><ScreenTop title="Habit" onBack={() => navigation.goBack()} /></View>;
   const cur = f ?? existing ?? { name: '', description: '', reminder_time: null }; const set = (k: string, v: any) => setF({ ...cur, [k]: v });
   const save = async () => {
     if (!String(cur.name).trim()) return; const data = { name: String(cur.name).trim(), description: cur.description || null, reminder_time: cur.reminder_time || null };
@@ -85,9 +85,8 @@ export function HabitEditScreen({ route, navigation }: any) {
   };
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title={id ? 'Habit' : 'New habit'} />
-        {id && <Appbar.Action icon="archive" accessibilityLabel="Archive" onPress={async () => { await store.update('habits', id, { archived_at: new Date().toISOString() }); navigation.goBack(); }} />}
-        {id && <Appbar.Action icon="delete" accessibilityLabel="Delete" onPress={async () => { await store.remove('habits', id); navigation.goBack(); }} />}</PageHeader>
+      <ScreenTop title={id ? 'Habit' : 'New habit'} onBack={() => navigation.goBack()} actions={<>{id && <Appbar.Action icon="archive" accessibilityLabel="Archive" onPress={async () => { await store.update('habits', id, { archived_at: new Date().toISOString() }); navigation.goBack(); }} />}
+        {id && <Appbar.Action icon="delete" accessibilityLabel="Delete" onPress={async () => { await store.remove('habits', id); navigation.goBack(); }} />}</>} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
         <TextInput label="Habit" value={cur.name} onChangeText={(v) => set('name', v)} autoFocus={!id} />
         <TextInput label="Why it matters / notes" value={cur.description ?? ''} onChangeText={(v) => set('description', v)} multiline style={{ marginTop: 8 }} />

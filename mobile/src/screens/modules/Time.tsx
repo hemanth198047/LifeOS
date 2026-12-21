@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Dialog, List, Portal, ProgressBar, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Dialog, List, Portal, ProgressBar, SegmentedButtons, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Notifications from 'expo-notifications';
+import { TimerRing } from '../../ui/kit';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { PickField, fmtMin, ResourceList } from '../../components/forms';
-import { DateField, TimeField, Stat, Tabbed } from '../../components/ui';
+import { DateField, TimeField, Stat, Tabbed, Empty } from '../../components/ui';
 import { shareText } from '../../platform/files';
 import { addDays, today } from '../../core/util';
 
@@ -42,11 +43,11 @@ export function FocusScreen() {
   return (<OnlineScreen title="Focus">{banner}{s && <KeepAwake />}
     <Card style={{ margin: 12 }}><Card.Content style={{ alignItems: 'center', gap: 10 }}>
       {s ? <>
-        <Badge size={24}>{`${s.mode}${s.taskTitle ? ' · ' + s.taskTitle : ''}`}</Badge><Text variant="displayMedium">{clock(shown)}</Text>
+        <Badge size={24}>{`${s.mode}${s.taskTitle ? ' · ' + s.taskTitle : ''}`}</Badge><TimerRing progress={planned ? elapsed / planned : 0} label={clock(shown)} sub={planned ? 'left' : 'elapsed'} />
         <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" onPress={() => end('completed')}>Finish</Button><Button mode="outlined" onPress={() => end('abandoned')}>Stop</Button></View>
         <TextInput style={{ alignSelf: 'stretch' }} label="What pulled you away? (optional)" value={distraction} onChangeText={setDistraction} />
         <Button onPress={async () => { await act('POST', `/focus/${s.id}/interrupt`, { note: distraction }); setDistraction(''); refresh(); }}>Log interruption ({s.interruptions})</Button></>
-        : rest ? <><Badge size={24}>Break</Badge><Text variant="displayMedium">{clock(breakLeft)}</Text><Button onPress={() => setRest(null)}>Skip break</Button></> : <>
+        : rest ? <><Badge size={24}>Break</Badge><TimerRing progress={1 - breakLeft / 300} label={clock(breakLeft)} sub="break" size={180} /><Button onPress={() => setRest(null)}>Skip break</Button></> : <>
         <PickField label="Mode" clearable={false} value={mode} onChange={(v) => { const m = (v ?? 'pomodoro') as Mode; setMode(m); setMinutes(String(DEFAULT_MIN[m] ?? 0)); }} options={[{ value: 'pomodoro', label: 'Pomodoro' }, { value: 'deep', label: 'Deep work' }, { value: 'custom', label: 'Custom' }, { value: 'countdown', label: 'Countdown' }, { value: 'stopwatch', label: 'Stopwatch' }]} />
         {DEFAULT_MIN[mode] !== null && <TextInput style={{ alignSelf: 'stretch' }} label="Minutes" keyboardType="number-pad" value={minutes} onChangeText={(v) => setMinutes(v.replace(/\D/g, ''))} />}
         <PickField label="Working on" value={task} onChange={setTask} options={(tasks.data ?? []).filter((t) => t.status !== 'done' && t.status !== 'cancelled').map((t) => ({ value: t.id, label: t.title }))} />
@@ -67,7 +68,7 @@ function Entries({ projects, cats, tasks, onChange }: { projects: any[]; cats: a
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 }}><Button onPress={() => setWeekStart(addDays(weekStart, -7))}>‹</Button><Text>{weekStart} – {addDays(weekStart, 6)} · {fmtMin(total)}</Text><Button onPress={() => setWeekStart(addDays(weekStart, 7))}>›</Button></View>
     <Button icon="plus" onPress={() => setAdding(true)}>Add time manually</Button>
     {(list.data ?? []).map((e) => <List.Item key={e.id} title={e.note || e.taskTitle || '—'} description={`${String(e.startedAt).slice(5, 16).replace('T', ' ')}${e.endedAt ? ' → ' + String(e.endedAt).slice(11, 16) : ' → now'} · ${[e.projectName, e.categoryName].filter(Boolean).join(' · ')}${e.billable ? ' · billable' : ''}`} right={() => <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text>{fmtMin(e.minutes)}</Text>{e.endedAt && <Button compact onPress={async () => { await act('DELETE', `/time/entries/${e.id}`); onChange(); list.reload(); }}>×</Button>}</View>} />)}
-    {(list.data ?? []).length === 0 && <Text style={{ margin: 16 }}>No time logged this week.</Text>}
+    {(list.data ?? []).length === 0 && <Empty emoji="⏱️" text="No time logged this week." />}
     <Portal><Dialog visible={adding} onDismiss={() => setAdding(false)}><Dialog.Title>Add time</Dialog.Title><Dialog.Content>
       <DateField label="Date" value={m.date} onChange={(v) => setM({ ...m, date: v ?? m.date })} /><TimeField label="From" value={m.start} onChange={(v) => setM({ ...m, start: v ?? m.start })} /><TimeField label="To" value={m.end} onChange={(v) => setM({ ...m, end: v ?? m.end })} />
       <TextInput label="Note" value={m.note} onChangeText={(v) => setM({ ...m, note: v })} />

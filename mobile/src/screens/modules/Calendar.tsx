@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Holidays from 'date-holidays';
-import { Badge, Button, Chip, Dialog, List, Portal, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Chip, Dialog, List, Portal, SegmentedButtons, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { PickField } from '../../components/forms';
-import { DateField, TimeField } from '../../components/ui';
+import { DateField, TimeField, Empty } from '../../components/ui';
 import { OnlineStory } from '../../components/OnlineStory';
 import { pickText, shareText } from '../../platform/files';
 import { addDays, today, ymd } from '../../core/util';
@@ -91,7 +91,7 @@ export function CalendarScreen() {
       {(cals.data ?? []).length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{cals.data!.map((c) => <Chip key={c.id} selected={c.visible} style={{ backgroundColor: c.visible ? c.color + '55' : undefined }} onPress={async () => { await act('PATCH', `/calendars/${c.id}`, { name: c.name, visible: !c.visible }); reload(); }}>{c.name}</Chip>)}</View>}</View>
     {view === 'month' && <View style={{ paddingHorizontal: 8 }}><View style={{ flexDirection: 'row' }}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Text key={i} style={{ flex: 1, textAlign: 'center' }} variant="labelSmall">{d}</Text>)}</View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{cells.map((d) => { const n = byDay(d).length; const inM = d.slice(0, 7) === first.slice(0, 7); return <View key={d} style={{ width: '14.285%', paddingVertical: 2 }}><Button compact mode={d === sel ? 'contained' : d === today() ? 'outlined' : 'text'} onPress={() => setSel(d)} labelStyle={{ marginHorizontal: 0, opacity: inM ? 1 : 0.4 }}>{String(+d.slice(8))}</Button><View style={{ alignItems: 'center', height: 6 }}>{n > 0 && <Badge size={6} style={{ backgroundColor: holidays[d] && n === 1 ? 'crimson' : undefined }} />}</View></View>; })}</View></View>}
-    {days.length === 0 && <Text style={{ margin: 16 }}>Nothing scheduled.</Text>}
+    {days.length === 0 && <Empty emoji="📅" text="Nothing scheduled." />}
     {days.map((d) => <View key={d}><List.Subheader>{new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</List.Subheader>
       {(view === 'month' ? list : byDay(d)).map((i) => <List.Item key={i.key} title={i.title} description={[i.time, i.sub].filter(Boolean).join(' · ')} onPress={() => open(i)} left={() => <View style={{ width: 6, marginRight: 8, borderRadius: 3, backgroundColor: i.color ?? (i.kind === 'holiday' ? 'crimson' : '#999') }} />} />)}</View>)}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>

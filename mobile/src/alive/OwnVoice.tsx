@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Checkbox, HelperText, Switch, Text, TextInput } from 'react-native-paper';
+import { Button, Checkbox, HelperText, Switch, Text, TextInput } from '../ui/paper';
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, createAudioPlayer } from 'expo-audio';
 import { Card3D as Card } from './Card3D';
 import { useOnline } from '../online';

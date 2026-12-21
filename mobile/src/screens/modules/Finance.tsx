@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, ProgressBar, Text } from 'react-native-paper';
+import { Button, ProgressBar, Text } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Field, money, ResourceList } from '../../components/forms';

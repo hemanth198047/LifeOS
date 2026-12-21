@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { Appbar, Button, Dialog, FAB, List, Portal, TextInput } from 'react-native-paper';
-import { PageHeader } from '../ui/kit';
+import { Appbar, Button, Dialog, List, Portal, TextInput } from '../ui/paper';
+import { PillFab, PageHeader , ScreenTop } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { Empty } from '../components/ui';
@@ -16,10 +16,10 @@ function Simple({ navigation, table, type, title, fields, defaults }: { navigati
     if (edit.id) await store.update(table, edit.id, d); else await store.create(table, { ...defaults, ...d }); setEdit(null); };
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title={title} /></PageHeader>
-      <FlatList data={rows} keyExtractor={(r) => r.id} ListEmptyComponent={<Empty text={`No ${title.toLowerCase()} yet.`} />} contentContainerStyle={{ paddingBottom: 96 }}
+      <ScreenTop title={title} onBack={() => navigation.goBack()} />
+      <FlatList data={rows} keyExtractor={(r) => r.id} ListEmptyComponent={<Empty emoji={table === 'contacts' ? '🧑‍🤝‍🧑' : '📍'} text={`No ${title.toLowerCase()} yet.`} actionLabel={`Add ${title === 'People' ? 'person' : 'place'}`} onAction={() => setEdit({ name: '' })} />} contentContainerStyle={{ paddingBottom: 96 }}
         renderItem={({ item }) => <List.Item title={item.name} description={fields.map(([k]) => item[k]).filter(Boolean).join(' · ') || undefined} onPress={() => setEdit(item)} />} />
-      <FAB icon="plus" style={{ position: 'absolute', right: 16, bottom: 16 }} onPress={() => setEdit({ name: '' })} accessibilityLabel="Add" />
+      <PillFab label="Add" onPress={() => setEdit({ name: '' })} />
       <Portal><Dialog visible={!!edit} onDismiss={() => setEdit(null)} style={{ maxHeight: '85%' }}>
         <Dialog.Title>{edit?.id ? 'Edit' : 'New'}</Dialog.Title>
         <Dialog.ScrollArea><View style={{ padding: 12, gap: 8 }}>

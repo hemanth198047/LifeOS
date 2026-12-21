@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
-import { Appbar, Button, Checkbox, Chip, Dialog, FAB, IconButton, List, Portal, Searchbar, Switch, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Checkbox, Chip, Dialog, FAB, IconButton, List, Portal, Searchbar, Switch, Text, TextInput, useTheme } from '../ui/paper';
 import { useAct, useGet, useOnline } from '../online';
 import { DateField, TimeField } from './ui';
 import { OnlineStory } from './OnlineStory';

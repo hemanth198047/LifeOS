@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
-import { Appbar, Banner, FAB, List, Searchbar, TextInput } from 'react-native-paper';
-import { PageHeader } from '../ui/kit';
+import { Appbar, Banner, List, Searchbar, Text, TextInput } from '../ui/paper';
+import { PillFab, PageHeader , ScreenTop } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { plainPreview } from '../core/util';
@@ -14,11 +14,11 @@ export function NotesScreen({ navigation }: any) {
   const shown = notes.filter((n) => !q || `${n.title} ${n.body_text ?? ''}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader><Appbar.Content title="Notes" /></PageHeader>
-      <Searchbar placeholder="Search notes" value={q} onChangeText={setQ} style={{ margin: 12 }} />
-      <FlatList data={shown} keyExtractor={(n) => n.id} ListEmptyComponent={<Empty text="No notes yet." />} contentContainerStyle={{ paddingBottom: 96 }}
+      <ScreenTop title="Notes" actions={notes.length ? <View style={{ backgroundColor: 'rgba(99,102,241,0.12)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ fontWeight: '800', fontSize: 12 }}>{notes.length} notes</Text></View> : undefined} />
+      <Searchbar placeholder="Search notes" value={q} onChangeText={setQ} style={{ marginHorizontal: 14, marginVertical: 8, borderRadius: 18 }} />
+      <FlatList data={shown} keyExtractor={(n) => n.id} ListEmptyComponent={<Empty emoji="📝" text="No notes yet. Write your first one." actionLabel="New note" onAction={() => navigation.navigate('NoteEdit', {})} />} contentContainerStyle={{ paddingBottom: 96 }}
         renderItem={({ item }) => <List.Item title={item.title || '(untitled)'} description={plainPreview(item.body_text || item.body || '', 90)} descriptionNumberOfLines={2} left={(p) => <List.Icon {...p} icon={item.pinned ? 'pin' : 'note-text-outline'} />} onPress={() => navigation.navigate('NoteEdit', { id: item.id })} />} />
-      <FAB icon="plus" label="Note" style={{ position: 'absolute', right: 16, bottom: 16 }} onPress={() => navigation.navigate('NoteEdit', {})} />
+      <PillFab label="Note" onPress={() => navigation.navigate('NoteEdit', {})} />
     </View>
   );
 }
@@ -27,7 +27,7 @@ export function NoteEditScreen({ route, navigation }: any) {
   const { store } = useApp(); const id: string | undefined = route.params?.id;
   const existing = useLive(async (s) => (id ? s.get('notes', id) : null), [id]);
   const [f, setF] = useState<{ title?: string; text?: string } | null>(null);
-  if (id && !existing) return <View style={{ flex: 1 }}><PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Note" /></PageHeader></View>;
+  if (id && !existing) return <View style={{ flex: 1 }}><ScreenTop title="Note" onBack={() => navigation.goBack()} /></View>;
   const html = existing?.format === 'html'; const locked = !!existing?.locked;
   const title = f?.title ?? existing?.title ?? ''; const text = f?.text ?? (html ? plainPreview(existing?.body_text ?? '', 100000) : existing?.body ?? '');
   const save = async () => {
@@ -39,9 +39,8 @@ export function NoteEditScreen({ route, navigation }: any) {
   };
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader><Appbar.BackAction onPress={save} /><Appbar.Content title={id ? 'Note' : 'New note'} />
-        {id && <Appbar.Action icon={existing?.pinned ? 'pin-off' : 'pin'} accessibilityLabel="Pin" onPress={() => store.update('notes', id, { pinned: existing?.pinned ? 0 : 1 })} />}
-        {id && <Appbar.Action icon="delete" accessibilityLabel="Delete" onPress={async () => { await store.remove('notes', id); navigation.goBack(); }} />}</PageHeader>
+      <ScreenTop title={id ? 'Note' : 'New note'} onBack={save} actions={<>{id && <Appbar.Action icon={existing?.pinned ? 'pin-off' : 'pin'} accessibilityLabel="Pin" onPress={() => store.update('notes', id, { pinned: existing?.pinned ? 0 : 1 })} />}
+        {id && <Appbar.Action icon="delete" accessibilityLabel="Delete" onPress={async () => { await store.remove('notes', id); navigation.goBack(); }} />}</>} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
         {(html || locked) && <Banner visible icon="information">{locked ? 'This note is locked.' : 'This note has rich formatting. It is read-only here; edit it on the web so nothing is lost.'}</Banner>}
         <TextInput label="Title" value={title} onChangeText={(v) => setF({ ...f, title: v })} />

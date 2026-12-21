@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Checkbox, List, Text, TextInput } from 'react-native-paper';
+import { Button, Checkbox, List, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Field, ResourceList, PickField, fmtMin } from '../../components/forms';
-import { Chips, Stat, Tabbed } from '../../components/ui';
+import { Chips, Stat, Tabbed, Empty } from '../../components/ui';
 import { pickFile, pickText, shareServerFile, shareText } from '../../platform/files';
 import { today } from '../../core/util';
 
@@ -103,7 +103,7 @@ export function TravelScreen() {
 /* ---------- Documents ---------- */
 const CATS = ['identity', 'passport', 'driving', 'insurance', 'education', 'employment', 'medical', 'property', 'vehicle', 'warranty', 'receipt', 'agreement', 'tax', 'emergency', 'travel', 'financial', 'other'];
 import { DateField } from '../../components/ui';
-import { Dialog, Portal } from 'react-native-paper';
+import { Dialog, Portal } from '../../ui/paper';
 import { Tags } from '../../components/forms';
 export function DocumentsScreen() {
   const o = useOnline(); const [q, setQ] = useState(''); const [cat, setCat] = useState<string | null>(null);
@@ -112,7 +112,7 @@ export function DocumentsScreen() {
   return (<OnlineScreen title="Documents" actions={<Button onPress={() => setEdit({ category: 'other' })}>Add</Button>}>{banner}
     <Text style={{ margin: 12 }} variant="bodySmall">Private to you. Files are encrypted on the server and shared only as attachments. Reminders show just the title you give. This is not a password manager; do not store passwords here.</Text>
     <View style={{ paddingHorizontal: 12 }}><TextInput label="Search documents" value={q} onChangeText={setQ} /><PickField label="Category" value={cat} onChange={setCat} options={CATS.map((c) => ({ value: c, label: c }))} /></View>
-    {(list.data ?? []).length === 0 && <Text style={{ margin: 16 }}>No documents yet.</Text>}
+    {(list.data ?? []).length === 0 && <Empty emoji="📄" text="No documents yet." />}
     {(list.data ?? []).map((d) => { const expired = d.expiresOn && d.expiresOn < today(); return (
       <Card key={d.id} style={{ marginHorizontal: 12, marginVertical: 6 }}><Card.Title title={d.title} subtitle={`${d.category}${d.expiresOn ? ` · ${expired ? 'Expired' : 'Expires'} ${d.expiresOn}` : ''}`} /><Card.Content>
         {d.notes ? <Text>{d.notes}</Text> : null}{(d.tags ?? []).length > 0 && <Chips items={d.tags.map((t: string) => ({ key: t, label: t }))} />}

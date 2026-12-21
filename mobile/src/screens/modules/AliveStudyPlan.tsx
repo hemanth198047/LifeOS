@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
-import { Button, Checkbox, Chip, Dialog, Menu, Portal, Text, TextInput } from 'react-native-paper';
+import { Button, Checkbox, Chip, Dialog, Menu, Portal, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';

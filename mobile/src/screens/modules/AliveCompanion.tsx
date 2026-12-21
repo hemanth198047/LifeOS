@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { voiceKind } from '../../alive/voiceGender';
 import { ScrollView, View } from 'react-native';
-import { Banner, Button, Chip, HelperText, SegmentedButtons, Snackbar, Switch, Text, TextInput } from 'react-native-paper';
+import { Banner, Button, Chip, HelperText, SegmentedButtons, Snackbar, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { useNavigation } from '@react-navigation/native';

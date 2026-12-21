@@ -3,7 +3,7 @@ import { Animated, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
-import { Button, Text } from 'react-native-paper';
+import { Button, Text } from '../ui/paper';
 import { useNavigation } from '@react-navigation/native';
 import { CompanionAvatar, type AvatarKind } from './parts';
 import { useExperience, routeAllowed } from '../experience';

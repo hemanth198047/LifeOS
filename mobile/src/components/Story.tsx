@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chip, Dialog, IconButton, List, Portal, Searchbar, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, Dialog, IconButton, List, Portal, Searchbar, Text, useTheme } from '../ui/paper';
 import { Card3D as Card } from '../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { useApp, useLive } from '../app';

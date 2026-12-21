@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
-import { Appbar, Button, Divider, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
-import { PageHeader } from '../ui/kit';
+import { Appbar, Button, Divider, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from '../ui/paper';
+import { PageHeader , ScreenTop, Panel, SectionTitle } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { ensurePermission, rescheduleReminders } from '../platform/reminders';
 import { LOCAL } from '../core/store';
@@ -31,19 +31,19 @@ export function SettingsScreen({ navigation }: any) {
 
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Settings and sync" /></PageHeader>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
-        <Text variant="titleMedium">Companion, look and AI</Text>
+      <ScreenTop title="Settings and sync" onBack={() => navigation.goBack()} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled">
+        <SectionTitle>Companion, look and AI</SectionTitle>
         <List.Item title="AI Companion & Appearance" description="Change your companion's avatar, name and voice" left={(p) => <List.Icon {...p} icon="face-woman-shimmer-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('CompanionStudio')} />
         <List.Item title="Style, theme and text size" description="Colours, dark mode, motion, safety" left={(p) => <List.Icon {...p} icon="palette-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('Appearance')} />
         <List.Item title="AI providers and models" description="Choose the AI, free options first" left={(p) => <List.Icon {...p} icon="robot-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('AiSettings')} />
-        <Divider style={{ marginVertical: 12 }} />
-        <Text variant="titleMedium">Sync with your Livoriyo server</Text>
+        <SectionTitle>Sync with your Livoriyo server</SectionTitle>
+        <Panel>
         <Text variant="bodySmall" style={{ marginBottom: 8 }}>The app works fully without a server. Connect one to keep this phone and the web app in step.</Text>
         {signedIn ? (<>
-          <List.Item title={session.email} description={session.serverUrl} left={(p) => <List.Icon {...p} icon="cloud-check-outline" />} />
-          <List.Item title="Last sync" description={info?.last ? new Date(info.last).toLocaleString() : 'Never'} />
-          <List.Item title="Waiting to upload" description={String(info?.pending ?? 0)} />
+          <List.Item title={session.email} style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={session.serverUrl} left={(p) => <List.Icon {...p} icon="cloud-check-outline" />} />
+          <List.Item title="Last sync" style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={info?.last ? new Date(info.last).toLocaleString() : 'Never'} />
+          <List.Item title="Waiting to upload" style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={String(info?.pending ?? 0)} />
           {info?.err ? <HelperText type="error" visible>{info.err}</HelperText> : null}
           <Button mode="contained" icon="sync" loading={syncing} onPress={async () => { const m = await syncNow(); setErr(m); }} style={{ marginVertical: 8 }}>Sync now</Button>
           <Button onPress={signOut}>Sign out</Button>
@@ -58,17 +58,20 @@ export function SettingsScreen({ navigation }: any) {
           <Button mode="contained" loading={busy} disabled={busy || !url || !email || pw.length < 6} onPress={connect}>{mode === 'register' ? 'Create account and sync' : 'Sign in and sync'}</Button>
         </>)}
         {err ? <HelperText type="error" visible>{err}</HelperText> : null}
-        <Divider style={{ marginVertical: 16 }} />
+        </Panel>
+        <SectionTitle>Reminders</SectionTitle>
         <List.Item title="Reminders" description="Local notifications for due tasks and habits. Only titles are used." right={() => <Switch value={!!info?.reminders} onValueChange={toggleRem} />} />
-        <Divider style={{ marginVertical: 16 }} />
-        <Text variant="titleMedium">App updates</Text>
+        <SectionTitle>App updates</SectionTitle>
+        <Panel>
         <Text variant="bodySmall">Version {Constants.expoConfig?.version ?? '1.0.0'}. The app looks for a new version each time it opens.</Text>
         <Button mode="outlined" compact style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={async () => setUpd(await checkForUpdateNow())}>Check for updates</Button>
         {upd ? <Text variant="bodySmall" accessibilityLiveRegion="polite" style={{ marginTop: 4 }}>{upd}</Text> : null}
-        <Divider style={{ marginVertical: 16 }} />
-        <Text variant="titleMedium">Recent sync activity</Text>
+        </Panel>
+        <SectionTitle>Recent sync activity</SectionTitle>
+        <Panel>
         {(info?.log ?? []).length === 0 ? <Text variant="bodySmall">Nothing yet.</Text> : info!.log.map((l: any, i: number) => <Text key={i} variant="bodySmall" style={{ marginTop: 4 }}>{new Date(l.at).toLocaleTimeString()} · {l.message}</Text>)}
-        <Text variant="bodySmall" style={{ marginTop: 16 }}>{info?.ws === LOCAL ? 'Data is stored on this phone only.' : 'Data is stored on this phone and in your server workspace.'}</Text>
+        </Panel>
+        <Text variant="bodySmall" style={{ marginTop: 16, marginHorizontal: 18 }}>{info?.ws === LOCAL ? 'Data is stored on this phone only.' : 'Data is stored on this phone and in your server workspace.'}</Text>
       </ScrollView>
     </View>
   );

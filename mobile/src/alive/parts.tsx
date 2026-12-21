@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useIdleGaze } from './useIdleGaze';
 import { buildPerson, describeLook, type Look } from './personAvatar';
-import { Button, Checkbox, IconButton, Text, useTheme } from 'react-native-paper';
+import { Button, Checkbox, IconButton, Text, useTheme } from '../ui/paper';
 import { HeroShell } from './Home';
 import { Card3D as Card } from './Card3D';
 import { useAct } from '../online';

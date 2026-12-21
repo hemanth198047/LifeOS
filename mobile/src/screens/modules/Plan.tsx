@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Holidays from 'date-holidays';
-import { Badge, Button, Checkbox, Chip, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Checkbox, Chip, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { ConfirmButton, fmtMin, PickField } from '../../components/forms';
 import { OnlineStory } from '../../components/OnlineStory';
-import { Chips, DateField, Stat, Tabbed, TimeField } from '../../components/ui';
+import { Chips, DateField, Stat, Tabbed, TimeField, Empty } from '../../components/ui';
 import { addDays, today } from '../../core/util';
 import { browserTz } from '../../core/tz';
 
@@ -49,7 +49,7 @@ export function ProjectsScreen() {
   return (<OnlineScreen title="Projects" actions={<><Button onPress={() => setArchived(!archived)}>{archived ? 'Active' : 'Archived'}</Button><Button onPress={() => setCreating(true)}>New</Button></>}>{banner}
     {open ? <ProjectDetail id={open} onClose={() => { setOpen(null); list.reload(); load.reload(); }} /> : <>
       {load.data && <Stat><Text>Your workload (next {load.data.days} days): {fmtMin(load.data.openMinutes)} of open estimated work vs {fmtMin(load.data.capacityMinutes)} capacity {load.data.overCapacity ? '⚠ over capacity' : ''}</Text></Stat>}
-      {(list.data ?? []).length === 0 && <Text style={{ margin: 16 }}>No projects yet.</Text>}
+      {(list.data ?? []).length === 0 && <Empty emoji="📁" text="No projects yet." />}
       {(list.data ?? []).map((p) => <Card key={p.id} style={{ marginHorizontal: 12, marginVertical: 5 }} onPress={() => setOpen(p.id)}><Card.Title title={p.name} subtitle={`${HEALTH[p.health] ?? ''} ${p.health} · ${String(p.status).replace('_', ' ')}${p.targetDate ? ' · target ' + p.targetDate : ''}`} /><Card.Content><ProgressBar progress={(p.progressPct ?? 0) / 100} /><Text variant="bodySmall">{p.progressPct}% · {p.taskDone}/{p.taskCount} tasks · {p.milestoneDone}/{p.milestoneCount} milestones</Text></Card.Content></Card>)}
       {(list.data ?? []).filter((p) => p.startDate && p.targetDate).length > 0 && <Stat><Text variant="titleSmall">Timeline</Text>{list.data!.filter((p) => p.startDate && p.targetDate).map((p) => <Text key={p.id} variant="bodySmall">{p.name}: {p.startDate} → {p.targetDate}</Text>)}</Stat>}</>}
     <Portal><Dialog visible={creating} onDismiss={() => setCreating(false)}><Dialog.Title>New project</Dialog.Title><Dialog.Content><TextInput label="Name" value={name} onChangeText={setName} /></Dialog.Content><Dialog.Actions><Button onPress={() => setCreating(false)}>Cancel</Button><Button disabled={!name.trim()} onPress={async () => { const r = await act('POST', '/projects', { name }); if (r) { setName(''); setCreating(false); list.reload(); setOpen(r.id); } }}>Create</Button></Dialog.Actions></Dialog></Portal>
@@ -67,7 +67,7 @@ export function VisionScreen() {
   const [f, setF] = useState<any>({ kind: 'dream', title: '', body: '', imageUrl: '', deliverOn: null }); const kinds = GROUPS[group].kinds.map(([v]) => v); const shown = items.filter((i) => kinds.includes(i.kind)); const all = Object.values(GROUPS).flatMap((g) => g.kinds); const label = (k: string) => all.find(([v]) => v === k)?.[1] ?? k;
   return (<OnlineScreen title="Vision & life planning" actions={<Button onPress={() => { setF({ ...f, kind: GROUPS[group].kinds[0][0] }); setAdding(true); }}>Add</Button>}>{banner}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 12 }}>{Object.entries(GROUPS).map(([k, g]) => <Chip key={k} selected={group === k} onPress={() => setGroup(k)}>{g.label}</Chip>)}</View>
-    {shown.length === 0 && <Text style={{ margin: 16 }}>Nothing here yet.</Text>}
+    {shown.length === 0 && <Empty emoji="✨" text="Nothing here yet." />}
     {shown.map((i) => <Card key={i.id} style={{ marginHorizontal: 12, marginVertical: 5, opacity: i.doneAt ? 0.6 : 1 }}><Card.Title title={i.title} subtitle={`${label(i.kind)}${i.convertedTo ? ' → ' + String(i.convertedTo).split(':')[0] : ''}`} />
       <Card.Content>{i.imageUrl ? <Text variant="bodySmall">Image: {i.imageUrl}</Text> : null}{i.body && !(i.deliverOn && i.deliverOn > today()) ? <Text>{i.body}</Text> : null}{i.deliverOn ? <Text variant="bodySmall">Opens on {i.deliverOn}{i.deliverOn > today() ? ' (hidden until then; stored as plain text, not encrypted)' : ''}</Text> : null}</Card.Content>
       <Card.Actions><Button onPress={async () => { await act('PATCH', `/vision/${i.id}`, { done: !i.doneAt }); q.reload(); }}>{i.doneAt ? 'Not done' : 'Done'}</Button>
@@ -106,7 +106,7 @@ export function PlannerScreen() {
       { key: 'tl', label: 'Timeline', render: () => <View>
         {(d?.occurrences ?? []).filter((o: any) => o.allDay).length > 0 && <Chips items={d.occurrences.filter((o: any) => o.allDay).map((o: any) => ({ key: o.eventId, label: o.title }))} />}
         {(d?.conflicts ?? []).length > 0 && <Stat><Text style={{ color: 'orange' }}>Conflicts: {d.conflicts.map((c: any) => c.eventTitle).join(', ')} overlap with planned blocks. Move a block or re-run Plan my day.</Text></Stat>}
-        {timeline.length === 0 && <Text style={{ margin: 16 }}>Nothing scheduled. Use “Plan my day” to place your tasks around your events.</Text>}
+        {timeline.length === 0 && <Empty emoji="📅" text="Nothing scheduled. Use “Plan my day” to place your tasks around your events." />}
         {timeline.map((t: any) => <List.Item key={t.key} title={t.title} description={`${fmt(t.at)}–${fmt(t.to)}${t.sub ? ' · ' + t.sub : ''}`} left={() => <View style={{ width: 5, borderRadius: 3, marginRight: 8, backgroundColor: t.kind === 'event' ? '#4F46E5' : conflictBlocks.has(t.id) ? '#f08c00' : '#74c0fc' }} />}
           right={() => t.kind === 'block' ? <View style={{ flexDirection: 'row' }}><IconButton icon={t.locked ? 'lock' : 'lock-open-variant'} onPress={async () => { await act('PATCH', `/planner/blocks/${t.id}`, { locked: !t.locked }); day.reload(); }} /><IconButton icon="delete" onPress={async () => { await act('DELETE', `/planner/blocks/${t.id}`); day.reload(); }} /></View> : null} />)}
         {(d?.dueTasks ?? []).length > 0 && <><List.Subheader>Due this day</List.Subheader>{d.dueTasks.map((t: any) => <List.Item key={t.id} title={`☐ ${t.title}`} description={t.dueTime?.slice(0, 5)} />)}</>}</View> },

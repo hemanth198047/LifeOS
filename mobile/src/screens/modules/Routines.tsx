@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Checkbox, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Checkbox, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
 import { OnlineScreen, useAct, useGet } from '../../online';

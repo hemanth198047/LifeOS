@@ -110,3 +110,5 @@
 - **KI-090 (updates):** web banner tested in Chrome (new build detected, Later, Update, shows again for a newer build). Phone OTA is NOT tested: `expo-updates` needs `eas update:configure`, a new APK and an EXPO_TOKEN (docs/AUTO_UPDATE.md); until then the phone bar stays hidden. A build made before `update:configure` may be refused by EAS.
 
 - **KI-091 (UI round 4):** looked at in a desktop browser only (react-native-web harness with mock data, not committed). Not seen on a phone: dock position (bottom 176) on screens that have a pill button, the half-hidden avatar on the Capture pill, dark mode on the new screens, child mode grids, and the ~45 module screens that only got the shared header/card/background (not individually redesigned).
+
+- **KI-092:** the restyle of the ~45 module screens is uniform (header, rows, chips, buttons, inputs, empty states) but not a bespoke layout per screen; some modules still show long forms and intro paragraphs as plain text. Checked in a desktop browser with mock data only (about 30 screens opened), not on a phone. Needs the user's list of screens that still look weak.

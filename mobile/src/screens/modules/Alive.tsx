@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Checkbox, Chip, List, Switch, Text, TextInput } from 'react-native-paper';
+import { Button, Checkbox, Chip, List, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
-import { Tabbed } from '../../components/ui';
+import { Tabbed, Empty } from '../../components/ui';
 
 /** ALIVE on the phone. These screens talk to the server, so they need a connection. Nothing here is stored offline. */
 const Note = ({ children }: { children: React.ReactNode }) => <Text variant="bodySmall" style={{ marginHorizontal: 12, marginVertical: 6, opacity: 0.8 }}>{children}</Text>;
@@ -16,7 +16,7 @@ export function StudyTodayScreen() {
   const row = (i: any) => <List.Item key={i.id} title={i.title} description={`${i.minutes} min · ${i.kind}${i.status !== 'planned' ? ' · ' + i.status : ''}`} right={() => i.status === 'planned' ? <View style={{ flexDirection: 'row' }}><Button compact onPress={() => set(i.id, 'done')} accessibilityLabel={`Mark ${i.title} done`}>Done</Button><Button compact onPress={() => set(i.id, 'skipped')} accessibilityLabel={`Skip ${i.title}`}>Skip</Button></View> : null} />;
   return (<OnlineScreen title="Study today">{banner}<Note>Needs a connection. Your plan is made on the web app or here once you have a curriculum.</Note>
     {(nudges.data?.nudges ?? []).map((n) => <Card key={n.kind} style={{ margin: 12 }}><Card.Content><Text>{n.text}</Text></Card.Content></Card>)}
-    <List.Subheader>Today</List.Subheader>{plan.data?.today.length ? plan.data.today.map(row) : <Text style={{ marginHorizontal: 16 }}>Nothing planned for today.</Text>}
+    <List.Subheader>Today</List.Subheader>{plan.data?.today.length ? plan.data.today.map(row) : <Empty emoji="🗓️" text="Nothing planned for today." />}
     {!!plan.data?.tomorrow.length && <><List.Subheader>Tomorrow</List.Subheader>{plan.data.tomorrow.map(row)}</>}
     {tips.data?.tips?.[0] && <Note>Tip: {tips.data.tips[0].text}</Note>}</OnlineScreen>);
 }

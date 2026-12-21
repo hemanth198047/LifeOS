@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Button, Chip, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, Text, useTheme } from '../ui/paper';
 import { Card3D as Card } from '../alive/Card3D';
 import { ymd } from '../core/util';
+import { EmptyState } from '../ui/kit';
 
 /** Date field with a native picker and a clear button. Value is YYYY-MM-DD or null. */
 export function DateField({ label, value, onChange }: { label: string; value: string | null | undefined; onChange: (v: string | null) => void }) {
@@ -26,7 +27,7 @@ export function TimeField({ label, value, onChange }: { label: string; value: st
     </View>
   );
 }
-export function Empty({ text }: { text: string }) { const t = useTheme(); return <Text style={{ textAlign: 'center', margin: 32, color: t.colors.onSurfaceVariant }}>{text}</Text>; }
+export function Empty({ text, emoji = '✨', actionLabel, onAction }: { text: string; emoji?: string; actionLabel?: string; onAction?: () => void }) { return <EmptyState emoji={emoji} title={text} actionLabel={actionLabel} onAction={onAction} />; }
 export const pri = ['', 'Low', 'Medium', 'High', 'Urgent'];
 
 /** Scrollable chip tabs; renders only the active panel. */

@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Badge, Button, Checkbox, Chip, IconButton, List, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Badge, Button, Checkbox, Chip, IconButton, List, SegmentedButtons, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { ConfirmButton, PickField } from '../../components/forms';
-import { Stat, Tabbed } from '../../components/ui';
+import { Stat, Tabbed, Empty } from '../../components/ui';
 import { pickText, shareText } from '../../platform/files';
 
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string; citations?: any[]; error?: string; fallback?: any };
@@ -91,7 +91,7 @@ export function AutomationsScreen() {
     <TextInput label="Only priority at least (0-4)" keyboardType="number-pad" value={prio} onChangeText={setPrio} /><TextInput label={action === 'webhook' ? 'Address (https only)' : action === 'notify' ? 'Message' : 'New task title'} autoCapitalize="none" value={text} onChangeText={setText} placeholder={action === 'create_task' ? 'Follow up: {task}' : ''} />
     <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" onPress={async () => { const r = await act('POST', '/automations', { name: name || 'Rule', trigger, action, conditions: Number(prio) > 0 ? { priorityMin: Number(prio) } : {}, params: action === 'webhook' ? { url: text } : action === 'notify' ? { message: text } : { title: text } }, 'Rule added'); if (r) { setName(''); setText(''); rules.reload(); } }}>Add rule</Button>
       <Button mode="outlined" onPress={async () => { const r = await act('POST', '/automations/run-now'); if (r) { rules.reload(); } }}>Run checks now</Button></View></View>
-    {(rules.data ?? []).length === 0 ? <Text style={{ margin: 12 }}>No rules yet.</Text> : (rules.data ?? []).map((r) => <List.Item key={r.id} title={r.name} description={`${TRIGGERS.find((t) => t.value === r.trigger)?.label} → ${ACTIONS.find((a) => a.value === r.action)?.label} · ${r.runs} runs${Number(r.failures) > 0 ? ` · ${r.failures} failed` : ''}`} descriptionNumberOfLines={3}
+    {(rules.data ?? []).length === 0 ? <Empty emoji="⚙️" text="No rules yet." /> : (rules.data ?? []).map((r) => <List.Item key={r.id} title={r.name} description={`${TRIGGERS.find((t) => t.value === r.trigger)?.label} → ${ACTIONS.find((a) => a.value === r.action)?.label} · ${r.runs} runs${Number(r.failures) > 0 ? ` · ${r.failures} failed` : ''}`} descriptionNumberOfLines={3}
       right={() => <View style={{ flexDirection: 'row', alignItems: 'center' }}><Switch value={r.enabled} onValueChange={async (v) => { await act('PATCH', `/automations/${r.id}`, { enabled: v }); rules.reload(); }} /><ConfirmButton label="Delete" onConfirm={async () => { await act('DELETE', `/automations/${r.id}`); rules.reload(); }} /></View>} />)}
   </OnlineScreen>);
 }

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput as RNInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Appbar, Button, Chip, Text, TextInput } from 'react-native-paper';
-import { EmptyState, PageHeader, PillFab, ScreenHeader, SectionTitle, Soft, useTokens } from '../ui/kit';
+import { Appbar, Button, Chip, Text, TextInput } from '../ui/paper';
+import { EmptyState, PageHeader, PillFab, ScreenHeader, SectionTitle, Soft, useTokens , ScreenTop } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import type { Row } from '../core/types';
@@ -87,11 +87,10 @@ export function TaskEditScreen({ route, navigation }: any) {
     if (id) await store.update('tasks', id, data); else await store.create('tasks', { ...data, status: 'todo' });
     navigation.goBack();
   };
-  if (id && !existing && !f) return <View style={{ flex: 1 }}><PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title="Task" /></PageHeader></View>;
+  if (id && !existing && !f) return <View style={{ flex: 1 }}><ScreenTop title="Task" onBack={() => navigation.goBack()} /></View>;
   return (
     <View style={{ flex: 1 }}>
-      <PageHeader><Appbar.BackAction onPress={() => navigation.goBack()} /><Appbar.Content title={id ? 'Task' : 'New task'} />
-        {id && <Appbar.Action icon="delete" accessibilityLabel="Delete" onPress={async () => { await store.remove('tasks', id); navigation.goBack(); }} />}<Appbar.Action icon="check" accessibilityLabel="Save" onPress={save} /></PageHeader>
+      <ScreenTop title={id ? 'Task' : 'New task'} onBack={() => navigation.goBack()} actions={<>{id && <Appbar.Action icon="delete" accessibilityLabel="Delete" onPress={async () => { await store.remove('tasks', id); navigation.goBack(); }} />}<Appbar.Action icon="check" accessibilityLabel="Save" onPress={save} /></>} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
         <TextInput label="Title" value={cur.title} onChangeText={(v) => set('title', v)} autoFocus={!id} />
         <TextInput label="Notes" value={cur.description ?? ''} onChangeText={(v) => set('description', v)} multiline style={{ marginTop: 8 }} />

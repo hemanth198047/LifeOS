@@ -3,7 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { DateField } from '../../components/ui';
-import { Banner, Button, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from 'react-native-paper';
+import { Banner, Button, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet } from '../../online';

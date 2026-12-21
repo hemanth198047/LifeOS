@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Button, Snackbar, Text, TextInput } from 'react-native-paper';
+import { Button, Snackbar, Text, TextInput } from '../../ui/paper';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { AvatarPicker } from '../../alive/AvatarPicker';

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chip, List, ProgressBar, SegmentedButtons, Switch, Text, TextInput, IconButton } from 'react-native-paper';
+import { Button, Chip, List, ProgressBar, SegmentedButtons, Switch, Text, TextInput, IconButton } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { ConfirmButton, fmtMin, PickField } from '../../components/forms';
-import { Chips, DateField, Stat, Tabbed } from '../../components/ui';
+import { Chips, DateField, Stat, Tabbed, Empty } from '../../components/ui';
 import { shareText } from '../../platform/files';
 import { addDays, today } from '../../core/util';
 
@@ -35,7 +35,7 @@ export function JournalScreen() {
     {(otd.data ?? []).length > 0 && <Stat><Text variant="titleSmall">On this day</Text>{otd.data!.map((e) => <Text key={e.id}>{e.entryDate}: {e.body}</Text>)}</Stat>}
     <View style={{ padding: 12 }}><TextInput label="Search journal" value={q} onChangeText={setQ} /><PickField label="Type filter" value={kind} onChange={setKind} options={JK.map((k) => ({ value: k, label: k }))} />
       <Button icon="file-export" onPress={async () => { try { await shareText('journal.md', await o.session.text(`${o.base}/journal/export.md`), 'text/markdown'); } catch (e: any) { setMsg(e?.message); } }}>Export</Button></View>
-    {(list.data ?? []).length === 0 && <Text style={{ margin: 16 }}>No entries yet.</Text>}
+    {(list.data ?? []).length === 0 && <Empty emoji="📔" text="No entries yet." />}
     {(list.data ?? []).map((e) => <Card key={e.id} style={{ marginHorizontal: 12, marginVertical: 5 }}><Card.Title title={`${e.entryDate} · ${e.kind}${e.mood ? ' ' + MOODS[e.mood - 1] : ''}${e.hidden ? ' 🔒' : ''}`} subtitle={e.title || undefined} /><Card.Content>
       {e.hidden && !rev[e.id] ? <Text style={{ fontStyle: 'italic' }}>Hidden entry</Text> : <Text>{rev[e.id] ?? e.body}</Text>}</Card.Content>
       <Card.Actions>{e.hidden && <Button onPress={async () => { if (rev[e.id]) { const { [e.id]: _x, ...rest } = rev; setRev(rest); } else { const r = await act('GET', `/journal/${e.id}?reveal=true`); if (r) setRev({ ...rev, [e.id]: r.body }); } }}>{rev[e.id] ? 'Hide' : 'Reveal'}</Button>}<ConfirmButton label="Delete" onConfirm={async () => { await act('DELETE', `/journal/${e.id}`); list.reload(); }} /></Card.Actions></Card>)}
@@ -122,6 +122,6 @@ export function ReviewsScreen() {
         {(answers[qn] ?? '').trim() ? <Button compact onPress={async () => { await act('POST', '/reviews/tasks', { title: answers[qn].split('\n')[0].slice(0, 200) }, 'Task created'); }}>Make the first line a task</Button> : null}</View>)}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}><Button mode="contained" onPress={() => save(true)}>Complete review</Button><Button mode="outlined" onPress={() => save(false)}>Save draft</Button></View></Card.Content></Card>}
     <View style={{ padding: 12 }}><TextInput label="Search past reviews" value={q} onChangeText={setQ} /></View>
-    {(past.data ?? []).length === 0 ? <Text style={{ margin: 16 }}>No reviews yet.</Text> : past.data!.map((r) => { const a = (() => { try { return JSON.parse(r.answers); } catch { return {}; } })(); return <Card key={r.id} style={{ marginHorizontal: 12, marginVertical: 5 }}><Card.Title title={`${r.kind} · ${r.periodStart}${r.periodEnd !== r.periodStart ? ' – ' + r.periodEnd : ''}`} subtitle={r.completedAt ? 'Complete' : 'Draft'} /><Card.Content>{Object.entries(a).map(([k, v]) => <Text key={k} variant="bodySmall"><Text style={{ fontWeight: 'bold' }}>{k}</Text> {String(v)}</Text>)}</Card.Content></Card>; })}
+    {(past.data ?? []).length === 0 ? <Empty emoji="🗒️" text="No reviews yet." /> : past.data!.map((r) => { const a = (() => { try { return JSON.parse(r.answers); } catch { return {}; } })(); return <Card key={r.id} style={{ marginHorizontal: 12, marginVertical: 5 }}><Card.Title title={`${r.kind} · ${r.periodStart}${r.periodEnd !== r.periodStart ? ' – ' + r.periodEnd : ''}`} subtitle={r.completedAt ? 'Complete' : 'Draft'} /><Card.Content>{Object.entries(a).map(([k, v]) => <Text key={k} variant="bodySmall"><Text style={{ fontWeight: 'bold' }}>{k}</Text> {String(v)}</Text>)}</Card.Content></Card>; })}
   </OnlineScreen>);
 }

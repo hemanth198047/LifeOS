@@ -2,7 +2,7 @@ import { fetchClone } from './ownVoice';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceKind } from './voiceGender';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { Chip, IconButton, Surface, Switch, Text, TextInput } from 'react-native-paper';
+import { Chip, IconButton, Surface, Switch, Text, TextInput } from '../ui/paper';
 import { useOnline } from '../online';
 import { useExperience } from '../experience';
 import { CompanionAvatar, type AvatarKind } from './parts';

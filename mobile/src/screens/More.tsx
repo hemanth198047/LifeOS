@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Text } from 'react-native-paper';
+import { Text } from '../ui/paper';
 import { useGet } from '../online';
 import { Panel, ScreenHeader, SectionTitle, Soft, useTokens } from '../ui/kit';
 import { today } from '../core/util';
