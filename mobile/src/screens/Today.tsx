@@ -10,7 +10,7 @@ import { CompanionGreeting, NudgeCard, StudyTodayCard } from '../alive/parts';
 import { routeAllowed, useExperience } from '../experience';
 import { useGet } from '../online';
 import { SectionTitle } from '../ui/kit';
-import { CompanionHero, DayWidget, DueCard, FeatureGrid, LandingHeader, SoftBackground, TipBanner, CaptureFab } from '../alive/Landing';
+import { CompanionHero, DayWidget, DueCard, FeatureGrid, LandingHeader, SoftBackground, TipBanner } from '../alive/Landing';
 
 export function TodayScreen({ navigation }: any) {
   const { store, syncing, syncNow, signedIn } = useApp(); const [cap, setCap] = useState(false); const [text, setText] = useState(''); const [msg, setMsg] = useState<string | null>(null);
@@ -49,7 +49,6 @@ export function TodayScreen({ navigation }: any) {
         {data && data.noWhy.length > 0 && <Card style={{ margin: 12 }} onPress={() => navigation.navigate('TaskEdit', { id: data.noWhy[0].id })}><Card.Content><Text variant="titleSmall">Why?</Text><Text>{data.noWhy.length} important task(s) are not linked to a goal, e.g. “{data.noWhy[0].title}”. Tap to connect the story.</Text></Card.Content></Card>}
       </ScrollView>
       </SoftBackground>
-      <CaptureFab onPress={() => setCap(true)} onAvatar={() => navigation.navigate('Companion')} />
       <Portal><Dialog visible={cap} onDismiss={() => setCap(false)}><Dialog.Title>Capture</Dialog.Title><Dialog.Content>
         <TextInput autoFocus label="What's on your mind?" value={text} onChangeText={setText} multiline />
         <Text variant="bodySmall" style={{ marginTop: 6 }}>Try: “Call mum tomorrow p2”. p1-p4 sets priority; today, tomorrow, next week or 2027-01-31 sets the date.</Text></Dialog.Content>

@@ -137,10 +137,9 @@ export function CompanionHero({ allowed }: { allowed: (route: string) => boolean
       </View>
       {chips.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         {chips.map((c) => (
-          <Tap key={c.label} label={c.label} onPress={() => setBubble(c.say)}>
+          <Tap key={c.label} label={c.label} onPress={() => nav.navigate(c.go)}>
             <View style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 }}><Text style={{ color: '#fff', fontWeight: '600', fontSize: 12.5 }}>{c.icon} {c.label}</Text></View>
           </Tap>))}
-        {bubble && chips.length ? <Pressable accessibilityRole="link" onPress={() => { const c = CHIPS.find((x) => x.say === bubble); if (c) nav.navigate(c.go); }} style={{ justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ color: '#fff', textDecorationLine: 'underline', fontSize: 12.5 }}>Open it</Text></Pressable> : null}
       </View> : null}
     </LinearGradient>
   );
@@ -150,7 +149,7 @@ export function CompanionHero({ allowed }: { allowed: (route: string) => boolean
 export function DayWidget({ done, total, onAdd }: { done: number; total: number; onAdd: () => void }) {
   const k = useTokens();
   const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0; const R = 28; const C = 2 * Math.PI * R;
-  const msg = !total ? 'Add a task or start a game to kickstart your day!' : done >= total ? 'Everything is done. Well done! ⭐' : done === 0 ? 'Start with one small step.' : 'Nice pace, keep going! 🚀';
+  const msg = !total ? 'Capture a task, idea or note to kickstart your day!' : done >= total ? 'Everything is done. Well done! ⭐' : done === 0 ? 'Start with one small step.' : 'Nice pace, keep going! 🚀';
   return (
     <View accessible accessibilityLabel={`Your day. ${done} of ${total} things done. ${msg}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 22, backgroundColor: k.soft(0.1), borderWidth: 1, borderColor: k.line }}>
       <View style={{ alignItems: 'center', width: 78 }}>
@@ -166,7 +165,7 @@ export function DayWidget({ done, total, onAdd }: { done: number; total: number;
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={{ fontWeight: '800', color: k.ink }}>Your Day • {done} of {total} things done</Text>
         <Text variant="bodySmall" style={{ color: k.muted }}>{msg}</Text>
-        <Button mode="outlined" compact icon="plus" onPress={onAdd} style={{ alignSelf: 'flex-start', marginTop: 4, borderColor: k.line }} textColor={k.primary}>Add Task</Button>
+        <Button mode="contained" compact icon="lightning-bolt" onPress={onAdd} style={{ alignSelf: 'flex-start', marginTop: 4 }}>Capture</Button>
       </View>
     </View>
   );

@@ -67,7 +67,7 @@ export function AnalyticsScreen() {
   return (<OnlineScreen title="Analytics">{banner}
     <View style={{ padding: 12, gap: 8 }}><SegmentedButtons value={days} onValueChange={setDays} buttons={[{ value: '7', label: '7d' }, { value: '30', label: '30d' }, { value: '90', label: '90d' }, { value: '365', label: 'Year' }]} />
       <Button icon="file-export" onPress={async () => { try { await shareText('analytics.csv', await o.session.text(`${o.base}/analytics/export.csv${qs}`), 'text/csv'); } catch (e: any) { setMsg(e?.message); } }}>Export CSV</Button></View>
-    {!a ? <Text style={{ margin: 16 }}>Loading…</Text> : <>
+    {!a ? (q.error ? <View style={{ margin: 16, gap: 8 }}><Text>Couldn't load your analytics: {q.error}</Text><Button mode="contained" onPress={q.reload}>Try again</Button></View> : <Text style={{ margin: 16 }}>{q.loading ? 'Loading…' : 'Waiting for your account to sync…'}</Text>) : <>
       <Text style={{ marginHorizontal: 12 }} variant="bodySmall">What happened in this period, from your own records. It describes activity, not causes.</Text>
       <Stat><Text variant="titleSmall">Tasks completed per day</Text><Bars rows={a.tasksCompletedPerDay.slice(-14).map((d: any) => ({ label: d.day, value: Number(d.completed) }))} /></Stat>
       <Stat><Text variant="titleSmall">Focus minutes per day</Text><Bars rows={a.focusMinutesPerDay.slice(-14).map((d: any) => ({ label: d.day, value: Number(d.minutes) }))} unit=" min" /></Stat>

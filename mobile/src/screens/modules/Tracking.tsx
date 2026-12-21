@@ -7,6 +7,7 @@ import { ConfirmButton, PickField } from '../../components/forms';
 import { OnlineStory } from '../../components/OnlineStory';
 import { DateField } from '../../components/ui';
 import { addDays, today } from '../../core/util';
+import { EmptyState, Purpose, TabPills } from '../../ui/kit';
 
 const TEMPLATES = [
   { name: 'Drink water', measure: 'count', target: 8, unit: 'glasses', period: 'day' }, { name: 'Walk', measure: 'duration', target: 30, unit: 'min', period: 'day' },
@@ -26,11 +27,12 @@ function Heatmap({ id }: { id: string }) {
 
 export function HabitsPlusScreen() {
   const q = useGet<any[]>('/habits'); const corr = useGet<any[]>('/habits/correlations'); const pauses = useGet<any[]>('/habits/pauses'); const { act, banner } = useAct();
-  const [adding, setAdding] = useState(false); const [f, setF] = useState<any>({ name: '', measure: 'binary', target: 1, period: 'day', timesPerPeriod: 1, direction: 'build', unit: '' }); const [vac, setVac] = useState<[string | null, string | null]>([null, null]); const [showVac, setShowVac] = useState(false); const [openH, setOpenH] = useState<string | null>(null); const [story, setStory] = useState<string | null>(null);
+  const [view, setView] = useState<'habits' | 'new' | 'rest'>('habits'); const adding = view === 'new'; const showVac = view === 'rest'; const setAdding = (b: boolean) => setView(b ? 'new' : 'habits'); const [f, setF] = useState<any>({ name: '', measure: 'binary', target: 1, period: 'day', timesPerPeriod: 1, direction: 'build', unit: '' }); const [vac, setVac] = useState<[string | null, string | null]>([null, null]); const [openH, setOpenH] = useState<string | null>(null); const [story, setStory] = useState<string | null>(null);
   const habits = q.data ?? []; const groups = [...new Set(habits.map((h) => h.grp ?? ''))]; const refresh = () => { q.reload(); corr.reload(); pauses.reload(); };
   const log = async (h: any, value: number) => { const r = await act('PUT', `/habits/${h.id}/log`, { value }); if (r?.stats?.milestone) await act('GET', '/me/settings').catch(() => 0); refresh(); };
   return (<OnlineScreen title="Habits (full)">{banner}<View style={{ padding: 12, gap: 8 }}>
-    <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" onPress={() => setAdding(!adding)}>New habit</Button><Button mode="outlined" onPress={() => setShowVac(!showVac)}>Rest / vacation days</Button></View>
+    <Purpose title="Habits you repeat" icon="repeat" hue="#f97316">Tap a habit to log today. Streaks count days you did it; rest days and holidays never break a streak.</Purpose>
+    <TabPills value={view} onChange={setView} style={{ marginHorizontal: 0 }} items={[{ value: 'habits', label: 'My habits', icon: 'check-circle-outline', badge: habits.length }, { value: 'new', label: 'New habit', icon: 'plus-circle-outline' }, { value: 'rest', label: 'Rest days', icon: 'beach' }]} />
     {adding && <Card><Card.Title title="New habit" /><Card.Content>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{TEMPLATES.map((t) => <Chip key={t.name} onPress={() => setF({ ...f, timesPerPeriod: 1, direction: 'build', unit: '', ...t })}>{t.name}</Chip>)}</View>
       <TextInput label="Name" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} />
@@ -43,8 +45,8 @@ export function HabitsPlusScreen() {
     {showVac && <Card><Card.Title title="Rest days & vacation" subtitle="Paused days don't count against any habit or break a streak" /><Card.Content><DateField label="From" value={vac[0]} onChange={(v) => setVac([v, vac[1]])} /><DateField label="To" value={vac[1]} onChange={(v) => setVac([vac[0], v])} />
       <Button mode="contained" disabled={!vac[0] || !vac[1]} onPress={async () => { if (await act('POST', '/habits/pauses', { fromDate: vac[0], toDate: vac[1], reason: 'vacation' }, 'Paused')) { setVac([null, null]); refresh(); } }}>Pause all habits for these days</Button>
       {(pauses.data ?? []).map((p) => <List.Item key={p.id} title={`${p.fromDate} → ${p.toDate}${p.habitId ? '' : ' (all habits)'}`} right={() => <IconButton icon="delete" onPress={async () => { await act('DELETE', `/habits/pauses/${p.id}`); refresh(); }} />} />)}</Card.Content></Card>}
-    {habits.length === 0 && <Text>No habits yet. Pick a template to start small.</Text>}
-    {groups.map((g) => <View key={g}>{g ? <Text variant="labelLarge" style={{ marginVertical: 4 }}>{g.toUpperCase()}</Text> : null}
+    {view === 'habits' && habits.length === 0 && <EmptyState emoji="🌱" title="No habits yet" text="Start small: pick a ready-made habit in New habit." actionLabel="New habit" onAction={() => setView('new')} />}
+    {view === 'habits' && groups.map((g) => <View key={g}>{g ? <Text variant="labelLarge" style={{ marginVertical: 4 }}>{g.toUpperCase()}</Text> : null}
       {habits.filter((h) => (h.grp ?? '') === g).map((h) => <Card key={h.id} style={{ marginBottom: 8 }}><Card.Title title={h.name} subtitle={`${h.stats.message}${h.period !== 'day' ? ` · ${h.timesPerPeriod}× per ${h.period}` : ''}${h.direction === 'reduce' ? ' · reduce' : ''}${h.pausedToday ? ' · paused' : ''}`} subtitleNumberOfLines={3}
         right={() => h.stats.ratePct != null ? <Badge style={{ marginRight: 12 }}>{h.stats.ratePct + '%'}</Badge> : null} />
         <Card.Content>{h.measure === 'binary' ? <Button mode={h.todayMet ? 'contained' : 'outlined'} icon="check" onPress={async () => { if (h.todayMet || h.todayValue != null) await act('DELETE', `/habits/${h.id}/log?date=${today()}`); else await log(h, 1); refresh(); }}>{h.todayMet ? 'Done today (tap to undo)' : 'Mark done'}</Button>
@@ -52,7 +54,7 @@ export function HabitsPlusScreen() {
           {h.stats.suggestion ? <Text variant="bodySmall" style={{ marginTop: 4 }}>💡 {h.stats.suggestion}</Text> : null}
           {openH === h.id && <View style={{ marginTop: 8 }}><Heatmap id={h.id} /></View>}{story === h.id && <OnlineStory type="habit" id={h.id} />}</Card.Content>
         <Card.Actions><Button compact onPress={() => setOpenH(openH === h.id ? null : h.id)}>History</Button><Button compact onPress={() => setStory(story === h.id ? null : h.id)}>Story</Button><ConfirmButton label="Archive" onConfirm={async () => { await act('POST', `/habits/${h.id}/archive`); refresh(); }} /></Card.Actions></Card>)}</View>)}
-    {(corr.data?.length ?? 0) > 0 && <Card><Card.Title title="Patterns (association only)" /><Card.Content>{corr.data!.map((c, i) => <Text key={i}>{c.a} & {c.b}: {c.text}</Text>)}</Card.Content></Card>}
+    {view === 'habits' && (corr.data?.length ?? 0) > 0 && <Card><Card.Title title="Patterns (association only)" /><Card.Content>{corr.data!.map((c, i) => <Text key={i}>{c.a} & {c.b}: {c.text}</Text>)}</Card.Content></Card>}
   </View></OnlineScreen>);
 }
 

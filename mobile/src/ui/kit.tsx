@@ -133,3 +133,29 @@ export function TimerRing({ progress, label, sub, size = 220 }: { progress: numb
     </View>
   );
 }
+
+/** Choices that wrap onto several rows (no sideways scrolling), each with an icon and a plain label. */
+export function TabPills<T extends string>({ value, onChange, items, style }: { value: T; onChange: (v: T) => void; items: { value: T; label: string; icon?: string; badge?: string | number }[]; style?: any }) {
+  const k = useTokens();
+  return (
+    <View accessibilityRole="tablist" style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginVertical: 8 }, style]}>
+      {items.map((it) => { const on = it.value === value; return (
+        <Pressable key={it.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.value)}
+          style={({ pressed }) => ({ flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: on ? k.primary : k.card, borderWidth: 1, borderColor: on ? k.primary : k.line, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+          {it.icon ? <MaterialCommunityIcons name={it.icon as any} size={17} color={on ? '#fff' : k.primary} /> : null}
+          <Text style={{ fontWeight: '800', fontSize: 13, color: on ? '#fff' : k.ink }}>{it.label}{it.badge !== undefined ? ` (${it.badge})` : ''}</Text>
+        </Pressable>); })}
+    </View>
+  );
+}
+
+/** Plain explanation card shown at the top of a page: what it is for and how to use it. */
+export function Purpose({ title, children, icon = 'information-outline', hue }: { title: string; children: React.ReactNode; icon?: string; hue?: string }) {
+  const k = useTokens(); const h = hue ?? k.primary;
+  return (
+    <View accessible style={{ flexDirection: 'row', gap: 12, marginHorizontal: 14, marginTop: 6, marginBottom: 4, padding: 14, borderRadius: 20, backgroundColor: k.tint(h, 0.12), borderWidth: 1, borderColor: k.line }}>
+      <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: h, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={icon as any} size={21} color="#fff" /></View>
+      <View style={{ flex: 1, gap: 2 }}><Text style={{ fontWeight: '800', color: k.ink }}>{title}</Text><Text style={{ color: k.muted, fontSize: 13, lineHeight: 19 }}>{children}</Text></View>
+    </View>
+  );
+}
