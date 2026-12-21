@@ -4,6 +4,11 @@ import type { Secrets } from '../core/types';
 import type { Store } from '../core/store';
 
 /** Server address, sign-in and token refresh. Tokens live in the secure keystore, never in the database. */
+/** Adds a local file to a FormData. Newer Expo builds send requests with expo/fetch, which rejects the old {uri,name,type} object ("Unsupported FormDataPart implementation"), so use an expo-file-system File (a Blob) and fall back to the old form. */
+function addFile(fd: FormData, field: string, uri: string, name: string, mime: string) {
+  try { const { File } = require('expo-file-system'); const f = new File(uri); (fd as any).append(field, f, name); }
+  catch { fd.append(field, { uri, name, type: mime } as any); }
+}
 export class Session implements Api {
   serverUrl = ''; email = ''; private access: string | null = null; private refresh: string | null = null; private refreshing: Promise<boolean> | null = null;
   constructor(private secrets: Secrets, private store: Store) {}
@@ -47,7 +52,7 @@ export class Session implements Api {
   }
   /** Multipart upload of a local file (documents). */
   async upload(path: string, uri: string, name: string, mime: string) {
-    const go = () => { const fd = new FormData(); fd.append('file', { uri, name, type: mime } as any); return fetch(this.serverUrl + '/api/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + this.access }, body: fd }); };
+    const go = () => { const fd = new FormData(); addFile(fd, 'file', uri, name, mime); return fetch(this.serverUrl + '/api/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + this.access }, body: fd }); };
     let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go();
     if (!r.ok) { const b = await r.json().catch(() => null); throw new ApiError(r.status, b?.error ?? (r.status === 413 ? 'File is too large (max 25 MB)' : `HTTP ${r.status}`)); }
   }
@@ -58,7 +63,7 @@ export class Session implements Api {
   }
   /** Multipart upload of one local file plus text fields; returns parsed JSON. */
   async uploadWith(path: string, field: string, uri: string, name: string, mime: string, fields: Record<string, string>) {
-    const go = () => { const fd = new FormData(); fd.append(field, { uri, name, type: mime } as any); for (const [k, v] of Object.entries(fields)) fd.append(k, v); return fetch(this.serverUrl + '/api/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + this.access }, body: fd }); };
+    const go = () => { const fd = new FormData(); addFile(fd, field, uri, name, mime); for (const [k, v] of Object.entries(fields)) fd.append(k, v); return fetch(this.serverUrl + '/api/v1' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + this.access }, body: fd }); };
     let r = await go(); if (r.status === 401 && (await this.refreshTokens())) r = await go();
     const b = await r.json().catch(() => null); if (!r.ok) throw new ApiError(r.status, b?.error ?? `HTTP ${r.status}`); return b;
   }
