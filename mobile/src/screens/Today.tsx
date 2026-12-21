@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Banner, Button, Checkbox, Chip, Dialog, List, Portal, Text, TextInput } from 'react-native-paper';
 import { Card3D as Card } from '../alive/Card3D';
 import { useApp, useLive } from '../app';
@@ -10,7 +9,7 @@ import { TaskRow } from './Tasks';
 import { CompanionGreeting, NudgeCard, StudyTodayCard } from '../alive/parts';
 import { routeAllowed, useExperience } from '../experience';
 import { useGet } from '../online';
-import { CompanionHero, DayWidget, DueCard, FeatureGrid, LandingHeader, SoftBackground, TipBanner, Tap } from '../alive/Landing';
+import { CompanionHero, DayWidget, DueCard, FeatureGrid, LandingHeader, SoftBackground, TipBanner, CaptureFab } from '../alive/Landing';
 
 export function TodayScreen({ navigation }: any) {
   const { store, syncing, syncNow, signedIn } = useApp(); const [cap, setCap] = useState(false); const [text, setText] = useState(''); const [msg, setMsg] = useState<string | null>(null);
@@ -49,11 +48,7 @@ export function TodayScreen({ navigation }: any) {
         {data && data.noWhy.length > 0 && <Card style={{ margin: 12 }} onPress={() => navigation.navigate('TaskEdit', { id: data.noWhy[0].id })}><Card.Content><Text variant="titleSmall">Why?</Text><Text>{data.noWhy.length} important task(s) are not linked to a goal, e.g. “{data.noWhy[0].title}”. Tap to connect the story.</Text></Card.Content></Card>}
       </ScrollView>
       </SoftBackground>
-      <Tap label="Capture" onPress={() => setCap(true)} style={{ position: 'absolute', right: 16, bottom: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#e0e7ff', borderRadius: 26, paddingVertical: 14, paddingHorizontal: 20, elevation: 6, shadowColor: '#6366f1', shadowOpacity: 0.3, shadowRadius: 10 }}>
-          <MaterialCommunityIcons name="plus" size={20} color="#4338ca" /><Text style={{ color: '#4338ca', fontWeight: '800' }}>Capture</Text>
-        </View>
-      </Tap>
+      <CaptureFab onPress={() => setCap(true)} />
       <Portal><Dialog visible={cap} onDismiss={() => setCap(false)}><Dialog.Title>Capture</Dialog.Title><Dialog.Content>
         <TextInput autoFocus label="What's on your mind?" value={text} onChangeText={setText} multiline />
         <Text variant="bodySmall" style={{ marginTop: 6 }}>Try: “Call mum tomorrow p2”. p1-p4 sets priority; today, tomorrow, next week or 2027-01-31 sets the date.</Text></Dialog.Content>

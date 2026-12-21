@@ -14,6 +14,28 @@ import { secrets } from '../platform/secrets';
 import type { Look } from './personAvatar';
 
 const INK = '#2b2350';
+const WX: [number, string][] = [[0, '☀️'], [2, '🌤️'], [3, '☁️'], [48, '🌫️'], [57, '🌦️'], [67, '🌧️'], [77, '❄️'], [82, '🌧️'], [86, '🌨️'], [99, '⛈️']];
+const wxIcon = (c: number) => (WX.find(([m]) => c <= m) ?? WX[WX.length - 1])[1];
+/** Current weather from Open-Meteo (free, no key). Only the city name taken from the phone's time zone is sent; cached for 30 minutes. */
+export function useWeather(): string | null {
+  const [w, setW] = useState<string | null>(null);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      try {
+        const raw = await secrets.get('lifeos.weather'); if (raw) { const c = JSON.parse(raw); if (Date.now() - c.at < 30 * 60000) { setW(c.text); return; } }
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; const ALIAS: Record<string, string> = { Calcutta: 'Kolkata', Saigon: 'Ho Chi Minh City', Katmandu: 'Kathmandu', Rangoon: 'Yangon' }; const c0 = (tz.split('/').pop() || '').replace(/_/g, ' '); const city = ALIAS[c0] ?? c0; if (!city) return;
+        const us = /-US$|^en$/.test(Intl.DateTimeFormat().resolvedOptions().locale) && /America\//.test(tz);
+        const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`)).json(); const p = geo?.results?.[0]; if (!p) return;
+        const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code&temperature_unit=${us ? 'fahrenheit' : 'celsius'}`)).json();
+        const text = `${wxIcon(r.current.weather_code)} ${Math.round(r.current.temperature_2m)}°${us ? 'F' : 'C'}`;
+        secrets.set('lifeos.weather', JSON.stringify({ at: Date.now(), text })).catch(() => {}); if (!off) setW(text);
+      } catch { /* offline: no weather shown */ }
+    })();
+    return () => { off = true; };
+  }, []);
+  return w;
+}
 const hourWord = () => { const h = new Date().getHours(); return h < 5 ? 'Hello night owl' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Hello night owl'; };
 const dayLabel = () => new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
@@ -31,6 +53,7 @@ export function Tap({ children, onPress, style, label, glow }: { children: React
 
 /** Top bar: gradient "Lo" mark, product name, date pill, bell, and the greeting line. */
 export function LandingHeader({ name, unread, onBell }: { name?: string; unread: boolean; onBell: () => void }) {
+  const wx = useWeather();
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -42,7 +65,7 @@ export function LandingHeader({ name, unread, onBell }: { name?: string; unread:
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.75)', borderColor: 'rgba(99,102,241,0.18)', borderWidth: 1, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 }}>
-            <MaterialCommunityIcons name="calendar-today" size={14} color="#6366f1" /><Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>{dayLabel()}</Text>
+            <MaterialCommunityIcons name="calendar-today" size={14} color="#6366f1" /><Text style={{ fontSize: 12, fontWeight: '700', color: INK }}>{dayLabel()}{wx ? ` • ${wx}` : ''}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={unread ? 'Notifications, you have new ones' : 'Notifications'} onPress={onBell} style={{ padding: 4 }}>
             <MaterialCommunityIcons name="bell-outline" size={26} color={INK} />
@@ -202,4 +225,22 @@ export function TipBanner({ text }: { text?: string }) {
 /** Soft page background: lavender to cream. */
 export function SoftBackground({ children }: { children: React.ReactNode }) {
   return <LinearGradient colors={['#f3efff', '#fdf2f8', '#fff8ee']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
+}
+
+/** "+ Capture" pill with the companion's avatar peeking over the top edge. */
+export function CaptureFab({ onPress }: { onPress: () => void }) {
+  const g = useGet<Greeting>('/companion/greeting'); const d = g.data; const { motion } = useExperience(); const b = useRef(new Animated.Value(0)).current;
+  useEffect(() => { if (motion === 'off' || motion === 'reduced') return; const a = Animated.loop(Animated.sequence([Animated.timing(b, { toValue: 1, duration: 1400, useNativeDriver: true }), Animated.timing(b, { toValue: 0, duration: 1400, useNativeDriver: true })])); a.start(); return () => a.stop(); }, [motion, b]);
+  return (
+    <View style={{ position: 'absolute', right: 16, bottom: 16, alignItems: 'center' }} pointerEvents="box-none">
+      <Animated.View pointerEvents="none" style={{ width: 60, height: 32, overflow: 'hidden', alignItems: 'center', marginBottom: -8, zIndex: 2, transform: [{ translateY: b.interpolate({ inputRange: [0, 1], outputRange: [3, -2] }) }] }}>
+        <View style={{ borderRadius: 30, borderWidth: 3, borderColor: '#fff' }}><CompanionAvatar look={d?.look} kind={d?.avatar ?? 'person'} state="happy" size={56} label={d?.companion ?? 'Companion'} /></View>
+      </Animated.View>
+      <Tap label="Capture" onPress={onPress}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#e0e7ff', borderRadius: 26, paddingVertical: 14, paddingHorizontal: 22, elevation: 6, shadowColor: '#6366f1', shadowOpacity: 0.3, shadowRadius: 10 }}>
+          <MaterialCommunityIcons name="plus" size={20} color="#4338ca" /><Text style={{ color: '#4338ca', fontWeight: '800' }}>Capture</Text>
+        </View>
+      </Tap>
+    </View>
+  );
 }
