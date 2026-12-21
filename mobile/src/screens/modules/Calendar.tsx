@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Holidays from 'date-holidays';
-import { Badge, Button, Chip, Dialog, List, Portal, SegmentedButtons, Switch, Text, TextInput } from '../../ui/paper';
+import { Button, Chip, Dialog, IconButton, List, Portal, Switch, Text, TextInput } from '../../ui/paper';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Panel, Purpose, SectionTitle, TabPills, EmptyState, useTokens } from '../../ui/kit';
 import { Card3D as Card } from '../../alive/Card3D';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -79,24 +81,69 @@ export function CalendarScreen() {
     return out.sort((a, b) => (a.day + (a.time.length === 5 ? a.time : '00:00')).localeCompare(b.day + (b.time.length === 5 ? b.time : '00:00')));
   }, [occ.data, tasks.data, blocks, holidays, show, range.from, range.to, cals.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   const byDay = (d: string) => items.filter((i) => i.day === d); const reload = () => { occ.reload(); cals.reload(); };
-  const shift = (n: number) => { if (view === 'month') { const d = new Date(first + 'T12:00:00'); d.setMonth(d.getMonth() + n); setAnchor(ymd(d)); } else setAnchor(addDays(anchor, n * (view === 'week' ? 7 : view === 'day' ? 1 : 31))); };
+  const shift = (n: number) => { if (view === 'month') { const d = new Date(first + 'T12:00:00'); d.setMonth(d.getMonth() + n); setAnchor(ymd(d)); } else { const a = addDays(anchor, n * (view === 'week' ? 7 : view === 'day' ? 1 : 31)); setAnchor(a); setSel(a); } };
   const open = (i: Item) => { if (i.kind === 'event' && i.ev) setDraft({ id: i.ev.eventId, occurrenceDate: i.ev.occurrenceDate }); else if (i.kind === 'task') nav.navigate('TaskEdit', { id: i.taskId }); };
-  const list = view === 'month' ? byDay(sel) : items; const days = view === 'month' ? [sel] : Array.from(new Set(items.map((i) => i.day)));
+  const days = view === 'month' ? [sel] : Array.from(new Set(items.map((i) => i.day)));
   const cells = view === 'month' ? Array.from({ length: 42 }, (_, i) => addDays(range.from, i)) : [];
-  const title = view === 'month' ? new Date(first + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : `${range.from}${view === 'day' ? '' : ' →'}`;
+  const _title = view === 'month' ? new Date(first + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : `${range.from}${view === 'day' ? '' : ' →'}`;
+  const k = useTokens(); const kindColor = (i: Item) => i.color ?? (i.kind === 'holiday' ? '#e11d48' : i.kind === 'task' ? '#10b981' : i.kind === 'block' ? '#8b5cf6' : k.primary);
+  const fmtDay = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, o);
+  const Card1 = ({ i }: { i: Item }) => (
+    <Pressable accessibilityRole="button" onPress={() => open(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, marginHorizontal: 14, marginTop: 8, borderRadius: 18, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>
+      <View style={{ width: 5, alignSelf: 'stretch', borderRadius: 3, backgroundColor: kindColor(i) }} />
+      <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', color: k.ink }} numberOfLines={2}>{i.title}</Text><Text style={{ color: k.muted, fontSize: 12.5 }}>{[i.time, i.sub].filter(Boolean).join(' · ')}</Text></View>
+      <MaterialCommunityIcons name={i.kind === 'task' ? 'checkbox-blank-circle-outline' : i.kind === 'holiday' ? 'party-popper' : i.kind === 'block' ? 'timer-sand' : 'calendar'} size={20} color={kindColor(i)} />
+    </Pressable>);
+  const HOUR = 56; const START_H = 6; const END_H = 23;
+  const mins = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3, 5);
+  const Timeline = ({ d }: { d: string }) => {
+    const all = byDay(d); const flat = all.filter((i) => !/^\d\d:\d\d$/.test(i.time)); const timed = all.filter((i) => /^\d\d:\d\d$/.test(i.time));
+    const boxes = timed.map((i) => { const st = mins(i.time); let en = st + 30; if (i.ev && !i.ev.allDay) { const e = new Date(i.ev.end); en = Math.max(st + 20, e.getHours() * 60 + e.getMinutes() || st + 30); if (dayOf(i.ev.end) !== d) en = 24 * 60; } return { i, st, en, col: 0, cols: 1 }; });
+    boxes.forEach((b, n) => { const used = boxes.slice(0, n).filter((o) => o.en > b.st && o.st < b.en).map((o) => o.col); while (used.includes(b.col)) b.col++; });
+    boxes.forEach((b) => { b.cols = Math.max(b.col + 1, ...boxes.filter((o) => o.en > b.st && o.st < b.en).map((o) => o.col + 1)); });
+    const nowM = d === today() ? new Date().getHours() * 60 + new Date().getMinutes() : -1;
+    return (<View>
+      {flat.length > 0 && <View style={{ marginHorizontal: 14, marginTop: 8, gap: 6 }}><Text style={{ color: k.muted, fontWeight: '700', fontSize: 12 }}>ALL DAY AND TASKS</Text>{flat.map((i) => <Pressable key={i.key} onPress={() => open(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 14, backgroundColor: k.tint(kindColor(i), 0.18) }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: kindColor(i) }} /><Text style={{ flex: 1, color: k.ink, fontWeight: '700' }} numberOfLines={1}>{i.title}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{i.time}</Text></Pressable>)}</View>}
+      <View style={{ marginHorizontal: 14, marginTop: 12, height: (END_H - START_H) * HOUR + 10 }}>
+        {Array.from({ length: END_H - START_H + 1 }, (_, h) => <View key={h} style={{ position: 'absolute', top: h * HOUR, left: 0, right: 0, flexDirection: 'row', alignItems: 'center' }}><Text style={{ width: 44, color: k.muted, fontSize: 11 }}>{String(START_H + h).padStart(2, '0')}:00</Text><View style={{ flex: 1, height: 1, backgroundColor: k.line }} /></View>)}
+        {boxes.map((b) => { const top = Math.max(0, (b.st - START_H * 60) / 60 * HOUR); const h = Math.max(26, (b.en - b.st) / 60 * HOUR - 2); const w = `${100 / b.cols}%` as any;
+          return <Pressable key={b.i.key} accessibilityRole="button" onPress={() => open(b.i)} style={{ position: 'absolute', top: top + 8, left: 48, right: 0, width: undefined, marginLeft: 0 }}><View style={{ marginLeft: `${(b.col / b.cols) * 100}%` as any, width: w, height: h, borderRadius: 12, padding: 6, backgroundColor: k.tint(kindColor(b.i), 0.3), borderLeftWidth: 4, borderLeftColor: kindColor(b.i), overflow: 'hidden' }}><Text style={{ fontWeight: '800', color: k.ink, fontSize: 12.5 }} numberOfLines={h > 44 ? 2 : 1}>{b.i.title}</Text>{h > 40 ? <Text style={{ color: k.muted, fontSize: 11 }}>{b.i.time}</Text> : null}</View></Pressable>; })}
+        {nowM >= START_H * 60 && nowM <= END_H * 60 && <View pointerEvents="none" style={{ position: 'absolute', top: (nowM - START_H * 60) / 60 * HOUR + 8, left: 40, right: 0, height: 2, backgroundColor: '#ef4444' }} />}
+      </View></View>);
+  };
+  const weekDays = view === 'week' ? Array.from({ length: 7 }, (_, n) => addDays(range.from, n)) : [];
   return (<OnlineScreen title="Calendar" actions={<Button onPress={() => setDraft({ date: sel })}>New</Button>}>{banner}
-    <View style={{ padding: 8, gap: 8 }}><SegmentedButtons value={view} onValueChange={setView} buttons={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'agenda', label: 'Agenda' }]} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Button onPress={() => shift(-1)}>‹</Button><Text variant="titleMedium">{title}</Text><Button onPress={() => shift(1)}>›</Button></View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Chip onPress={() => { setAnchor(today()); setSel(today()); }}>Today</Chip><Chip selected={show.tasks} onPress={() => setShow({ ...show, tasks: !show.tasks })}>Tasks</Chip><Chip selected={show.blocks} onPress={() => setShow({ ...show, blocks: !show.blocks })}>Time blocks</Chip><Chip selected={show.holidays} disabled={!prefs.data?.country} onPress={() => setShow({ ...show, holidays: !show.holidays })}>Holidays</Chip></View>
-      {(cals.data ?? []).length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{cals.data!.map((c) => <Chip key={c.id} selected={c.visible} style={{ backgroundColor: c.visible ? c.color + '55' : undefined }} onPress={async () => { await act('PATCH', `/calendars/${c.id}`, { name: c.name, visible: !c.visible }); reload(); }}>{c.name}</Chip>)}</View>}</View>
-    {view === 'month' && <View style={{ paddingHorizontal: 8 }}><View style={{ flexDirection: 'row' }}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <Text key={i} style={{ flex: 1, textAlign: 'center' }} variant="labelSmall">{d}</Text>)}</View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{cells.map((d) => { const n = byDay(d).length; const inM = d.slice(0, 7) === first.slice(0, 7); return <View key={d} style={{ width: '14.285%', paddingVertical: 2 }}><Button compact mode={d === sel ? 'contained' : d === today() ? 'outlined' : 'text'} onPress={() => setSel(d)} labelStyle={{ marginHorizontal: 0, opacity: inM ? 1 : 0.4 }}>{String(+d.slice(8))}</Button><View style={{ alignItems: 'center', height: 6 }}>{n > 0 && <Badge size={6} style={{ backgroundColor: holidays[d] && n === 1 ? 'crimson' : undefined }} />}</View></View>; })}</View></View>}
-    {days.length === 0 && <Empty emoji="📅" text="Nothing scheduled." />}
-    {days.map((d) => <View key={d}><List.Subheader>{new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</List.Subheader>
-      {(view === 'month' ? list : byDay(d)).map((i) => <List.Item key={i.key} title={i.title} description={[i.time, i.sub].filter(Boolean).join(' · ')} onPress={() => open(i)} left={() => <View style={{ width: 6, marginRight: 8, borderRadius: 3, backgroundColor: i.color ?? (i.kind === 'holiday' ? 'crimson' : '#999') }} />} />)}</View>)}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
-      <Button icon="file-import" mode="outlined" onPress={async () => { const f = await pickText(['text/calendar', '*/*']); if (!f) return; const p = await act('POST', '/calendar/import/preview', { ics: f.text }); if (p) setImp({ ics: f.text, total: p.total, fresh: p.new, dup: p.duplicates }); }}>Import .ics</Button>
-      <Button icon="file-export" mode="outlined" onPress={async () => { try { await shareText('lifeos.ics', await o.session.text(`${o.base}/calendar/export.ics`), 'text/calendar'); } catch (e: any) { setMsg(e?.message); } }}>Export .ics</Button></View>
+    <Purpose title="Your day at a glance" icon="calendar-month" hue="#06b6d4">Events, tasks with due dates, planned time blocks and public holidays in one place. Tap anything to open it, or tap New to add an event.</Purpose>
+    <TabPills value={view} onChange={(v) => { setView(v); if (v === 'day') setAnchor(sel); }} items={[{ value: 'day', label: 'Day', icon: 'clock-outline' }, { value: 'week', label: 'Week', icon: 'view-week' }, { value: 'month', label: 'Month', icon: 'calendar-month' }, { value: 'agenda', label: 'Agenda', icon: 'format-list-bulleted' }]} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 14 }}>
+      <IconButton icon="chevron-left" onPress={() => shift(-1)} accessibilityLabel="Previous" />
+      <Pressable onPress={() => { setAnchor(today()); setSel(today()); }} accessibilityLabel="Go to today"><Text style={{ fontSize: 18, fontWeight: '800', color: k.ink, textAlign: 'center' }}>{view === 'month' ? fmtDay(first, { month: 'long', year: 'numeric' }) : view === 'day' ? fmtDay(anchor, { weekday: 'long', day: 'numeric', month: 'short' }) : view === 'week' ? `${fmtDay(range.from, { day: 'numeric', month: 'short' })} – ${fmtDay(addDays(range.to, -1), { day: 'numeric', month: 'short' })}` : 'Next 30 days'}</Text><Text style={{ color: k.primary, fontSize: 11.5, fontWeight: '700', textAlign: 'center' }}>Tap for today</Text></Pressable>
+      <IconButton icon="chevron-right" onPress={() => shift(1)} accessibilityLabel="Next" />
+    </View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginHorizontal: 14, marginBottom: 4 }}><Chip selected={show.tasks} onPress={() => setShow({ ...show, tasks: !show.tasks })}>Tasks</Chip><Chip selected={show.blocks} onPress={() => setShow({ ...show, blocks: !show.blocks })}>Time blocks</Chip><Chip selected={show.holidays} disabled={!prefs.data?.country} onPress={() => setShow({ ...show, holidays: !show.holidays })}>Holidays</Chip>
+      {(cals.data ?? []).map((c) => <Chip key={c.id} selected={c.visible} style={{ backgroundColor: c.visible ? c.color + '55' : undefined }} onPress={async () => { await act('PATCH', `/calendars/${c.id}`, { name: c.name, visible: !c.visible }); reload(); }}>{c.name}</Chip>)}</View>
+    {(view === 'month' || view === 'week') && <Panel style={{ paddingHorizontal: 6 }}>
+      <View style={{ flexDirection: 'row' }}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <Text key={d} style={{ flex: 1, textAlign: 'center', color: k.muted, fontSize: 11, fontWeight: '700' }}>{d}</Text>)}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{(view === 'month' ? cells : weekDays).map((d) => { const its = byDay(d); const inM = view === 'week' || d.slice(0, 7) === first.slice(0, 7); const isSel = d === sel; const isToday = d === today();
+        return <Pressable key={d} accessibilityRole="button" accessibilityLabel={`${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${its.length} items`} onPress={() => { setSel(d); }} style={{ width: '14.285%', alignItems: 'center', paddingVertical: 5 }}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: isSel ? k.primary : 'transparent', borderWidth: isToday && !isSel ? 2 : 0, borderColor: k.primary }}><Text style={{ fontWeight: '800', color: isSel ? '#fff' : inM ? k.ink : k.muted, opacity: inM ? 1 : 0.45 }}>{+d.slice(8)}</Text></View>
+          <View style={{ flexDirection: 'row', gap: 2, height: 7, marginTop: 2 }}>{Array.from(new Set(its.map(kindColor))).slice(0, 3).map((c) => <View key={c} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: c }} />)}</View>
+        </Pressable>; })}</View></Panel>}
+    {view === 'day' && <Timeline d={anchor} />}
+    {view === 'month' && <><SectionTitle>{fmtDay(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</SectionTitle>{byDay(sel).length === 0 ? <EmptyState emoji="🌤️" title="Nothing on this day" actionLabel="Add an event" onAction={() => setDraft({ date: sel })} /> : byDay(sel).map((i) => <Card1 key={i.key} i={i} />)}</>}
+    {view === 'week' && <><SectionTitle>{fmtDay(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</SectionTitle>{byDay(sel).length === 0 ? <EmptyState emoji="🌤️" title="Nothing on this day" actionLabel="Add an event" onAction={() => setDraft({ date: sel })} /> : byDay(sel).map((i) => <Card1 key={i.key} i={i} />)}</>}
+    {view === 'agenda' && (days.length === 0 ? <EmptyState emoji="📅" title="Nothing coming up in the next 30 days" actionLabel="Add an event" onAction={() => setDraft({ date: sel })} /> : days.map((d) => <View key={d} style={{ flexDirection: 'row', marginTop: 10 }}>
+      <View style={{ width: 62, alignItems: 'center', paddingTop: 10 }}><Text style={{ color: d === today() ? k.primary : k.muted, fontWeight: '800', fontSize: 11.5 }}>{d === today() ? 'TODAY' : fmtDay(d, { weekday: 'short' }).toUpperCase()}</Text><Text style={{ color: k.ink, fontWeight: '800', fontSize: 24 }}>{+d.slice(8)}</Text><Text style={{ color: k.muted, fontSize: 11 }}>{fmtDay(d, { month: 'short' })}</Text></View>
+      <View style={{ flex: 1, marginLeft: -14 }}>{byDay(d).map((i) => <Card1 key={i.key} i={i} />)}</View></View>))}
+    <Panel>
+      <Text style={{ fontWeight: '800', color: k.ink, fontSize: 15 }}>Bring your calendar in or share it out</Text>
+      <Text style={{ color: k.muted, fontSize: 13, lineHeight: 19, marginTop: 4 }}>An .ics file is the standard calendar file that Google Calendar, Outlook and Apple Calendar all understand. Use it to move events between them and Livoriyo, or to keep a backup.</Text>
+      <View style={{ gap: 8, marginTop: 10 }}>
+        <Button icon="file-import" mode="outlined" onPress={async () => { const f = await pickText(['text/calendar', '*/*']); if (!f) return; const p = await act('POST', '/calendar/import/preview', { ics: f.text }); if (p) setImp({ ics: f.text, total: p.total, fresh: p.new, dup: p.duplicates }); }}>Bring in events from Google or Outlook (.ics file)</Button>
+        <Text style={{ color: k.muted, fontSize: 12, marginTop: -4 }}>In Google Calendar choose Settings, then Import and export, to get a file. Pick it here and you see a preview before anything is added.</Text>
+        <Button icon="file-export" mode="outlined" onPress={async () => { try { await shareText('livoriyo.ics', await o.session.text(`${o.base}/calendar/export.ics`), 'text/calendar'); } catch (e: any) { setMsg(e?.message); } }}>Send my events to another calendar or backup (.ics file)</Button>
+        <Text style={{ color: k.muted, fontSize: 12, marginTop: -4 }}>Creates a file you can email to yourself or import into another calendar app.</Text></View>
+    </Panel>
     <EventDialog draft={draft} onClose={() => setDraft(null)} onSaved={reload} calendars={cals.data ?? []} />
     <Portal><Dialog visible={!!imp} onDismiss={() => setImp(null)}><Dialog.Title>Import calendar file</Dialog.Title><Dialog.Content>{imp && <Text>{imp.total} events found: {imp.fresh} new, {imp.dup} already imported (skipped).</Text>}</Dialog.Content>
       <Dialog.Actions><Button onPress={() => setImp(null)}>Cancel</Button><Button disabled={!imp || imp.fresh === 0} onPress={async () => { const r = await act('POST', '/calendar/import', { ics: imp.ics }, 'Imported'); setImp(null); if (r) { reload(); setMsg(`Imported ${r.created} events. Undo from the web if needed (batch ${r.batchId}).`); } }}>Import</Button></Dialog.Actions></Dialog></Portal>

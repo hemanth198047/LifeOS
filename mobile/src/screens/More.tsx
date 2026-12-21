@@ -1,3 +1,4 @@
+import { Icon3D, GROUP_ICON } from '../ui/icons3d';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -61,7 +62,7 @@ export function MoreScreen({ navigation }: any) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginHorizontal: 14, marginTop: 8 }}>
             {tiles.map((g) => <Pressable key={g.title} accessibilityRole="button" accessibilityLabel={`${g.label}, ${g.its.length} items`} onPress={() => navigation.navigate('MoreGroup', { title: g.title })}
               style={({ pressed }) => ({ width: '48.2%', flexGrow: 1, padding: 14, borderRadius: 22, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, gap: 8, shadowColor: g.hue, shadowOpacity: k.dark ? 0 : 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 2, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-              <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: g.hue, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={g.icon as any} size={24} color="#fff" /></View>
+              <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: k.tint(g.hue, 0.18), alignItems: 'center', justifyContent: 'center' }}><Icon3D name={GROUP_ICON[g.title] ?? 'idea'} size={36} /></View>
               <View><Text style={{ fontWeight: '800', fontSize: 15, color: k.ink }}>{g.label}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{g.its.length} items{isOnline(g.title) ? ' · online' : ''}{g.title === 'Everyday' && inbox ? ` · ${inbox} to sort` : ''}</Text></View></Pressable>)}
           </View>
           {st ? <View style={{ flexDirection: 'row', gap: 10, marginHorizontal: 14, marginTop: 14 }}>

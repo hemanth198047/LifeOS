@@ -1,3 +1,4 @@
+import { Icon3D, type Icon3DName } from '../ui/icons3d';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -175,16 +176,16 @@ type G = { route: string; label: string; icon: string; bg: [string, string]; lin
 /** 3 x 3 pastel feature cards. Only the ones suitable for the person's age mode appear. */
 export function FeatureGrid({ navigation, pending, habitsDone, habitsTotal }: { navigation: any; pending: number; habitsDone: number; habitsTotal: number }) {
   const { mode } = useExperience(); const child = mode === 'child'; const k = useTokens();
-  const all: (G & { hue: string })[] = [
-    { route: 'Tasks', label: 'Tasks', icon: 'check-circle', hue: '#10b981', bg: ['#ecfdf5', '#bbf7d0'], line: '#a7f3d0', sub: `${pending} pending` },
-    { route: 'Games', label: 'Games', icon: 'gamepad-variant', hue: '#f43f5e', bg: ['#fff1f2', '#fecdd3'], line: '#fecdd3', sub: 'Play now' },
-    { route: 'StudyToday', label: 'Study', icon: 'book-open-page-variant', hue: '#3b82f6', bg: ['#eff6ff', '#bfdbfe'], line: '#bfdbfe', sub: 'Learn' },
-    { route: 'Habits', label: 'Habits', icon: 'fire', hue: '#f97316', bg: ['#fff7ed', '#fed7aa'], line: '#fed7aa', sub: `${habitsDone} of ${habitsTotal} done` },
-    { route: 'Notes', label: 'Notes', icon: 'note-edit', hue: '#eab308', bg: ['#fffbeb', '#fde68a'], line: '#fde68a', sub: 'Quick draft' },
-    { route: 'Focus', label: 'Focus', icon: 'timer', hue: '#8b5cf6', bg: ['#f5f3ff', '#ddd6fe'], line: '#ddd6fe', sub: '25m timer' },
-    { route: 'Calendar', label: 'Calendar', icon: 'calendar-month', hue: '#06b6d4', bg: ['#ecfeff', '#a5f3fc'], line: '#a5f3fc', sub: dayLabel() },
-    { route: 'Goals', label: 'Goals', icon: 'flag-checkered', hue: '#ec4899', bg: ['#fdf2f8', '#fbcfe8'], line: '#fbcfe8', sub: 'Set targets' },
-    { route: 'Companion', label: 'Chat', icon: 'chat-processing', hue: '#22c55e', bg: ['#f0fdf4', '#bbf7d0'], line: '#bbf7d0', sub: 'AI chat' },
+  const all: (G & { hue: string; i3: Icon3DName })[] = [
+    { i3: 'tasks', route: 'Tasks', label: 'Tasks', icon: 'check-circle', hue: '#10b981', bg: ['#ecfdf5', '#bbf7d0'], line: '#a7f3d0', sub: `${pending} pending` },
+    { i3: 'games', route: 'Games', label: 'Games', icon: 'gamepad-variant', hue: '#f43f5e', bg: ['#fff1f2', '#fecdd3'], line: '#fecdd3', sub: 'Play now' },
+    { i3: 'study', route: 'StudyToday', label: 'Study', icon: 'book-open-page-variant', hue: '#3b82f6', bg: ['#eff6ff', '#bfdbfe'], line: '#bfdbfe', sub: 'Learn' },
+    { i3: 'habits', route: 'Habits', label: 'Habits', icon: 'fire', hue: '#f97316', bg: ['#fff7ed', '#fed7aa'], line: '#fed7aa', sub: `${habitsDone} of ${habitsTotal} done` },
+    { i3: 'notes', route: 'Notes', label: 'Notes', icon: 'note-edit', hue: '#eab308', bg: ['#fffbeb', '#fde68a'], line: '#fde68a', sub: 'Quick draft' },
+    { i3: 'focus', route: 'Focus', label: 'Focus', icon: 'timer', hue: '#8b5cf6', bg: ['#f5f3ff', '#ddd6fe'], line: '#ddd6fe', sub: '25m timer' },
+    { i3: 'calendar', route: 'Calendar', label: 'Calendar', icon: 'calendar-month', hue: '#06b6d4', bg: ['#ecfeff', '#a5f3fc'], line: '#a5f3fc', sub: dayLabel() },
+    { i3: 'goals', route: 'Goals', label: 'Goals', icon: 'flag-checkered', hue: '#ec4899', bg: ['#fdf2f8', '#fbcfe8'], line: '#fbcfe8', sub: 'Set targets' },
+    { i3: 'chat', route: 'Companion', label: 'Chat', icon: 'chat-processing', hue: '#22c55e', bg: ['#f0fdf4', '#bbf7d0'], line: '#bbf7d0', sub: 'AI chat' },
   ];
   const items = all.filter((x) => ['Tasks', 'Habits', 'Notes', 'Companion'].includes(x.route) || routeAllowed(mode, x.route)).slice(0, child ? 6 : 9); const per = child ? 2 : 3;
   const tab = (r: string) => r === 'Tasks' || r === 'Notes' || r === 'Habits';
@@ -193,9 +194,7 @@ export function FeatureGrid({ navigation, pending, habitsDone, habitsTotal }: { 
       {items.map((x) => (
         <Tap key={x.route} label={`${x.label}, ${x.sub}`} glow={x.line} style={{ width: `${100 / per - 3.2}%`, flexGrow: 1 }} onPress={() => navigation.navigate(tab(x.route) ? 'Tabs' : x.route, tab(x.route) ? { screen: x.route } : undefined)}>
           <LinearGradient colors={(k.dark ? [k.card, k.tint(x.hue, 0.25)] : x.bg) as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, borderWidth: 1, borderColor: k.dark ? k.line : x.line, paddingVertical: child ? 18 : 14, alignItems: 'center', gap: 4, shadowColor: x.hue, shadowOpacity: k.dark ? 0 : 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 3 }}>
-            <View style={{ width: child ? 54 : 44, height: child ? 54 : 44, borderRadius: 18, backgroundColor: x.hue, alignItems: 'center', justifyContent: 'center', shadowColor: x.hue, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
-              <MaterialCommunityIcons name={x.icon as any} size={child ? 30 : 24} color="#fff" />
-            </View>
+            <Icon3D name={x.i3} size={child ? 62 : 52} />
             <Text style={{ color: k.ink, fontWeight: '800', fontSize: child ? 16 : 14, marginTop: 2 }}>{x.label}</Text>
             <Text style={{ color: k.muted, fontSize: 11 }} numberOfLines={1}>{x.sub}</Text>
           </LinearGradient>
