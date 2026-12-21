@@ -15,7 +15,7 @@ public class SystemController {
     private final JdbcTemplate jdbc;
     private final String productName;
 
-    public SystemController(JdbcTemplate jdbc, @Value("${lifeos.product-name:LifeOS}") String productName) {
+    public SystemController(JdbcTemplate jdbc, @Value("${lifeos.product-name:Livoriyo}") String productName) {
         this.jdbc = jdbc;
         this.productName = productName;
     }

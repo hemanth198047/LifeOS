@@ -7,6 +7,7 @@ import { col } from '../core/store';
 import { parseCapture, today } from '../core/util';
 import { TaskRow } from './Tasks';
 import { CompanionGreeting, NudgeCard, StudyTodayCard } from '../alive/parts';
+import { DayProgress, HeroShell, QuickTiles, welcomeTitle } from '../alive/Home';
 
 export function TodayScreen({ navigation }: any) {
   const { store, syncing, syncNow, signedIn } = useApp(); const [cap, setCap] = useState(false); const [text, setText] = useState(''); const [msg, setMsg] = useState<string | null>(null);
@@ -28,7 +29,10 @@ export function TodayScreen({ navigation }: any) {
         {signedIn && <Appbar.Action icon={syncing ? 'sync' : 'cloud-sync-outline'} accessibilityLabel="Sync now" onPress={async () => setMsg((await syncNow()) ?? 'Up to date')} />}</Appbar.Header>
       <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
         <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>
-        <CompanionGreeting /><StudyTodayCard /><NudgeCard />
+        <CompanionGreeting fallback={<HeroShell title={welcomeTitle()} sub={data?.due.length ? `${data.due.length} thing${data.due.length === 1 ? '' : 's'} on your list today.` : 'Nothing urgent. What would you like to do?'} />} />
+        <QuickTiles navigation={navigation} />
+        <DayProgress done={0} total={data?.due.length ?? 0} habitsDone={data ? data.habits.filter((h) => data.logs.has(h.id)).length : 0} habitsTotal={data?.habits.length ?? 0} />
+        <StudyTodayCard /><NudgeCard />
         {data && data.inbox > 0 && <Card style={{ margin: 12 }} onPress={() => navigation.navigate('Inbox')}><Card.Content><Text>{data.inbox} item(s) in your inbox to sort</Text></Card.Content></Card>}
         <List.Subheader>Due today and overdue</List.Subheader>
         {data?.due.length ? data.due.map((t) => <TaskRow key={t.id} t={t} onOpen={() => navigation.navigate('TaskEdit', { id: t.id })} />) : <Text style={{ marginHorizontal: 16 }}>Nothing due. Enjoy the space.</Text>}

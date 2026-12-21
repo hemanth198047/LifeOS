@@ -15,7 +15,7 @@ type Profile = { voice_source?: string; name: string; avatar: AvatarKind; look?:
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 /** The companion on every screen (same behaviour as the web dock). Always says it is an AI; the microphone starts only when the user turns it on and is shown while it is on. */
-export function CompanionDock({ route }: { route?: string }) {
+export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFull?: () => void }) {
   const o = useOnline(); const { prefs, motion } = useExperience(); const [p, setP] = useState<Profile | null>(null);
   const [open, setOpen] = useState(false); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [hands, setHands] = useState(false);
   const [caption, setCaption] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function CompanionDock({ route }: { route?: string }) {
   if (!o.ready || !p || prefs.focus_mode || (route ?? currentRoute()) === 'Companion') return null;
   const state = ls.listening ? 'listening' : sp.speaking ? 'speaking' : busy ? 'thinking' : 'idle';
   return (
-    <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ position: 'absolute', left: 0, right: 0, bottom: 72, alignItems: 'flex-end', paddingHorizontal: 12 }}>
+    <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ position: 'absolute', left: 0, right: 0, bottom: 150, alignItems: 'flex-end', paddingHorizontal: 12 }}>
       {open ? (
         <Surface elevation={4} style={{ width: '100%', maxWidth: 420, borderRadius: 16, padding: 10, maxHeight: 420 }} accessibilityLabel={`${p.name}, your AI companion`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -81,7 +81,7 @@ export function CompanionDock({ route }: { route?: string }) {
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }} pointerEvents="box-none">
           {caption && <Surface elevation={3} style={{ borderRadius: 12, padding: 8, maxWidth: 240 }} accessibilityLiveRegion="polite"><Text variant="bodySmall">{caption}</Text></Surface>}
-          <Surface elevation={4} style={{ borderRadius: 32 }}><IconButton size={34} icon={() => <CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={44} label={p.name} />} accessibilityLabel={`Open ${p.name}, your AI companion`} onPress={() => setOpen(true)} style={{ margin: 6, width: 52, height: 52 }} /></Surface>
+          <Surface elevation={4} style={{ borderRadius: 32 }}><IconButton size={34} icon={() => <CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={44} label={p.name} />} accessibilityLabel={`Open ${p.name}, your AI companion`} accessibilityHint="Press and hold for a quick chat" onPress={() => (onOpenFull ? onOpenFull() : setOpen(true))} onLongPress={() => setOpen(true)} style={{ margin: 6, width: 52, height: 52 }} /></Surface>
         </View>
       )}
     </KeyboardAvoidingView>

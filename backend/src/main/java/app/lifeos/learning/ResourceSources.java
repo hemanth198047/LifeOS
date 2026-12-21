@@ -98,7 +98,7 @@ public final class ResourceSources {
     private static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
     private static String get(String url, boolean allowLocal) throws Exception {
         URI u = UrlGuard.check(url, allowLocal, allowLocal);
-        var res = HTTP.send(HttpRequest.newBuilder(u).timeout(Duration.ofSeconds(8)).header("User-Agent", "LifeOS/0.1 (self-hosted learning app)").GET().build(), HttpResponse.BodyHandlers.ofString());
+        var res = HTTP.send(HttpRequest.newBuilder(u).timeout(Duration.ofSeconds(8)).header("User-Agent", "Livoriyo/0.1 (self-hosted learning app)").GET().build(), HttpResponse.BodyHandlers.ofString());
         if (res.statusCode() == 429) throw new IllegalStateException("rate limited by the source");
         if (res.statusCode() / 100 != 2) throw new IllegalStateException("source answered " + res.statusCode());
         String b = res.body(); return b.length() > 2_000_000 ? b.substring(0, 2_000_000) : b;

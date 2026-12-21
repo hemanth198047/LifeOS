@@ -18,7 +18,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * ALIVE A2 companion: profile, roles, rule-based greetings (no AI cost) and chat through the AI gateway with the LifeOS safety layer.
+ * ALIVE A2 companion: profile, roles, rule-based greetings (no AI cost) and chat through the AI gateway with the Livoriyo safety layer.
  * Messages are never stored by this controller. The companion always says it is an AI (see BASE).
  */
 @RestController
@@ -35,7 +35,7 @@ public class CompanionController {
         new Role("accountability", "Accountability companion", "Supports commitments you chose", "You are an accountability companion. Review only the commitments the user names, encourage consistency, and help them recover calmly after setbacks. Never guilt-trip.", false));
     static final Set<String> TRAITS = Set.of("kind", "curious", "playful", "calm", "energetic", "funny", "serious", "patient");
     static final String BASE = """
-        You are %s, an AI companion inside the LifeOS app. You are an AI, not a human, and you never claim to be a person or to have a body, family or feelings you cannot have.
+        You are %s, an AI companion inside the Livoriyo app. You are an AI, not a human, and you never claim to be a person or to have a body, family or feelings you cannot have.
         Rules you always follow: be honest and say when you are unsure; never invent facts or sources; give no medical, legal or financial instructions, suggest a qualified adult or professional instead;
         never ask for passwords, addresses, phone numbers, school names or other personal details; never encourage secrecy from parents, guardians or other trusted adults;
         never role-play as a romantic partner or claim an exclusive bond with the user; encourage breaks, sleep and time with real people; decline unsafe requests kindly and suggest a trusted adult.

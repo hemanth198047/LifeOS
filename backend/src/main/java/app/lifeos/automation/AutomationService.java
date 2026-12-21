@@ -60,7 +60,7 @@ public class AutomationService {
             case "webhook" -> {
                 var uri = UrlGuard.check(p.path("url").asText(""), false, false);
                 String body = mapper.writeValueAsString(Map.of("event", "lifeos.automation", "task", Map.of("id", taskId, "title", taskTitle)));
-                var r = http.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json").header("User-Agent", "LifeOS").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.discarding());
+                var r = http.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(8)).header("Content-Type", "application/json").header("User-Agent", "Livoriyo").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.discarding());
                 if (r.statusCode() >= 300) throw new IllegalStateException("Webhook answered HTTP " + r.statusCode()); return "Webhook sent";
             }
             default -> throw new IllegalStateException("Unknown action");

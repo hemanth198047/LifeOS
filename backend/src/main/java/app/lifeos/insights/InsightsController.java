@@ -38,7 +38,7 @@ public class InsightsController {
     @GetMapping("/me/scales") public Map<String, Object> getPrefs(@AuthenticationPrincipal Jwt j) { return prefs(uid(j)); }
     @PutMapping("/me/scales") public Map<String, Object> putPrefs(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
         UUID u = uid(j); boolean minor = ExperienceController.safeMode(jdbc, u); prefs(u);
-        if (b.get("mode") != null) { String m = b.get("mode").toString(); if (!Set.of("numeric", "descriptive", "off").contains(m)) throw bad("mode must be numeric, descriptive or off"); if (minor && m.equals("numeric")) throw new ApiException(HttpStatus.FORBIDDEN, "For children, LifeOS shows progress in words rather than scores."); jdbc.sql("update scale_prefs set mode = ?, updated_at = now() where user_id = ?").param(m).param(u).update(); }
+        if (b.get("mode") != null) { String m = b.get("mode").toString(); if (!Set.of("numeric", "descriptive", "off").contains(m)) throw bad("mode must be numeric, descriptive or off"); if (minor && m.equals("numeric")) throw new ApiException(HttpStatus.FORBIDDEN, "For children, Livoriyo shows progress in words rather than scores."); jdbc.sql("update scale_prefs set mode = ?, updated_at = now() where user_id = ?").param(m).param(u).update(); }
         if (b.get("tips_frequency") != null) { String f = b.get("tips_frequency").toString(); if (!Set.of("off", "low", "normal").contains(f)) throw bad("tips_frequency must be off, low or normal"); jdbc.sql("update scale_prefs set tips_frequency = ?, updated_at = now() where user_id = ?").param(f).param(u).update(); }
         if (b.get("nudges_enabled") != null) jdbc.sql("update scale_prefs set nudges_enabled = ?, updated_at = now() where user_id = ?").param(Boolean.TRUE.equals(b.get("nudges_enabled"))).param(u).update();
         if (b.get("tip_categories") instanceof List<?> l) { List<String> c = l.stream().map(String::valueOf).toList(); if (!Tips.CATEGORIES.containsAll(c)) throw bad("Unknown tip category"); jdbc.sql("update scale_prefs set tip_categories = ?::text[], updated_at = now() where user_id = ?").param("{" + String.join(",", c) + "}").param(u).update(); }
@@ -105,7 +105,7 @@ public class InsightsController {
             if (mode.equals("numeric")) { m.put("score", d.score()); m.put("previous", pd.score()); m.put("change", d.score() != null && pd.score() != null ? d.score() - pd.score() : null); }
             m.put("summary", Scales.words(d.score())); m.put("formula", d.formula()); m.put("inputs", d.in()); m.put("previous_inputs", pd.in()); m.put("why", why(e.getKey(), d, pd)); dims.add(m); }
         Map<String, Object> out = new LinkedHashMap<>(); out.put("mode", mode); out.put("period", period); out.put("from", from.toString()); out.put("to", to.toString()); out.put("dimensions", dims);
-        out.put("note", "Scores come from the formulas shown, using only what you recorded in LifeOS. They are not a measure of intelligence, character or worth, and a missing score means there was not enough information, not that nothing happened.");
+        out.put("note", "Scores come from the formulas shown, using only what you recorded in Livoriyo. They are not a measure of intelligence, character or worth, and a missing score means there was not enough information, not that nothing happened.");
         return out;
     }
     private static String why(String id, Dim d, Dim p) {
@@ -134,7 +134,7 @@ public class InsightsController {
         if (f.equals("off")) return Map.of("tips", List.of(), "note", "Tips are switched off.");
         if (quiet(u, z)) return Map.of("tips", List.of(), "note", "Quiet hours. Tips will be back later.");
         @SuppressWarnings("unchecked") var cats = new HashSet<>((List<String>) pr.get("tip_categories")); var ctx = context(u, ws, z);
-        var picked = Tips.pick(ctx, cats, f.equals("low") ? 1 : 2, LocalDate.now(z).toEpochDay()); return Map.of("tips", picked.stream().map(t -> Map.of("id", t.id(), "category", t.category(), "text", t.text())).toList(), "note", "Original tips written for LifeOS. Not advice from any named person.");
+        var picked = Tips.pick(ctx, cats, f.equals("low") ? 1 : 2, LocalDate.now(z).toEpochDay()); return Map.of("tips", picked.stream().map(t -> Map.of("id", t.id(), "category", t.category(), "text", t.text())).toList(), "note", "Original tips written for Livoriyo. Not advice from any named person.");
     }
     @GetMapping("/workspaces/{ws}/nudges") public Map<String, Object> nudges(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws) {
         UUID u = uid(j); workspaces.requireRole(ws, u, "viewer"); var pr = prefs(u); ZoneId z = zones.of(u); List<Map<String, Object>> out = new ArrayList<>();
@@ -167,7 +167,7 @@ public class InsightsController {
         String text = b.get("situation") == null ? "" : b.get("situation").toString().trim(); if (text.length() > 2000) throw bad("Please keep it under 2000 characters");
         var k = SafetyPolicy.classify(text); if (k != SafetyPolicy.Kind.NONE) return Map.of("crisis", true, "message", SafetyPolicy.crisisReply(k, "friend"));
         Frame f = FRAMES.get(kind); Map<String, Object> out = new LinkedHashMap<>(); out.put("kind", kind); out.put("acknowledgement", f.ack()); out.put("small_steps", f.steps()); out.put("reflection_prompts", f.prompts()); out.put("support", f.support()); out.put("strengths", STRENGTHS);
-        out.put("note", "This is general guidance from LifeOS, not therapy or medical advice, and your AI companion is not a replacement for people who care about you. If you ever feel unsafe or think about hurting yourself, contact a local emergency number or a crisis line right away, or tell a trusted adult.");
+        out.put("note", "This is general guidance from Livoriyo, not therapy or medical advice, and your AI companion is not a replacement for people who care about you. If you ever feel unsafe or think about hurting yourself, contact a local emergency number or a crisis line right away, or tell a trusted adult.");
         return out;
     }
 

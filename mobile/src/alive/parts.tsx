@@ -5,6 +5,7 @@ import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Re
 import { useIdleGaze } from './useIdleGaze';
 import { buildPerson, describeLook, type Look } from './personAvatar';
 import { Button, Checkbox, IconButton, Text, useTheme } from 'react-native-paper';
+import { HeroShell } from './Home';
 import { Card3D as Card } from './Card3D';
 import { useAct } from '../online';
 import { useNavigation } from '@react-navigation/native';
@@ -22,10 +23,10 @@ export type AvatarKind = 'orb' | 'star' | 'leaf' | 'cloud' | 'person';
 export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label = 'AI companion', viseme, look, gaze }: { gaze?: { x: number; y: number } | null; look?: Look; kind?: AvatarKind; state?: AvatarState; size?: number; label?: string; viseme?: Viseme }) {
   const fill = useTheme().colors.primary; const { motion: mo } = useExperience(); const uid = 'pa' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const gz = useIdleGaze(kind === 'person' && mo !== 'off' && mo !== 'reduced' && state !== 'resting', gaze, state === 'speaking' || state === 'listening');
-  const wanted = kind === 'person' && look?.model && look.model !== 'none' ? look.model : null; const { list, base } = useAvatars(); const [failVid, setFailVid] = useState(false); const onFail = React.useCallback(() => setFailVid(true), []);
+  const wanted = kind === 'person' && look?.model && look.model !== 'none' ? look.model : null; const { list, base } = useAvatars(); 
   const entry = wanted ? list?.find((e) => e.id === wanted) : undefined;
   if (wanted && list === null) return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#eee9ff' }} />;
-  if (isVideo(entry) && !failVid) return <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}. Animated character. Your companion is an AI.`}><VideoAvatar entry={entry} base={base} size={size} speaking={state === 'speaking'} motion={mo !== 'off' && mo !== 'reduced' && state !== 'resting'} onFail={onFail} /></View>;
+  if (isVideo(entry)) return <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}. Animated character. Your companion is an AI.`}><VideoAvatar entry={entry} base={base} size={size} speaking={state === 'speaking'} motion={mo !== 'off' && mo !== 'reduced' && state !== 'resting'} /></View>;
   if (kind === 'person') return <View accessible accessibilityRole="image" accessibilityLabel={`${label}, ${state}. ${describeLook(look ?? {})}`} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}><Svg width={size} height={size} viewBox="0 0 100 100">{buildPerson({ G, P: Path, El: Ellipse, C: Circle, R: Rect, Defs, LG: LinearGradient, RG: RadialGradient, Stop }, look, state, viseme, gz, uid)}</Svg></View>;
   const shape = kind === 'star' ? <Path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3z" fill={fill} />
     : kind === 'leaf' ? <Path d="M50 8C80 14 92 44 84 70 76 90 52 94 30 86 10 76 8 44 24 26 32 16 40 10 50 8z" fill={fill} />
@@ -51,27 +52,29 @@ export function CompanionAvatar({ kind = 'orb', state = 'idle', size = 64, label
 
 type Greeting = { speak: boolean; show: boolean; frequency: string; text: string; companion: string; avatar: AvatarKind; look?: Look; date: string; type: string };
 /** One short greeting from the companion; dismissal remembered per day on this device. */
-export function CompanionGreeting() {
+export function CompanionGreeting({ fallback = null }: { fallback?: React.ReactNode }) {
   const nav = useNavigation<any>(); const { prefs, mode, motion } = useExperience(); const g = useGet<Greeting>('/companion/greeting'); const prof = useGet<any>('/me/companion'); const sp = useSpeaker(); const auto = useRef(false);
   const [dismissed, setDismissed] = useState<boolean | null>(null); const d = g.data;
   useEffect(() => { if (d) secrets.get(`lifeos.greeting.${d.date}`).then((v) => setDismissed(v === '1' && d.frequency === 'daily')).catch(() => setDismissed(false)); }, [d?.date, d?.frequency]);   // eslint-disable-line react-hooks/exhaustive-deps
   const vo = { polite: true, voice: prof.data?.tts_voice, rate: prof.data?.tts_rate, pitch: prof.data?.tts_pitch, gender: voiceKind(prof.data), lipSync: motion !== 'off' };
   useEffect(() => { if (d?.show && d.speak && prof.data?.tts_enabled && dismissed === false && !auto.current) { auto.current = true; sp.speak(d.text, vo); } }, [d, prof.data, dismissed]);   // eslint-disable-line react-hooks/exhaustive-deps
-  if (!d || !d.show || dismissed !== false) return null;
+  if (!d || !d.show || dismissed !== false) return <>{fallback}</>;
   const dismiss = () => { sp.stop(); setDismissed(true); secrets.set(`lifeos.greeting.${d.date}`, '1').catch(() => {}); };
   return (
-    <Card style={{ margin: 12 }}><Card.Content style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <CompanionAvatar look={d.look} kind={d.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking ? sp.viseme : undefined} size={mode === 'child' ? 72 : 52} label={d.companion} />
-      <View style={{ flex: 1 }}>
-        <Text variant="titleSmall">{d.companion} <Text variant="bodySmall">· AI companion</Text></Text>
-        <Text>{d.text}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          <Button compact onPress={() => nav.navigate('Companion')}>Talk to {d.companion}</Button>
-          <Button compact onPress={() => (sp.speaking ? sp.stop() : sp.speak(d.text, vo))}>{sp.speaking ? 'Stop' : 'Listen'}</Button>
+    <HeroShell>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ borderRadius: 60, padding: 4, backgroundColor: 'rgba(255,255,255,0.7)' }}><CompanionAvatar look={d.look} kind={d.avatar} state={sp.speaking ? 'speaking' : prefs.focus_mode ? 'idle' : 'happy'} viseme={sp.speaking ? sp.viseme : undefined} size={mode === 'child' ? 104 : 88} label={d.companion} /></View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text variant="labelMedium" style={{ opacity: 0.75 }}>{d.companion} · AI companion</Text>
+          <Text variant={mode === 'child' ? 'titleLarge' : 'titleMedium'} style={{ fontWeight: '700' }}>{d.text}</Text>
         </View>
+        <IconButton icon="close" size={18} accessibilityLabel="Dismiss greeting" onPress={dismiss} style={{ alignSelf: 'flex-start', margin: -6 }} />
       </View>
-      <IconButton icon="close" accessibilityLabel="Dismiss greeting" onPress={dismiss} />
-    </Card.Content></Card>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+        <Button mode="contained" icon="chat-processing-outline" style={{ flex: 1 }} onPress={() => nav.navigate('Companion')}>Talk to {d.companion}</Button>
+        <Button mode="contained-tonal" icon={sp.speaking ? 'stop' : 'volume-high'} onPress={() => (sp.speaking ? sp.stop() : sp.speak(d.text, vo))}>{sp.speaking ? 'Stop' : 'Listen'}</Button>
+      </View>
+    </HeroShell>
   );
 }
 

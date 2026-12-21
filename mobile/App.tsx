@@ -112,7 +112,7 @@ function Themed() {
             <Stack.Screen name="Vision" component={VisionScreen} />
             <Stack.Screen name="Planner" component={PlannerScreen} />
           </Stack.Navigator>
-          <CompanionDock route={routeName} />
+          <CompanionDock route={routeName} onOpenFull={() => navRef.isReady() && navRef.navigate('Companion' as never)} />
         </NavigationContainer>
         <StatusBar style="auto" />
     </>

@@ -33,7 +33,7 @@ export const pri = ['', 'Low', 'Medium', 'High', 'Urgent'];
 export function Tabbed({ tabs, initial }: { tabs: { key: string; label: string; render: () => React.ReactNode }[]; initial?: string }) {
   const [cur, setCur] = useState(initial ?? tabs[0].key); const t = tabs.find((x) => x.key === cur) ?? tabs[0];
   return (<View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 12 }}>{tabs.map((x) => <Chip key={x.key} selected={x.key === cur} onPress={() => setCur(x.key)}>{x.label}</Chip>)}</ScrollView>
+    <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 12 }}>{tabs.map((x) => <Chip key={x.key} selected={x.key === cur} onPress={() => setCur(x.key)}>{x.label}</Chip>)}</ScrollView>
     <View key={t.key}>{t.render()}</View></View>);
 }
 export function Stat({ children }: { children: React.ReactNode }) { return <Card style={{ marginHorizontal: 12, marginVertical: 6 }}><Card.Content>{children}</Card.Content></Card>; }

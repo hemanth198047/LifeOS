@@ -176,8 +176,8 @@ public class DiscoveryController {
         String url = it.get("url").toString(), state, note;
         try {
             var target = app.lifeos.ai.UrlGuard.check(url, cfg.allowLocal(), cfg.allowLocal());
-            var r = HTTP.send(HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(6)).header("User-Agent", "LifeOS/0.1 link check").method("HEAD", HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.discarding()); int c = r.statusCode();
-            if (c == 405 || c == 403) { r = HTTP.send(HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(6)).header("User-Agent", "LifeOS/0.1 link check").GET().build(), HttpResponse.BodyHandlers.discarding()); c = r.statusCode(); }
+            var r = HTTP.send(HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(6)).header("User-Agent", "Livoriyo/0.1 link check").method("HEAD", HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.discarding()); int c = r.statusCode();
+            if (c == 405 || c == 403) { r = HTTP.send(HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(6)).header("User-Agent", "Livoriyo/0.1 link check").GET().build(), HttpResponse.BodyHandlers.discarding()); c = r.statusCode(); }
             if (c / 100 == 2) { state = "ok"; note = "Opened normally (" + c + ")"; } else if (c == 404 || c == 410) { state = "flagged"; note = "The page is gone (" + c + ")"; } else { state = "unverified"; note = "Could not confirm: the site answered " + c + ". It may block automated checks."; }
         } catch (ApiException e) { state = "unverified"; note = "Could not check: " + e.getMessage(); }
         catch (Exception e) { state = "unverified"; note = "Could not check from this server (" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()) + ")"; }

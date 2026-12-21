@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * ALIVE safety layer owned by LifeOS (not delegated to any AI provider). Deliberately simple and conservative:
+ * ALIVE safety layer owned by Livoriyo (not delegated to any AI provider). Deliberately simple and conservative:
  * it routes crisis messages to a fixed human-written reply (no model call, nothing stored) and scrubs obvious personal data from prompts that leave the device for minors.
  * It is a first line, not a guarantee; see docs/CHILD_SAFETY_AND_PRIVACY.md.
  */

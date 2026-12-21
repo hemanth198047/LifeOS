@@ -30,7 +30,7 @@ public class LlmClient {
                 rb = HttpRequest.newBuilder(join(base, "/v1/messages")).header("x-api-key", key).header("anthropic-version", "2023-06-01");
             } else {
                 body = mapper.writeValueAsString(Map.of("model", model, "messages", msgs.stream().map(x -> Map.of("role", x.role(), "content", x.content())).toList(), "max_tokens", maxTokens, "temperature", temperature));
-                rb = HttpRequest.newBuilder(join(base, "/chat/completions")); if (key != null && !key.isBlank()) rb.header("Authorization", "Bearer " + key); rb.header("X-Title", "LifeOS");
+                rb = HttpRequest.newBuilder(join(base, "/chat/completions")); if (key != null && !key.isBlank()) rb.header("Authorization", "Bearer " + key); rb.header("X-Title", "Livoriyo");
             }
             HttpResponse<byte[]> r = http.send(rb.timeout(Duration.ofSeconds(90)).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofByteArray());
             check(r);

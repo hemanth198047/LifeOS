@@ -24,7 +24,7 @@ export function AssistantScreen() {
   return (<OnlineScreen title="Assistant" scroll={false}>{banner}
     <ScrollView ref={sv} contentContainerStyle={{ padding: 12, gap: 8 }}>
       {s && !s.ready && <Card><Card.Content><Text>{s.enabled ? 'No provider connected yet. Connect a free one.' : 'AI is off. Turn it on and connect a free provider (no card needed).'}</Text><Button onPress={() => nav.navigate('AiSettings')}>Open AI settings</Button><Text variant="bodySmall">The rest of Livoriyo works without AI.</Text></Card.Content></Card>}
-      <ScrollView horizontal contentContainerStyle={{ gap: 6 }}>
+      <ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6 }}>
         <Button compact mode="outlined" disabled={!s?.ready || busy} onPress={() => run('plan_day')}>Plan my day</Button><Button compact mode="outlined" disabled={!s?.ready || busy} onPress={() => run('weekly_summary')}>Weekly summary</Button>
         <Button compact mode="outlined" disabled={!s?.ready || busy} onPress={() => setAsk({ task: 'decompose', label: 'Break down which goal or task?' })}>Break something down</Button><Button compact mode="outlined" disabled={!s?.ready || busy} onPress={() => setAsk({ task: 'extract_actions', label: 'Paste text to pull action items from' })}>Find action items</Button></ScrollView>
       {ask && <Card><Card.Content><TextInput label={ask.label} multiline value={askText} onChangeText={setAskText} /><View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" disabled={!askText.trim()} onPress={() => { const a = ask; setAsk(null); const t = askText; setAskText(''); run(a.task, t); }}>Run</Button><Button onPress={() => setAsk(null)}>Cancel</Button></View></Card.Content></Card>}

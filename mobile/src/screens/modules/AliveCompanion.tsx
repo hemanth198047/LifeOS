@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { voiceKind } from '../../alive/voiceGender';
 import { ScrollView, View } from 'react-native';
-import { Banner, Button, Chip, HelperText, SegmentedButtons, Switch, Text, TextInput } from 'react-native-paper';
+import { Banner, Button, Chip, HelperText, SegmentedButtons, Snackbar, Switch, Text, TextInput } from 'react-native-paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { useNavigation } from '@react-navigation/native';
@@ -20,11 +20,11 @@ type Profile = { voice_source?: string; name: string; avatar: AvatarKind; look?:
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string };
 
 export function CompanionScreen() {
-  const o = useOnline(); const nav = useNavigation<any>(); const { motion } = useExperience(); const prof = useGet<Profile>('/me/companion'); const ai = useGet<any>('/me/ai'); const { act, banner } = useAct(); const sp = useSpeaker();
+  const o = useOnline(); const nav = useNavigation<any>(); const { motion } = useExperience(); const prof = useGet<Profile>('/me/companion'); const ai = useGet<any>('/me/ai'); const { act, banner, msg, setMsg } = useAct(); const sp = useSpeaker();
   const [tab, setTab] = useState('chat'); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [role, setRole] = useState<string | null>(null); const [name, setName] = useState<string | null>(null);
   const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[]>([]); const scroll = useRef<any>(null);
   useEffect(() => { listVoices().then(setVoices); }, []); useEffect(() => { scroll.current?.scrollToEnd({ animated: motion !== 'off' }); }, [msgs, busy]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const p = prof.data; const save = async (b: Partial<Profile>) => { const r = await act<Profile>('PUT', '/me/companion', b); if (r) prof.setData((old) => ({ ...(old as Profile), ...r })); };
+  const p = prof.data; const save = async (b: Partial<Profile>) => { const before = prof.data; prof.setData((old) => ({ ...(old as Profile), ...b })); const r = await act<Profile>('PUT', '/me/companion', b, 'Saved'); if (r) prof.setData((old) => ({ ...(old as Profile), ...r })); else prof.setData(before); };   // shows the change at once; undone (with a message at the bottom) if the server says no
   const activeRole = role ?? p?.role ?? 'teacher'; const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), clone: p?.voice_source === 'cloned' ? (t: string) => fetchClone(o.session, t) : undefined, lipSync: motion !== 'off' };
   const send = async () => {
     const q = text.trim(); if (!q || busy) return; setText(''); sp.stop(); const history = msgs.filter((m) => !m.meta).slice(-8).map(({ role, content }) => ({ role, content })); setMsgs((m) => [...m, { role: 'user', content: q }]); setBusy(true);
@@ -51,7 +51,7 @@ export function CompanionScreen() {
           <View style={{ flexDirection: 'row', gap: 8 }}><Button mode="contained" disabled={!nameOk} onPress={() => finishName(nameDraft)}>Save name</Button><Button onPress={() => finishName()}>Keep {p.name}</Button></View></View></Card>}
         {tab === 'chat' ? <View style={{ flex: 1 }}>
           {ai.data && !ai.data.enabled && <Banner visible actions={[{ label: 'AI settings', onPress: () => nav.navigate('AiSettings') }]}>Turn AI on and connect a provider (free ones work) to chat with {p.name}. Greetings work without AI.</Banner>}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 10 }}>{p.roles.map((r) => <Chip key={r.id} selected={activeRole === r.id} onPress={() => setRole(r.id)}>{r.label}</Chip>)}</ScrollView>
+          <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, padding: 10 }}>{p.roles.map((r) => <Chip key={r.id} selected={activeRole === r.id} onPress={() => setRole(r.id)}>{r.label}</Chip>)}</ScrollView>
           <Text variant="bodySmall" style={{ marginHorizontal: 12 }}>{p.roles.find((r) => r.id === activeRole)?.blurb}. Messages are sent to your chosen AI provider and are not stored by Livoriyo.</Text>
           <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 8 }} accessibilityLiveRegion="polite">
             {msgs.length === 0 && <Text>Say hello, ask a question, or pick a topic to study together.</Text>}
@@ -72,7 +72,7 @@ export function CompanionScreen() {
           </Card.Content></Card>
           <Card><Card.Title title="Voice" /><Card.Content style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={p.tts_enabled} onValueChange={(v) => save({ tts_enabled: v })} accessibilityLabel="Speak replies aloud" /><Text style={{ flex: 1 }}>Speak replies aloud</Text></View>
-            <Text variant="titleSmall">Voice</Text><ScrollView horizontal contentContainerStyle={{ gap: 6 }}><Chip selected={!p.tts_voice} onPress={() => save({ tts_voice: null })}>Phone default</Chip>{voices.slice(0, 40).map((v) => <Chip key={v.identifier} selected={p.tts_voice === v.identifier} onPress={() => save({ tts_voice: v.identifier })}>{v.name} ({v.language})</Chip>)}</ScrollView>
+            <Text variant="titleSmall">Voice</Text><ScrollView horizontal style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6 }}><Chip selected={!p.tts_voice} onPress={() => save({ tts_voice: null })}>Phone default</Chip>{voices.slice(0, 40).map((v) => <Chip key={v.identifier} selected={p.tts_voice === v.identifier} onPress={() => save({ tts_voice: v.identifier })}>{v.name} ({v.language})</Chip>)}</ScrollView>
             <Text>Speed ({p.tts_rate.toFixed(1)}x)</Text><Slider minimumValue={0.5} maximumValue={2} step={0.1} value={p.tts_rate} onSlidingComplete={(v) => save({ tts_rate: v })} accessibilityLabel="Voice speed" />
             <Text>Pitch ({p.tts_pitch.toFixed(1)})</Text><Slider minimumValue={0} maximumValue={2} step={0.1} value={p.tts_pitch} onSlidingComplete={(v) => save({ tts_pitch: v })} accessibilityLabel="Voice pitch" />
             <Text variant="titleSmall">Voice type</Text><Text variant="bodySmall">Your companion looks {voiceKind(p)}. The voice follows the picture unless you choose otherwise.</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{([['auto', 'Match my companion'], ['feminine', 'Feminine'], ['masculine', 'Masculine'], ['neutral', 'Device default']] as const).map(([v, l]) => <Chip key={v} selected={(p.look?.voice ?? 'auto') === v} onPress={() => save({ look: { ...DEFAULT_LOOK, ...(p.look ?? {}), voice: v } } as any)}>{l}</Chip>)}</View>
@@ -90,6 +90,7 @@ export function CompanionScreen() {
           </Card.Content></Card>
         </ScrollView>}
       </View>}
+      <Snackbar visible={!!msg} onDismiss={() => setMsg(null)} duration={5000} action={{ label: 'OK', onPress: () => setMsg(null) }}>{msg}</Snackbar>
     </OnlineScreen>
   );
 }

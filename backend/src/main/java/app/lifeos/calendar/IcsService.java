@@ -92,7 +92,7 @@ public class IcsService {
         var rows = jdbc.sql("""
             select id, title, description, location, all_day, start_at, end_at, start_date, end_date, rrule, ics_uid from events
             where workspace_id = ? and deleted_at is null and (?::uuid is null or calendar_id = ?) order by created_at""").param(ws).param(calendarId).param(calendarId).query().listOfRows();
-        StringBuilder sb = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//LifeOS//EN\r\nCALSCALE:GREGORIAN\r\n");
+        StringBuilder sb = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Livoriyo//EN\r\nCALSCALE:GREGORIAN\r\n");
         for (var r : rows) {
             sb.append("BEGIN:VEVENT\r\nUID:").append(r.get("ics_uid") != null ? r.get("ics_uid") : r.get("id") + "@lifeos").append("\r\nDTSTAMP:").append(UTC.format(Instant.now())).append("\r\n");
             if ((Boolean) r.get("all_day")) {

@@ -172,3 +172,6 @@ See ADR-031. Text rename across web/mobile/docs/scripts, logos regenerated, CLI 
 
 ## 2026-12-20 (evening) — Hostinger deploy support, AI model auto-pick, auto-deploy
 Deployed on the user's VPS behind its existing system nginx (another app, abhixo, owns 80/443): Livoriyo bound to 127.0.0.1:18088/18080, nginx site + certbot for abhibox.com. Fixed Groq "empty answer" (KI-087). Added auto model selection (ADR-032, V27, rank tests, fake_llm /mix/ mode), "Find now" button on web and "Best model" on phone, and the auto-deploy workflow + docs/AUTO_DEPLOY.md.
+
+## 2026-12-21 — Phone UI fixes
+Persona chip layout, floating companion button (tap opens full chat, still picture when small), avatar save feedback, new Today screen (mobile/src/alive/Home.tsx: HeroShell, QuickTiles, DayProgress), remaining LifeOS strings in backend renamed (not the SQL migrations). Checks: tsc, Metro export, sync + contract tests pass against a local backend. Not run on a device.

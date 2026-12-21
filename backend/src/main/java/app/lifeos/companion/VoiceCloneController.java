@@ -70,7 +70,7 @@ public class VoiceCloneController {
     /** A random sentence to read aloud, sealed in a token that expires after 10 minutes (no server state). */
     @GetMapping("/consent") Map<String, Object> consent(@AuthenticationPrincipal Jwt j) {
         adult(j); StringBuilder p = new StringBuilder(); for (int i = 0; i < 4; i++) p.append(i > 0 ? " " : "").append(WORDS[rnd.nextInt(WORDS.length)]);
-        String phrase = "This is my own voice and I agree to let LifeOS copy it. " + p + ".";
+        String phrase = "This is my own voice and I agree to let Livoriyo copy it. " + p + ".";
         return Map.of("phrase", phrase, "token", secrets.encrypt(phrase + "|" + (System.currentTimeMillis() + 600_000)), "min_seconds", 6, "max_seconds", 60);
     }
 
@@ -165,7 +165,7 @@ public class VoiceCloneController {
         return clip(r);
     }
     private String paidCreate(String key, byte[] data, String mime) throws Exception {
-        Multipart m = new Multipart(); m.field("name", "LifeOS companion voice"); m.file("files", "sample" + ext(mime), mime, data); m.end();
+        Multipart m = new Multipart(); m.field("name", "Livoriyo companion voice"); m.file("files", "sample" + ext(mime), mime, data); m.end();
         HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(paidUrl + "/v1/voices/add")).timeout(Duration.ofSeconds(90)).header("xi-api-key", key).header("Content-Type", m.type()).POST(HttpRequest.BodyPublishers.ofByteArray(m.bytes())).build(), HttpResponse.BodyHandlers.ofString());
         if (r.statusCode() == 401 || r.statusCode() == 403) throw new ApiException(HttpStatus.BAD_REQUEST, "The paid service did not accept that key.");
         if (r.statusCode() / 100 != 2) throw new IllegalStateException("HTTP " + r.statusCode()); String id = om.readTree(r.body()).path("voice_id").asText(""); if (id.isBlank()) throw new IllegalStateException("no voice id"); return id;
