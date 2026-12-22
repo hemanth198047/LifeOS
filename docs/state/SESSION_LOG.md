@@ -187,3 +187,7 @@ Cause from the phone's crash log, reproduced, fixed (KI-101). The bad update was
 
 ## 2026-12-22: Stage 1 look reverted at the owner's request
 See ADR-039.
+
+## 2026-12-22: age-group confirmation (branch claude/age-confirm, not merged)
+- Backend endpoint + web and phone forms (ADR-040). Smoke script now covers it; those checks passed against a local backend. Web and mobile type checks clean. Screens not tried in a browser or on a phone.
+- UI redesign: three style directions generated in Canva; no app code changed until the owner approves one.

@@ -425,5 +425,21 @@ curl -s -o /dev/null -X DELETE -H "$(auth "$TA")" "$W/goals/$G1"; sj -X POST "$S
 # isolation
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$SY/pull" -d '{}')" = 404 ] || { echo "foreign workspace pull allowed"; exit 1; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$SY/push" -d '{"changes":[]}')" = 404 ] || { echo "foreign workspace push allowed"; exit 1; }
+# age-group confirmation: a minor account becomes adult only with a linked parent's or the admin's sign-in
+B_="$BASE/api/v1"; S=$RANDOM$RANDOM
+mk(){ curl -sf -H 'Content-Type: application/json' -X POST $B_/auth/register -d "{\"email\":\"$1$S@t.test\",\"password\":\"Passw0rd!123\",\"displayName\":\"$1\"}" | jq -r .accessToken; }
+KID=$(mk kid); PAR=$(mk parent); STR=$(mk stranger)
+curl -sf -o /dev/null -H "$(auth $KID)" -H 'Content-Type: application/json' -X PUT $B_/me/experience -d '{"age_group":"teen"}'
+conf(){ curl -s -o /dev/null -w '%{http_code}' -H "$(auth $KID)" -H 'Content-Type: application/json' -X POST $B_/me/age-group/confirm -d "{\"email\":\"$1$S@t.test\",\"password\":\"${2:-Passw0rd!123}\"}"; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth $KID)" -H 'Content-Type: application/json' -X PUT $B_/me/experience -d '{"age_group":"adult"}')" = 403 ] || { echo "minor changed own age"; exit 1; }
+[ "$(conf kid)" = 403 ] || { echo "minor self-confirmed"; exit 1; }
+[ "$(conf stranger)" = 403 ] || { echo "unlinked adult confirmed"; exit 1; }
+[ "$(conf parent wrong-pass)" = 403 ] || { echo "wrong password accepted"; exit 1; }
+CODE=$(curl -sf -H "$(auth $KID)" -H 'Content-Type: application/json' -X POST $B_/me/guardian/invite -d '{}' | jq -r .code)
+curl -sf -o /dev/null -H "$(auth $PAR)" -H 'Content-Type: application/json' -X POST $B_/me/guardian/accept -d "{\"code\":\"$CODE\",\"acknowledged\":true}"
+[ "$(conf parent)" = 200 ] || { echo "linked parent could not confirm"; exit 1; }
+[ "$(curl -sf -H "$(auth $KID)" $B_/me/safety | jq -r .minor)" = false ] || { echo "account still minor"; exit 1; }
+[ "$(curl -sf -H "$(auth $PAR)" $B_/me/guardian/overview | jq '.as_guardian.children|length')" = 0 ] || { echo "guardian link not ended"; exit 1; }
+
 echo "smoke OK"
 

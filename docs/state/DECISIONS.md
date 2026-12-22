@@ -166,3 +166,6 @@ Instead of hand-editing ~45 screens, `mobile/src/ui/paper.tsx` re-exports react-
 
 ## ADR-039: Stage 1 phone look withdrawn (2026-12-22)
 The owner saw ADR-038 on the phone and asked for the previous design. The phone code is back to commit 2ecf3bd plus the KI-101 crash fixes; ADR-038 and KI-100 no longer apply. Do not restyle the phone app again without the owner approving it on a device preview.
+
+## ADR-040: Who can change a child account to adult (2026-12-22)
+A linked parent/guardian or the server admin confirms by entering their own email and password on the child's screen (`POST /api/v1/me/age-group/confirm`). The child cannot change it directly. Each confirmation is written to `guardian_audit`; guardian links end at the same time, since they are only for child and teen accounts. The admin may confirm their own account (they control the server, and would otherwise be locked out). Owner asked for both admin and parent confirmation.
