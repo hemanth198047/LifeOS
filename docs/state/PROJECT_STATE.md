@@ -1,6 +1,6 @@
 # Project State (single source for "where are we")
 
-**Latest (2026-12-22):** Stage 1 phone redesign Implemented on branch `claude/look-c-stage1`, not merged, not Verified (ADR-038, KI-100).
+**Latest (2026-12-22):** Stage 1 redesign reverted at the owner's request (ADR-039). Phone = fixes from ADR-037 plus KI-101.
 
 Earlier the same day: phone usability fixes Implemented, not Verified on a device (ADR-037, KI-098). Next: build a new APK and check them on a phone. Older sections below may be out of date.
 

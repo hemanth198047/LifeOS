@@ -9,13 +9,10 @@ import { mix } from '../experience';
 /** Colours derived from the chosen theme, so every redesigned screen follows the theme picker and dark mode. */
 export function useTokens() {
   const t: any = useTheme(); const dark = !!t.dark; const p: string = t.colors.primary; const a: string = t.colors.secondary ?? p;
-  const look = t.colors.look ?? { child: false, page: dark ? '#14191A' : '#FAF5EA', card: dark ? '#1E2526' : '#FFFDF8', line: dark ? '#333C3B' : '#EADFC8', ink: dark ? '#F4EFE3' : '#1E2A32', muted: dark ? '#AFB6B2' : '#5C6670', fab: '#E5962D', onFab: '#2B1A02', heading: 'Fraunces_600SemiBold' };
-  const base = look.card;
+  const base = dark ? '#1B1C2B' : '#FFFFFF';
   return {
-    dark, primary: p, accent: a, ink: look.ink as string, muted: look.muted as string, page: look.page as string, child: !!look.child, fab: look.fab as string, onFab: look.onFab as string,
-    /** Headings use the look's display face. Do not add fontWeight to it: Android would fall back to the system font. */
-    heading: { fontFamily: look.heading as string }, onPrimary: t.colors.onPrimary as string,
-    card: look.card as string, line: look.line as string, soft: (k = 0.12) => mix(base, p, dark ? k * 1.6 : k),
+    dark, primary: p, accent: a, ink: dark ? '#F1F2FA' : '#2b2350', muted: dark ? '#A9ADC4' : '#6b7280',
+    card: dark ? '#222338' : '#FFFFFF', line: dark ? 'rgba(255,255,255,0.10)' : mix('#FFFFFF', p, 0.14), soft: (k = 0.12) => mix(base, p, dark ? k * 1.6 : k),
     tint: (hex: string, k = 0.16) => mix(base, hex, dark ? k * 1.8 : k * 1.4), flat: !!t.colors.flat,
   };
 }
@@ -27,7 +24,7 @@ export function ScreenHeader({ title, badge, onBack, actions, subtitle }: { titl
     <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       {onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={{ padding: 4, marginLeft: -6 }}><MaterialCommunityIcons name="arrow-left" size={26} color={k.ink} /></Pressable> : null}
       <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" style={[k.heading, { fontSize: 26, color: k.ink }]}>{title}</Text>
+        <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: '800', color: k.ink }}>{title}</Text>
         {subtitle ? <Text variant="bodySmall" style={{ color: k.muted }}>{subtitle}</Text> : null}
       </View>
       {badge ? <View style={{ backgroundColor: k.soft(0.14), borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 }}><Text style={{ color: k.primary, fontWeight: '800', fontSize: 12.5 }}>{badge}</Text></View> : null}
@@ -39,7 +36,7 @@ export function ScreenHeader({ title, badge, onBack, actions, subtitle }: { titl
 /** Drop-in replacement for Appbar.Header: transparent, bold title, no shadow, so the soft page background shows through. */
 export function PageHeader({ children }: { children?: React.ReactNode }) {
   const k = useTokens();
-  const kids = React.Children.map(children, (c: any) => (c && c.type === Appbar.Content ? React.cloneElement(c, { titleStyle: { ...k.heading, fontSize: 22, color: k.ink }, ...c.props }) : c));
+  const kids = React.Children.map(children, (c: any) => (c && c.type === Appbar.Content ? React.cloneElement(c, { titleStyle: { fontWeight: '800', fontSize: 22, color: k.ink }, ...c.props }) : c));
   return <Appbar.Header statusBarHeight={0} elevated={false} mode="small" style={{ backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }}>{kids}</Appbar.Header>;
 }
 
@@ -51,7 +48,7 @@ export function Panel({ children, style, tint }: { children: React.ReactNode; st
 
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   const k = useTokens();
-  return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 18, marginTop: 18, marginBottom: 2 }}><Text style={[k.heading, { fontSize: 17, color: k.ink }]}>{children}</Text>{right}</View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 18, marginTop: 18, marginBottom: 2 }}><Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{children}</Text>{right}</View>;
 }
 
 /** Friendly empty state: icon bubble, one line, optional button. */
@@ -60,7 +57,7 @@ export function EmptyState({ icon = 'emoticon-happy-outline', emoji, title, text
   return (
     <View style={{ alignItems: 'center', margin: 20, padding: 24, borderRadius: 24, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, gap: 8 }}>
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: k.soft(0.16), alignItems: 'center', justifyContent: 'center' }}>{emoji ? <Text style={{ fontSize: 32 }}>{emoji}</Text> : <MaterialCommunityIcons name={icon as any} size={32} color={k.primary} />}</View>
-      <Text style={[k.heading, { fontSize: 18, color: k.ink, textAlign: 'center' }]}>{title}</Text>
+      <Text style={{ fontWeight: '800', fontSize: 17, color: k.ink, textAlign: 'center' }}>{title}</Text>
       {text ? <Text style={{ color: k.muted, textAlign: 'center' }}>{text}</Text> : null}
       {actionLabel && onAction ? <Button mode="contained" icon="plus" onPress={onAction} style={{ marginTop: 4 }}>{actionLabel}</Button> : null}
     </View>
@@ -80,7 +77,8 @@ export function PillFab({ label, icon = 'plus', onPress }: { label: string; icon
 /** Soft page background used by the redesigned screens. */
 export function Soft({ children }: { children: React.ReactNode }) {
   const k = useTokens();
-  return <View style={{ flex: 1, backgroundColor: k.page }}>{children}</View>;
+  const colors = k.flat || k.dark ? ['transparent', 'transparent'] : [k.soft(0.1), '#fdf2f8', '#fff8ee'];
+  return <LinearGradient colors={colors as any} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
 }
 
 /** Icon, colour and one-line purpose for every module screen, so each has its own identity. */

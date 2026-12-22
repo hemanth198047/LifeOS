@@ -23,18 +23,9 @@ export const THEMES: Record<ThemeId, { label: string; primary: string; darkPrima
   creative: { label: 'Creative Studio', primary: '#BE185D', darkPrimary: '#F9A8D4', accent: '#9333EA', blurb: 'Expressive and bright' },
   scholar: { label: 'Scholar', primary: '#1D4ED8', darkPrimary: '#93C5FD', accent: '#4F46E5', blurb: 'Focused and studious' },
   calm: { label: 'Calm', primary: '#0F766E', darkPrimary: '#5EEAD4', accent: '#0891B2', blurb: 'Quiet and soft' },
-  professional: { label: 'Livoriyo', primary: '#0F6B63', darkPrimary: '#6FD3C6', accent: '#C9791A', blurb: 'Warm and calm (bright and playful for children)' },
+  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', accent: '#7C3AED', blurb: 'The classic Livoriyo look' },
   minimalist: { label: 'Minimalist', primary: '#374151', darkPrimary: '#D1D5DB', accent: '#6B7280', blurb: 'Plain and distraction-free' },
 };
-/** Page, card and text colours. Children get a bright look, everyone else the warm one. A theme picked by hand keeps its own main colour. */
-export type Look = { child: boolean; page: string; card: string; line: string; ink: string; muted: string; fab: string; onFab: string; heading: string; primary?: string };
-export function lookFor(mode: Mode, theme: ThemeId, dark: boolean): Look {
-  const child = mode === 'child'; const own = theme === 'professional' || (child && theme === 'sunrise');
-  const base = child
-    ? { child, heading: 'Baloo2_800ExtraBold', fab: '#FF7A59', onFab: '#3A0E00', ...(dark ? { page: '#151728', card: '#20233A', line: '#343A66', ink: '#F0F2FF', muted: '#B4B9DA' } : { page: '#EEF3FF', card: '#FFFFFF', line: '#CBD8FF', ink: '#1D2340', muted: '#4A5270' }) }
-    : { child, heading: 'Fraunces_600SemiBold', fab: '#E5962D', onFab: '#2B1A02', ...(dark ? { page: '#14191A', card: '#1E2526', line: '#333C3B', ink: '#F4EFE3', muted: '#AFB6B2' } : { page: '#FAF5EA', card: '#FFFDF8', line: '#EADFC8', ink: '#1E2A32', muted: '#5C6670' }) };
-  return { ...base, primary: own ? (child ? (dark ? '#B3A9FF' : '#3D2FC4') : (dark ? '#6FD3C6' : '#0F6B63')) : undefined };
-}
 export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {
   child: { label: 'Children (about 6-12)', blurb: 'Big controls, simple menu, friendly colours', theme: 'sunrise', scale: 115 },
   teen: { label: 'Teen (about 13-17)', blurb: 'Energetic, study and goals first', theme: 'space', scale: 100 },
@@ -88,12 +79,11 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const theme = useMemo(() => {
     const base = dark ? MD3DarkTheme : MD3LightTheme; const t = THEMES[prefs.theme]; const s = prefs.text_scale / 100;
     const fonts = configureFonts({ config: Object.fromEntries(Object.entries(base.fonts).map(([k, f]: any) => [k, { ...f, fontSize: f.fontSize ? Math.round(f.fontSize * s) : f.fontSize, lineHeight: f.lineHeight ? Math.round(f.lineHeight * s) : f.lineHeight }])) as any });
-    const look = lookFor(prefs.experience_mode, prefs.theme, dark);
-    const primary = look.primary ?? (dark ? t.darkPrimary : t.primary);
-    const flat = prefs.theme === 'minimalist' || prefs.focus_mode; const W = look.card; const tint = (k: number) => mix(W, primary, flat ? k / 3 : k);
-    const elevation = { level0: 'transparent', level1: look.card, level2: tint(dark ? 0.2 : 0.14), level3: tint(dark ? 0.26 : 0.2), level4: tint(dark ? 0.3 : 0.24), level5: tint(dark ? 0.34 : 0.28) };
+    const primary = dark ? t.darkPrimary : t.primary;
+    const flat = prefs.theme === 'minimalist' || prefs.focus_mode; const W = dark ? '#1B1C2B' : '#FFFFFF'; const tint = (k: number) => mix(W, primary, flat ? k / 3 : k);
+    const elevation = { level0: 'transparent', level1: dark ? '#222338' : '#FFFFFF', level2: tint(dark ? 0.2 : 0.14), level3: tint(dark ? 0.26 : 0.2), level4: tint(dark ? 0.3 : 0.24), level5: tint(dark ? 0.34 : 0.28) };
     return { ...base, fonts, roundness: prefs.experience_mode === 'child' ? 6 : prefs.experience_mode === 'teen' ? 5 : 4, colors: { ...base.colors, primary, onPrimary: dark ? '#111827' : '#FFFFFF', primaryContainer: dark ? t.primary : mix('#FFFFFF', primary, 0.22), onPrimaryContainer: dark ? '#FFFFFF' : '#111827',
-      secondary: dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, tertiary: flat ? primary : dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, secondaryContainer: dark ? mix('#1B1C2B', t.accent, 0.4) : mix('#FFFFFF', t.accent, 0.2), elevation, flat, look, background: look.page, surface: look.card } as any };
+      secondary: dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, tertiary: flat ? primary : dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, secondaryContainer: dark ? mix('#1B1C2B', t.accent, 0.4) : mix('#FFFFFF', t.accent, 0.2), elevation, flat } as any };
   }, [dark, prefs.theme, prefs.text_scale, prefs.experience_mode, prefs.focus_mode]);
   const value = useMemo<Ctx>(() => ({ prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, minor: prefs.age_group !== 'adult', save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save]);
   return <C.Provider value={value}><PaperProvider theme={theme}>{children}</PaperProvider></C.Provider>;

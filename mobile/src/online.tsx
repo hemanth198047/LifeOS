@@ -4,7 +4,7 @@ import { Appbar, Banner, Button, Text, useTheme } from './ui/paper';
 import { Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { metaFor, useTokens } from './ui/kit';
-import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useApp, useLive } from './app';
 import { LOCAL } from './core/store';
 
@@ -41,8 +41,7 @@ export function useAct() {
 /** Screens that hold private data: no AI shortcut there (journal, money, contacts, wellbeing, documents are never sent to AI). */
 const PRIVATE = /journal|financ|people|wellbeing|document|vault|guardian|contact|health|mood|ai settings|settings|data|privacy/i;
 export function OnlineScreen({ title, children, actions, scroll = true, back = true }: { title: string; children: React.ReactNode; actions?: React.ReactNode; scroll?: boolean; back?: boolean }) {
-  const o = useOnline(); const nav = useNavigation<any>(); const t = useTheme(); const here = useRoute().name;
-  const showBack = back && here !== 'Buddy' && here !== 'Play';   // those two are bottom-bar pages
+  const o = useOnline(); const nav = useNavigation<any>(); const t = useTheme();
   const body = !o.ready ? (
     <View style={{ padding: 24, gap: 12 }}><Text variant="titleMedium">Connect your server to use {title}</Text>
       <Text style={{ color: t.colors.onSurfaceVariant }}>This module lives on your Livoriyo server. Tasks, notes, goals, habits, inbox, people and places work offline; everything else needs a connection.</Text>
@@ -51,9 +50,9 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 }}>
-        {showBack ? <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => nav.goBack()} hitSlop={8} style={{ padding: 4 }}><MaterialCommunityIcons name="arrow-left" size={26} color={k.ink} /></Pressable> : null}
+        {back ? <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => nav.goBack()} hitSlop={8} style={{ padding: 4 }}><MaterialCommunityIcons name="arrow-left" size={26} color={k.ink} /></Pressable> : null}
         <View style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: m.hue, alignItems: 'center', justifyContent: 'center', shadowColor: m.hue, shadowOpacity: 0.4, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}><MaterialCommunityIcons name={m.icon as any} size={23} color="#fff" /></View>
-        <View style={{ flex: 1 }}><Text accessibilityRole="header" numberOfLines={1} style={[k.heading, { fontSize: 21, color: k.ink }]}>{title}</Text>{m.blurb ? <Text numberOfLines={1} style={{ fontSize: 12, color: k.muted }}>{m.blurb}</Text> : null}</View>
+        <View style={{ flex: 1 }}><Text accessibilityRole="header" numberOfLines={1} style={{ fontSize: 21, fontWeight: '800', color: k.ink }}>{title}</Text>{m.blurb ? <Text numberOfLines={1} style={{ fontSize: 12, color: k.muted }}>{m.blurb}</Text> : null}</View>
         {o.ready ? actions : null}
         {o.ready && !PRIVATE.test(title) && title !== 'Assistant' ? <Pressable accessibilityRole="button" accessibilityLabel={`Ask your AI companion for help with ${title}`} onPress={() => nav.navigate('Companion', { prompt: `Help me with ${title}: what should I do first?` })} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: k.tint(k.primary, 0.16), alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="creation" size={20} color={k.primary} /></Pressable> : null}
       </View>

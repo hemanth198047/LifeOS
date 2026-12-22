@@ -184,3 +184,6 @@ Look C, Day Path home, new bottom bar, Spaces, Needs attention, child home and p
 
 ## 2026-12-22: startup crash after the phone update
 Cause from the phone's crash log, reproduced, fixed (KI-101). The bad update was rolled back to the embedded build by the owner.
+
+## 2026-12-22: Stage 1 look reverted at the owner's request
+See ADR-039.

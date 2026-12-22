@@ -163,3 +163,6 @@ Instead of hand-editing ~45 screens, `mobile/src/ui/paper.tsx` re-exports react-
 - New "Needs attention" page (`core/attention.ts`) uses existing endpoints; no server change.
 - Fonts: `@expo-google-fonts/fraunces` and `baloo-2` (OFL), loaded with `expo-font`.
 - Phone only. The web app is unchanged.
+
+## ADR-039: Stage 1 phone look withdrawn (2026-12-22)
+The owner saw ADR-038 on the phone and asked for the previous design. The phone code is back to commit 2ecf3bd plus the KI-101 crash fixes; ADR-038 and KI-100 no longer apply. Do not restyle the phone app again without the owner approving it on a device preview.

@@ -9,7 +9,7 @@ import { MicButton } from '../alive/Composer';
 import { useApp } from '../app';
 import { parseCapture, today } from '../core/util';
 
-function Sheet({ onClose, onSaved, voice }: { onClose: () => void; onSaved: (message: string) => void; voice?: boolean }) {
+function Sheet({ onClose, onSaved }: { onClose: () => void; onSaved: (message: string) => void }) {
   const { store } = useApp(); const k = useTokens(); const pad = useKeyboardPad(); const inset = useSafeAreaInsets();
   const [text, setText] = useState(''); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false); const saving = useRef(false);
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; }); return () => s.remove(); }, [onClose]);
@@ -29,11 +29,11 @@ function Sheet({ onClose, onSaved, voice }: { onClose: () => void; onSaved: (mes
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close capture" onPress={onClose} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)' }} />
       <View style={{ backgroundColor: k.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 16, paddingBottom: 12 + (pad || inset.bottom), gap: 8 }}>
-        <Text accessibilityRole="header" style={[k.heading, { fontSize: 20, color: k.ink }]}>Capture</Text>
-        <TextInput autoFocus={!voice} label="What's on your mind?" value={text} onChangeText={(t) => { setText(t); setErr(null); }} multiline style={{ maxHeight: 130 }} />
+        <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800', color: k.ink }}>Capture</Text>
+        <TextInput autoFocus label="What's on your mind?" value={text} onChangeText={(t) => { setText(t); setErr(null); }} multiline style={{ maxHeight: 130 }} />
         {err ? <HelperText type="error" visible>{err}</HelperText> : <Text variant="bodySmall" style={{ color: k.muted }}>Try “Call mum tomorrow p2”.</Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <MicButton autoStart={voice} onText={(t) => setText((v) => (v ? v + ' ' : '') + t)} />
+          <MicButton onText={(t) => setText((v) => (v ? v + ' ' : '') + t)} />
           <View style={{ flex: 1 }} />
           <Button compact disabled={busy} onPress={() => save('inbox')}>To inbox</Button>
           <Button mode="contained" loading={busy} disabled={busy} onPress={() => save('task')}>Add task</Button>
@@ -43,6 +43,6 @@ function Sheet({ onClose, onSaved, voice }: { onClose: () => void; onSaved: (mes
   );
 }
 
-export function CaptureSheet({ visible, onClose, onSaved, voice }: { visible: boolean; onClose: () => void; onSaved: (message: string) => void; voice?: boolean }) {
-  return visible ? <Portal><Sheet onClose={onClose} onSaved={onSaved} voice={voice} /></Portal> : null;
+export function CaptureSheet({ visible, onClose, onSaved }: { visible: boolean; onClose: () => void; onSaved: (message: string) => void }) {
+  return visible ? <Portal><Sheet onClose={onClose} onSaved={onSaved} /></Portal> : null;
 }
