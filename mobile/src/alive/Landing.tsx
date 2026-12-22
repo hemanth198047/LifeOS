@@ -158,5 +158,5 @@ export function TodayList({ items, empty, onOpen, onToggle, onAll }: { items: Ho
 /** Soft page background: lavender to cream. */
 export function SoftBackground({ children }: { children: React.ReactNode }) {
   const k = useTokens();
-  return <LinearGradient colors={(k.dark || k.flat ? ['transparent', 'transparent'] : [k.soft(0.07), '#F8F7FC', '#F8F7FC']) as any} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
+  return <LinearGradient colors={(k.dark || k.flat ? ['transparent', 'transparent'] : [k.soft(0.09), k.soft(0.035), k.soft(0.035)]) as any} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
 }

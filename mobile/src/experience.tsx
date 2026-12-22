@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Appearance, useColorScheme } from 'react-native';
 import { MD3DarkTheme, MD3LightTheme, PaperProvider, configureFonts } from 'react-native-paper';
 import { useApp } from './app';
 import { secrets } from './platform/secrets';
@@ -55,14 +55,19 @@ export function routeAllowed(mode: Mode, route: string): boolean { const p = ROU
 
 export function effectiveMotion(p: Prefs, reduceOs: boolean): 'full' | 'reduced' | 'off' { if (p.focus_mode) return 'off'; if (p.motion !== 'auto') return p.motion; return reduceOs ? 'reduced' : 'full'; }
 
-type Ctx = { prefs: Prefs; motion: 'full' | 'reduced' | 'off'; mode: Mode; minor: boolean; save: (patch: Partial<Prefs>) => Promise<string | null>; reload: () => void };
-const C = createContext<Ctx>({ prefs: DEFAULTS, motion: 'full', mode: 'professional', minor: false, save: async () => null, reload: () => {} });
+/** Light, dark or the phone's own setting. Kept on this phone only. */
+export type Scheme = 'light' | 'dark' | 'system';
+const SCHEME_KEY = 'lifeos.scheme';
+type Ctx = { scheme: Scheme; setScheme: (s: Scheme) => void; prefs: Prefs; motion: 'full' | 'reduced' | 'off'; mode: Mode; minor: boolean; save: (patch: Partial<Prefs>) => Promise<string | null>; reload: () => void };
+const C = createContext<Ctx>({ scheme: 'light', setScheme: () => {}, prefs: DEFAULTS, motion: 'full', mode: 'professional', minor: false, save: async () => null, reload: () => {} });
 export const useExperience = () => useContext(C);
 const KEY = 'lifeos.experience';
 
 /** Wraps the app: loads prefs, builds the Paper theme from them, and applies text size, colour scheme and mode. */
 export function ExperienceProvider({ children }: { children: React.ReactNode }) {
-  const { session, signedIn } = useApp(); const sys = useColorScheme(); const [prefs, setPrefs] = useState<Prefs>(DEFAULTS); const [reduceOs, setReduceOs] = useState(false); const [tick, setTick] = useState(0); const [hour, setHour] = useState(new Date().getHours());
+  const { session, signedIn } = useApp(); const sys = useColorScheme(); const [scheme, setSchemeState] = useState<Scheme>('light');
+  useEffect(() => { secrets.get(SCHEME_KEY).then((v) => { if (v === 'light' || v === 'dark' || v === 'system') setSchemeState(v); }).catch(() => {}); }, []);
+  const setScheme = useCallback((v: Scheme) => { setSchemeState(v); secrets.set(SCHEME_KEY, v).catch(() => {}); }, []); const [prefs, setPrefs] = useState<Prefs>(DEFAULTS); const [reduceOs, setReduceOs] = useState(false); const [tick, setTick] = useState(0); const [hour, setHour] = useState(new Date().getHours());
   useEffect(() => { secrets.get(KEY).then((v) => { if (v) try { setPrefs({ ...DEFAULTS, ...JSON.parse(v) }); } catch { /* ignore */ } }).catch(() => {}); }, []);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setReduceOs).catch(() => {}); const s = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceOs); return () => s.remove(); }, []);
   useEffect(() => { if (!prefs.day_night) return; const id = setInterval(() => setHour(new Date().getHours()), 10 * 60_000); return () => clearInterval(id); }, [prefs.day_night]);
@@ -76,7 +81,9 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     try { const { options: _o, ...p } = await session.request<any>('PUT', '/me/experience', patch); setPrefs({ ...DEFAULTS, ...p }); secrets.set(KEY, JSON.stringify(p)).catch(() => {}); return null; }
     catch (e: any) { setPrefs(prev); return e?.message ?? 'Could not save'; }
   }, [prefs, session]);
-  const dark = prefs.day_night ? (hour >= 19 || hour < 6) : sys === 'dark';
+  const dark = prefs.day_night ? (hour >= 19 || hour < 6) : scheme === 'system' ? sys === 'dark' : scheme === 'dark';
+  // Status bar, system buttons, date pickers and pop-ups should match the app, not only the phone.
+  useEffect(() => { Appearance.setColorScheme?.(!prefs.day_night && scheme === 'system' ? 'unspecified' : dark ? 'dark' : 'light'); }, [dark, scheme, prefs.day_night]);
   const theme = useMemo(() => {
     const base = dark ? MD3DarkTheme : MD3LightTheme; const t = THEMES[prefs.theme]; const s = prefs.text_scale / 100;
     const fonts = configureFonts({ config: Object.fromEntries(Object.entries(base.fonts).map(([k, f]: any) => [k, { ...f, ...(fontsOk() ? { fontFamily: familyFor(f.fontWeight), fontWeight: 'normal' } : null), fontSize: f.fontSize ? Math.round(f.fontSize * s) : f.fontSize, lineHeight: f.lineHeight ? Math.round(f.lineHeight * s) : f.lineHeight }])) as any });
@@ -86,7 +93,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     return { ...base, fonts, roundness: prefs.experience_mode === 'child' ? 6 : prefs.experience_mode === 'teen' ? 5 : 4, colors: { ...base.colors, primary, onPrimary: dark ? '#111827' : '#FFFFFF', primaryContainer: dark ? t.primary : mix('#FFFFFF', primary, 0.22), onPrimaryContainer: dark ? '#FFFFFF' : '#111827',
       secondary: dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, tertiary: flat ? primary : dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, secondaryContainer: dark ? mix('#1B1C2B', t.accent, 0.4) : mix('#FFFFFF', t.accent, 0.2), elevation, flat } as any };
   }, [dark, prefs.theme, prefs.text_scale, prefs.experience_mode, prefs.focus_mode]);
-  const value = useMemo<Ctx>(() => ({ prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, minor: prefs.age_group !== 'adult', save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save]);
+  const value = useMemo<Ctx>(() => ({ scheme, setScheme, prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, minor: prefs.age_group !== 'adult', save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save, scheme, setScheme]);
   return <C.Provider value={value}><PaperProvider theme={theme}>{children}</PaperProvider></C.Provider>;
 }
 export { MD3LightTheme };

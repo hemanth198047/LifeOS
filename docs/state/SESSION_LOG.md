@@ -201,3 +201,6 @@ Fixed KI-103; added Sign out / Sign in on More (also still in Settings). Type ch
 
 ## 2026-12-22: "Remove data" on sign-out
 Added the choice (KI-104), with a warning when changes have not reached the server. Type check, Android export, wipe test, sync test and browser run passed. The dialog itself has not been tried on a phone.
+
+## 2026-12-22: light/dark choice and theme cards (branch claude/themes, not merged)
+ADR-042. Type check, Android export and browser run of 63 routes passed; light, dark and four themes looked at in screenshots. Not tried on a phone.

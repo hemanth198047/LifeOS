@@ -62,7 +62,7 @@ const Tab = createBottomTabNavigator(); const Stack = createNativeStackNavigator
 const icons: Record<string, string> = { Today: 'home-variant', Tasks: 'check-circle', Notes: 'note-text', Habits: 'repeat', More: 'view-grid' };
 
 /** Solid colour behind each page. Pages must not be see-through, or two of them show at once while changing screens. */
-const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mix('#12131C', t.colors.primary, 0.08) : mix('#F9F8FD', t.colors.primary, 0.02));
+const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mix('#12131C', t.colors.primary, 0.08) : mix('#FFFFFF', t.colors.primary, 0.035));
 
 const TAB_HUE: Record<string, string> = { Tasks: HUE.tasks, Notes: HUE.notes, Habits: HUE.habits };
 function Tabs() {
@@ -143,7 +143,7 @@ function Themed() {
         </NavigationContainer>
         </View>
         <Welcome />
-        <StatusBar style="auto" />
+        <StatusBar style={dark ? 'light' : 'dark'} />
     </>
   );
 }
