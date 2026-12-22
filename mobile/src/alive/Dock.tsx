@@ -57,7 +57,7 @@ export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFul
   const onTab = ['Tasks', 'Notes', 'Habits', 'More'].includes(String(route));
   const state = ls.listening ? 'listening' : sp.speaking ? 'speaking' : busy ? 'thinking' : 'idle';
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: pad ? 8 : (onTab ? 136 : 16 + inset.bottom), alignItems: 'flex-end', paddingHorizontal: 12 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: pad ? 8 : (onTab ? 136 + inset.bottom : 16 + inset.bottom), alignItems: 'flex-end', paddingHorizontal: 12 }}>
       {open ? (
         <Surface elevation={4} style={{ width: '100%', maxWidth: 420, borderRadius: 16, padding: 10, maxHeight: 420 }} accessibilityLabel={`${p.name}, your AI companion`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

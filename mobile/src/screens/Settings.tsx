@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Appbar, Button, Divider, HelperText, List, SegmentedButtons, Switch, Text, TextInput } from '../ui/paper';
 import { PageHeader , ScreenTop, Panel, SectionTitle } from '../ui/kit';
 import { useApp, useLive } from '../app';
@@ -8,6 +8,7 @@ import { LOCAL } from '../core/store';
 import { LoginCast } from '../alive/LoginCast';
 import { checkForUpdateNow } from '../components/UpdateBar';
 import Constants from 'expo-constants';
+import { confirmSignOut } from '../components/signOut';
 
 export function SettingsScreen({ navigation }: any) {
   const [upd, setUpd] = React.useState<string | null>(null);
@@ -26,7 +27,7 @@ export function SettingsScreen({ navigation }: any) {
       refreshAuth(); const m = await syncNow(); if (m) setErr(m);
     } catch (e: any) { setErr(e?.message ?? 'Failed'); } finally { setBusy(false); }
   };
-  const signOut = () => Alert.alert('Sign out?', 'Your data stays on this phone. It just stops syncing.', [{ text: 'Cancel' }, { text: 'Sign out', onPress: async () => { await session.signOut(); await store.detach(); refreshAuth(); } }]);
+  const signOut = () => confirmSignOut({ session, store, refreshAuth }, navigation);
   const toggleRem = async (on: boolean) => { if (on && !(await ensurePermission())) { setErr('Notification permission was not granted'); return; } await store.kvSet('reminders', on ? '1' : '0'); await rescheduleReminders(store); };
 
   return (
@@ -46,7 +47,7 @@ export function SettingsScreen({ navigation }: any) {
           <List.Item title="Waiting to upload" style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={String(info?.pending ?? 0)} />
           {info?.err ? <HelperText type="error" visible>{info.err}</HelperText> : null}
           <Button mode="contained" icon="sync" loading={syncing} onPress={async () => { const m = await syncNow(); setErr(m); }} style={{ marginVertical: 8 }}>Sync now</Button>
-          <Button onPress={signOut}>Sign out</Button>
+          <Button mode="outlined" icon="logout" onPress={signOut}>Sign out</Button>
         </>) : (<>
           <LoginCast />
           <SegmentedButtons value={mode} onValueChange={setMode} buttons={[{ value: 'login', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} style={{ marginBottom: 8 }} />

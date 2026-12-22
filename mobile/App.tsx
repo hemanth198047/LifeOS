@@ -66,10 +66,10 @@ const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mi
 
 const TAB_HUE: Record<string, string> = { Tasks: HUE.tasks, Notes: HUE.notes, Habits: HUE.habits };
 function Tabs() {
-  const theme: any = useTheme();
+  const theme: any = useTheme(); const inset = useSafeAreaInsets();
   return (
     <Tab.Navigator screenOptions={({ route }) => { const hue = TAB_HUE[route.name] ?? theme.colors.primary; return ({ headerShown: false, freezeOnBlur: true, tabBarHideOnKeyboard: true, sceneStyle: { backgroundColor: pageColor(theme) },
-      tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : '#FFFFFF', borderTopWidth: 0, elevation: 16, shadowColor: '#2A2160', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, height: 68, paddingTop: 6 },
+      tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : '#FFFFFF', borderTopWidth: 0, elevation: 16, shadowColor: '#2A2160', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, height: 68 + inset.bottom, paddingBottom: inset.bottom, paddingTop: 6 },
       tabBarActiveTintColor: hue, tabBarInactiveTintColor: theme.dark ? '#A9ADC4' : '#7A7793', tabBarLabelStyle: { fontFamily: FONT.bold, fontSize: 11 },
       tabBarIcon: ({ color, focused }) => <View style={{ width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? `${hue}22` : 'transparent' }}><MaterialCommunityIcons name={icons[route.name] as any} color={color} size={22} /></View> }); }}>
       <Tab.Screen name="Today" component={TodayScreen} /><Tab.Screen name="Tasks" component={TasksScreen} /><Tab.Screen name="Notes" component={NotesScreen} /><Tab.Screen name="Habits" component={HabitsScreen} /><Tab.Screen name="More" component={MoreScreen} />

@@ -195,3 +195,6 @@ See ADR-039.
 ## 2026-12-22: age confirmation released, phone look D built
 - `claude/age-confirm` merged (7702434); CI, deploy and phone update succeeded.
 - Look D (ADR-041) released to main (80d8ea3) on the owner's approval; CI, deploy and phone update succeeded. Type check, Android export, mobile tests and a browser run of 63 routes passed. Not seen on a real phone.
+
+## 2026-12-22: tab bar overlap and Sign out
+Fixed KI-103; added Sign out / Sign in on More (also still in Settings). Type check, Android export and browser run of 63 routes passed.

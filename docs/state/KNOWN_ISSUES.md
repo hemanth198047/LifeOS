@@ -131,3 +131,6 @@ Checked with type-check, Android bundle export, unit tests for day-path and atte
 `useGet` needs a navigator. The welcome screen (outside it) and pop-up forms (drawn by Paper's Portal, also outside it) used it, so the app closed on start after the first over-the-air update, and on "Add" for forms with a picker. Fixed: the welcome screen loads without it, and `Portal` in `ui/paper.tsx` passes navigation into pop-ups (import Portal from there, never from react-native-paper). Checked by running the whole app in a browser against a local server (every screen; add/new pop-ups). Not yet confirmed on a phone. The earlier screen-by-screen harness stubbed navigation and could not catch this.
 
 - KI-102 (open, by design for now): age is self-declared. New accounts start as adult, and someone could create a second "adult" account, link it as guardian and use it to confirm. ADR-040 stops a change from the child account alone, not a determined child.
+
+- KI-103 (fixed 2026-12-22, not yet confirmed on a phone): look D gave the tab bar a fixed height, so Android's navigation buttons covered it. Height now includes the bottom inset.
+- KI-104 (open): phone sign-out keeps data on the device, and the next account to sign in on that phone uploads it into its own workspace.
