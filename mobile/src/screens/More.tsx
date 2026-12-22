@@ -41,7 +41,8 @@ const isOnline = (t: string) => /online/.test(t);
 export function MoreScreen({ navigation }: any) {
   const { signedIn, store, session, syncer, syncNow, refreshAuth } = useApp(); const { mode, prefs } = useExperience(); const shown = (to: string) => to !== 'GuardianM' || guardianShown(prefs); const k = useTokens(); const me = useGet<any>('/me');
   const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
-  const name = me.data?.displayName ?? 'Livoriyo'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to) && shown(to)) })).filter((g) => g.its.length);
+  // The server sends snake_case. The saved email identifies the account even when the server cannot be reached.
+  const name = (signedIn && (me.data?.display_name || session.email)) || 'Not signed in'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to) && shown(to)) })).filter((g) => g.its.length);
   const look = [['Avatar and look', 'face-woman-shimmer-outline', 'CompanionStudio'], ['Themes and style', 'palette-outline', 'Appearance'], ['Safety', 'shield-check-outline', 'GuardianM']].filter(([, , to]) => (routeAllowed(mode, to) && shown(to)) || to === 'CompanionStudio');
   return (
     <View style={{ flex: 1 }}>
@@ -50,7 +51,7 @@ export function MoreScreen({ navigation }: any) {
         <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
           <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <LinearGradient colors={[k.primary, k.accent]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>{String(name).slice(0, 1).toUpperCase()}</Text></LinearGradient>
-            <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', fontSize: 17, color: k.ink }}>{name}</Text><Text style={{ color: k.muted, fontSize: 12.5 }}>{signedIn ? 'Connected to your server' : 'Works offline on this phone'}</Text></View>
+            <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ fontWeight: '800', fontSize: 17, color: k.ink }}>{name}</Text><Text numberOfLines={2} style={{ color: k.muted, fontSize: 12.5 }}>{signedIn ? `Signed in as ${session.email}` : 'Works offline on this phone'}</Text></View>
             <Pressable accessibilityRole="button" accessibilityLabel="Settings and sync" onPress={() => navigation.navigate('Settings')} style={{ padding: 8 }}><MaterialCommunityIcons name="cog-outline" size={24} color={k.primary} /></Pressable>
           </Panel>
           <Pressable accessibilityRole="search" accessibilityLabel="Search everything" onPress={() => navigation.navigate('Search')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 14, marginTop: 12, padding: 13, borderRadius: 18, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>

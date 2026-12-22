@@ -27,7 +27,7 @@ export function TodayScreen({ navigation }: any) {
     <View style={{ flex: 1 }}>
       <SoftBackground>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} overScrollMode="never" bounces={false}>
-          <LandingHeader name={me.data?.displayName} unread={(nudges.data?.nudges?.length ?? 0) + (data?.inbox ?? 0) > 0} onBell={() => navigation.navigate('Notifications')} syncing={syncing} onSync={signedIn ? async () => setMsg((await syncNow()) ?? 'Up to date') : undefined} />
+          <LandingHeader name={signedIn ? me.data?.display_name : undefined} unread={(nudges.data?.nudges?.length ?? 0) + (data?.inbox ?? 0) > 0} onBell={() => navigation.navigate('Notifications')} syncing={syncing} onSync={signedIn ? async () => setMsg((await syncNow()) ?? 'Up to date') : undefined} />
           <CompanionHero />
           <DayWidget done={habitsDone} total={total} onAdd={() => setCap(true)} />
           <ShortcutRow navigation={navigation} />

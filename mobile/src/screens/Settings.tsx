@@ -42,7 +42,7 @@ export function SettingsScreen({ navigation }: any) {
         <Panel>
         <Text variant="bodySmall" style={{ marginBottom: 8 }}>The app works fully without a server. Connect one to keep this phone and the web app in step.</Text>
         {signedIn ? (<>
-          <List.Item title={session.email} style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={session.serverUrl} left={(p) => <List.Icon {...p} icon="cloud-check-outline" />} />
+          <List.Item title={`Signed in as ${session.email}`} titleNumberOfLines={2} style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={session.serverUrl} left={(p) => <List.Icon {...p} icon="cloud-check-outline" />} />
           <List.Item title="Last sync" style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={info?.last ? new Date(info.last).toLocaleString() : 'Never'} />
           <List.Item title="Waiting to upload" style={{ marginHorizontal: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent', marginVertical: 0 }}  description={String(info?.pending ?? 0)} />
           {info?.err ? <HelperText type="error" visible>{info.err}</HelperText> : null}

@@ -210,3 +210,6 @@ KI-105. Tabs with four short labels stay on one line. ModelRankTest and backend 
 
 ## 2026-12-22: parent and child accounts made optional
 ADR-043. Backend package, the age-group and opt-in part of smoke.sh, mobile type check, web build and browser run of 63 routes passed; the mobile switch looked at in a screenshot. Web switch not looked at. Not tried on a phone.
+
+## 2026-12-22: show who is signed in
+KI-106. Mobile type check, Android export, web build and browser run of 63 routes passed; Home and More looked at in screenshots. Web menu not looked at. Not tried on a phone.

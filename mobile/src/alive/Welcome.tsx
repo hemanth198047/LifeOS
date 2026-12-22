@@ -23,7 +23,7 @@ export function Welcome() {
   const o = useOnline(); const [me, setMe] = useState<any>(null);
   useEffect(() => { if (o.ready) o.get('/me').then(setMe).catch(() => {}); }, [o.ready]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null;
-  const name = me?.displayName;
+  const name = me?.display_name;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 100, elevation: 30 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${line} Tap to continue.`} onPress={close} style={{ flex: 1 }}>

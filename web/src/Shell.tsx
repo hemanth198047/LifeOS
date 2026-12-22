@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ActionIcon, AppShell, ThemeIcon, Box, Burger, Group, NavLink, ScrollArea, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
 import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconShieldCheck, IconChartDots } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
-import { api } from './api';
+import { api, auth } from './api';
 import { NotificationBell } from './components/NotificationBell';
 import { SearchSpotlight, openSearch } from './components/SearchSpotlight';
 import { QuickCapture } from './components/QuickCapture';
@@ -81,6 +81,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { workspaces, current, setCurrent } = useWorkspaces();
   const { prefs } = useExperience();
+  const user = useSyncExternalStore(auth.subscribe, () => auth.user);
   const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`/workspaces/${current!.id}/inbox`) });
   const allowed = (to: string) => navAllowed(prefs.experience_mode, to) && (to !== '/guardian' || guardianShown(prefs));
   const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
@@ -111,6 +112,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </Group>
       </AppShell.Header>
       <AppShell.Navbar p="sm">
+        {user && <AppShell.Section pb="xs">
+          <Text size="xs" c="dimmed">Signed in as</Text>
+          <Text size="sm" fw={600} truncate>{user.display_name}</Text>
+          <Text size="xs" c="dimmed" truncate title={user.email}>{user.email}</Text>
+        </AppShell.Section>}
         <AppShell.Section grow component={ScrollArea} type="auto" offsetScrollbars aria-label="Main navigation">
           {TOP.map((to) => item(to))}
           {GROUPS.map((g) => {
