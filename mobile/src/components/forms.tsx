@@ -8,15 +8,16 @@ import { OnlineStory } from './OnlineStory';
 export type Field = { key: string; label: string; type?: 'text' | 'longtext' | 'number' | 'date' | 'datetime' | 'select' | 'bool' | 'tags' | 'ref'; options?: string[]; refPath?: string; refLabel?: string; table?: boolean; required?: boolean };
 
 /** Pick one option from a list (used for selects and references). */
-export function PickField({ label, value, options, onChange, clearable = true }: { label: string; value: string | null | undefined; options: { value: string; label: string }[]; onChange: (v: string | null) => void; clearable?: boolean }) {
-  const [open, setOpen] = useState(false); const [q, setQ] = useState(''); const cur = options.find((o) => o.value === value);
+export function PickField({ label, value, options, onChange, clearable = true, onClose }: { label: string; value: string | null | undefined; options: { value: string; label: string }[]; onChange: (v: string | null) => void; clearable?: boolean; onClose?: () => void }) {
+  // With onClose the list opens at once and there is no button of its own.
+  const [own, setOpen] = useState(false); const open = onClose ? true : own; const close = () => { setOpen(false); onClose?.(); }; const [q, setQ] = useState(''); const cur = options.find((o) => o.value === value);
   return (
     <View style={{ marginVertical: 4 }}>
-      <Button mode="outlined" onPress={() => setOpen(true)} contentStyle={{ justifyContent: 'flex-start' }}>{label}: {cur?.label ?? (value ? String(value) : 'none')}</Button>
-      <Portal><Dialog visible={open} onDismiss={() => setOpen(false)} style={{ maxHeight: '80%' }}><Dialog.Title>{label}</Dialog.Title>
+      {onClose ? null : <Button mode="outlined" onPress={() => setOpen(true)} contentStyle={{ justifyContent: 'flex-start' }}>{label}: {cur?.label ?? (value ? String(value) : 'none')}</Button>}
+      <Portal><Dialog visible={open} onDismiss={close} style={{ maxHeight: '80%' }}><Dialog.Title>{label}</Dialog.Title>
         <Dialog.ScrollArea>{options.length > 8 && <Searchbar placeholder="Search" value={q} onChangeText={setQ} style={{ marginVertical: 8 }} />}
-          <ScrollView>{options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())).map((o) => <List.Item key={o.value} title={o.label} onPress={() => { onChange(o.value); setOpen(false); setQ(''); }} right={() => (o.value === value ? <List.Icon icon="check" /> : null)} />)}</ScrollView></Dialog.ScrollArea>
-        <Dialog.Actions>{clearable && value ? <Button onPress={() => { onChange(null); setOpen(false); }}>Clear</Button> : null}<Button onPress={() => setOpen(false)}>Close</Button></Dialog.Actions></Dialog></Portal>
+          <ScrollView>{options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())).map((o) => <List.Item key={o.value} title={o.label} onPress={() => { onChange(o.value); close(); setQ(''); }} right={() => (o.value === value ? <List.Icon icon="check" /> : null)} />)}</ScrollView></Dialog.ScrollArea>
+        <Dialog.Actions>{clearable && value ? <Button onPress={() => { onChange(null); close(); }}>Clear</Button> : null}<Button onPress={close}>Close</Button></Dialog.Actions></Dialog></Portal>
     </View>
   );
 }

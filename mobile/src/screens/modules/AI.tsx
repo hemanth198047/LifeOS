@@ -69,10 +69,24 @@ export function AiSettingsScreen() {
       {d && <Text variant="bodySmall">Today: {d.usage.requestsToday} requests · This month: {Number(d.usage.tokensMonth).toLocaleString()} tokens{Number(d.usage.costMonth) > 0 ? ` · about ${Number(d.usage.costMonth).toFixed(2)} (estimate)` : ''}</Text>}</View> },
     { key: 'p', label: 'Providers', render: () => <View style={{ padding: 12 }}>
       {list.length === 0 && <Text>None yet. Connect a free one in "Add".</Text>}
-      {list.map((p, i) => <Card key={p.id} style={{ marginBottom: 8 }}><Card.Title title={p.name} subtitle={`${p.tier} · ${p.hasKey ? 'key ' + p.keyHint : 'no key'} · ${p.model || '–'}`} right={() => <Switch value={p.enabled} onValueChange={(v) => patchP(p.id, { enabled: v })} />} />
+      {list.map((p, i) => <Card key={p.id} style={{ marginBottom: 8 }}><Card.Title title={p.name} subtitle={`${p.tier} · ${p.hasKey ? 'key ' + p.keyHint : 'no key'}`} right={() => <Switch value={p.enabled} onValueChange={(v) => patchP(p.id, { enabled: v })} />} />
         <Card.Content><Text style={{ color: p.cooldownUntil && new Date(p.cooldownUntil) > new Date() ? '#a16207' : p.lastError ? '#b91c1c' : p.lastOkAt ? '#0f766e' : '#666' }}>{p.cooldownUntil && new Date(p.cooldownUntil) > new Date() ? 'resting' : p.lastError ? `error: ${p.lastError}` : p.lastOkAt ? 'ok' : 'untested'}</Text>
-          {models[p.id] && <PickField label="Model" clearable={false} value={p.model} onChange={(v) => v && patchP(p.id, { model: v, autoModel: false })} options={models[p.id].map((m) => ({ value: m, label: m }))} />}</Card.Content>
-        <Card.Actions><Button compact onPress={async () => { const r = await act('POST', `/me/ai/providers/${p.id}/test`); if (r) { await act('GET', '/me/ai').catch(() => 0); } refresh(); }}>Test</Button><Button compact onPress={async () => { const r = await act('POST', `/me/ai/providers/${p.id}/auto-select`); if (r) refresh(); }}>Best model</Button><Button compact onPress={async () => { const m = await act('GET', `/me/ai/providers/${p.id}/models`); if (m) setModels({ ...models, [p.id]: m }); }}>Models</Button><IconButton icon="arrow-up" disabled={i === 0 || list[i - 1].tier !== p.tier} onPress={() => move(i, -1)} /><IconButton icon="arrow-down" disabled={i === list.length - 1 || list[i + 1].tier !== p.tier} onPress={() => move(i, 1)} /><ConfirmButton label="Remove" onConfirm={async () => { await act('DELETE', `/me/ai/providers/${p.id}`); refresh(); }} /></Card.Actions></Card>)}</View> },
+          <Text style={{ marginTop: 6 }}>Model: {p.model || 'none yet'}</Text>
+          {p.tier !== 'paid' ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}><Text style={{ flex: 1 }} variant="bodySmall">Update the model automatically</Text><Switch value={!!p.autoModel} onValueChange={async (v) => { await patchP(p.id, { autoModel: v }); if (v && await act('POST', `/me/ai/providers/${p.id}/auto-select`)) refresh(); }} accessibilityLabel={`Update ${p.name} model automatically`} /></View> : null}
+          {models[p.id] && <PickField label={`${p.name} model`} clearable={false} value={p.model} onClose={() => setModels((m: any) => ({ ...m, [p.id]: undefined }))} onChange={(v) => v && patchP(p.id, { model: v, autoModel: false })} options={models[p.id].map((m: string) => ({ value: m, label: m }))} />}</Card.Content>
+        <View style={{ paddingHorizontal: 12, paddingBottom: 12, paddingTop: 10, gap: 4 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Button mode="outlined" compact style={{ flexGrow: 1 }} onPress={async () => { const r = await act('POST', `/me/ai/providers/${p.id}/test`); if (r) { await act('GET', '/me/ai').catch(() => 0); } refresh(); }}>Test</Button>
+            <Button mode="outlined" compact style={{ flexGrow: 1 }} onPress={async () => { const r = await act('POST', `/me/ai/providers/${p.id}/auto-select`); if (r) refresh(); }}>Best model</Button>
+            <Button mode="outlined" compact style={{ flexGrow: 1 }} onPress={async () => { const m = await act('GET', `/me/ai/providers/${p.id}/models`); if (m) setModels({ ...models, [p.id]: m }); }}>Change model</Button>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <IconButton icon="arrow-up" size={20} accessibilityLabel={`Use ${p.name} earlier`} disabled={i === 0 || list[i - 1].tier !== p.tier} onPress={() => move(i, -1)} />
+            <IconButton icon="arrow-down" size={20} accessibilityLabel={`Use ${p.name} later`} disabled={i === list.length - 1 || list[i + 1].tier !== p.tier} onPress={() => move(i, 1)} />
+            <View style={{ flex: 1 }} />
+            <ConfirmButton label="Remove" onConfirm={async () => { await act('DELETE', `/me/ai/providers/${p.id}`); refresh(); }} />
+          </View>
+        </View></Card>)}</View> },
     { key: 'a', label: 'Add', render: () => <View style={{ padding: 12 }}><Text variant="bodySmall">Free tiers and limits change often; use Test. Keys are stored encrypted and never shown again.</Text>
       {(catalog.data ?? []).map((c) => <Card key={c.id} style={{ marginVertical: 6 }}><Card.Title title={c.name} subtitle={c.tier === 'paid' ? 'serious work' : c.tier} right={() => connected.has(c.id) ? <Chip compact>added</Chip> : null} /><Card.Content><Text variant="bodySmall">{c.note}</Text>
         {open === c.id ? <Connect preset={c} onDone={() => { setOpen(null); refresh(); }} /> : <Button onPress={() => setOpen(c.id)}>Set up</Button>}</Card.Content></Card>)}</View> },

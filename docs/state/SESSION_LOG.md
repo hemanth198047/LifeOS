@@ -204,3 +204,6 @@ Added the choice (KI-104), with a warning when changes have not reached the serv
 
 ## 2026-12-22: light/dark choice and theme cards (released to main)
 ADR-042. Type check, Android export and browser run of 63 routes passed; light, dark and four themes looked at in screenshots. Not tried on a phone.
+
+## 2026-12-22: AI provider cards and model updates
+KI-105. Tabs with four short labels stay on one line. ModelRankTest and backend package, mobile type check, Android export, echo test and browser run of 63 routes passed; Providers tab and model list looked at in screenshots. Model refresh not exercised against a real provider. Not tried on a phone.

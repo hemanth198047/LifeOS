@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -100,13 +101,35 @@ public class AiGateway {
         if (c != null && ((Instant) c[0]).isAfter(Instant.now().minusSeconds(600))) return (List<String>) c[1];
         try { var l = llm.models(protocol, base, key); modelCache.put(pid, new Object[]{Instant.now(), l}); return l; } catch (RuntimeException e) { return c != null ? (List<String>) c[1] : List.of(); }
     }
+    /** The model an auto provider should show: the current one while it is listed and nothing better is, otherwise the best listed. */
+    static String upgrade(String preset, String current, List<String> live) {
+        var ranked = AiSettingsController.rank(preset, live);
+        if (ranked.isEmpty()) return current;
+        return !current.isEmpty() && live.contains(current) && AiSettingsController.score(current) <= AiSettingsController.score(ranked.get(0)) ? current : ranked.get(0);
+    }
+
+    /** Keeps free and local providers on a good, still-offered model even when the app has not called them. Only lists models; no chat requests. */
+    @Scheduled(fixedDelayString = "${lifeos.ai.model-refresh-ms:21600000}", initialDelayString = "${lifeos.ai.model-refresh-initial-ms:60000}")
+    void refreshModels() {
+        for (var p : jdbc.sql("select id, preset, protocol, base_url, api_key_enc, model, tier from ai_providers where enabled and auto_model and tier <> 'paid'").query().listOfRows()) {
+            try {
+                URI base = UrlGuard.check((String) p.get("base_url"), "local".equals(p.get("tier")), allowLocal);
+                String key = p.get("api_key_enc") == null ? null : secrets.decrypt((String) p.get("api_key_enc"));
+                String cur = p.get("model") == null ? "" : p.get("model").toString().trim();
+                String next = upgrade((String) p.get("preset"), cur, liveModels((UUID) p.get("id"), (String) p.get("protocol"), base, key));
+                if (!next.equals(cur)) jdbc.sql("update ai_providers set model = ?, last_error = null where id = ? and auto_model").param(next).param(p.get("id")).update();
+            } catch (RuntimeException ignored) { /* one unreachable provider must not stop the others */ }
+        }
+    }
+
     /** Models to try for one provider, best first (at most 4). Fixed-model providers get just their model. */
     List<String> candidates(Map<String, Object> p, URI base, String key) {
         String cur = p.get("model") == null ? "" : p.get("model").toString().trim();
         if (!Boolean.TRUE.equals(p.get("auto_model"))) return cur.isEmpty() ? List.of() : List.of(cur);
         var live = liveModels((UUID) p.get("id"), (String) p.get("protocol"), base, key); var ranked = AiSettingsController.rank((String) p.get("preset"), live);
         var out = new LinkedHashSet<String>();
-        if (!cur.isEmpty() && (live.isEmpty() || live.contains(cur)) && AiSettingsController.score(cur) < 100) out.add(cur);   // the model that worked last time, unless it is a thinking model
+        if (!cur.isEmpty() && (live.isEmpty() || live.contains(cur)) && AiSettingsController.score(cur) < 100
+            && (ranked.isEmpty() || AiSettingsController.score(cur) <= AiSettingsController.score(ranked.get(0)))) out.add(cur);   // keep the last model unless a better one is listed
         for (String m : ranked) { if (out.size() >= 4) break; out.add(m); }
         if (out.isEmpty() && !cur.isEmpty()) out.add(cur);
         return List.copyOf(out);

@@ -70,11 +70,11 @@ public class AiSettingsController {
         URI uri = UrlGuard.check(base, "local".equals(tier), allowLocal); String key = b.get("apiKey") == null ? "" : b.get("apiKey").toString().trim();
         if (p.needsKey() && key.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "This provider needs an API key. Use the link to get one.");
         if (key.length() > 500) throw new ApiException(HttpStatus.BAD_REQUEST, "Key looks wrong");
-        String name = b.get("name") != null && !b.get("name").toString().isBlank() ? b.get("name").toString().trim() : p.name(); String model = b.get("model") == null ? p.model() : b.get("model").toString().trim();
+        String name = b.get("name") != null && !b.get("name").toString().isBlank() ? b.get("name").toString().trim() : p.name(); boolean handPicked = b.get("model") != null && !b.get("model").toString().isBlank(); String model = b.get("model") == null ? p.model() : b.get("model").toString().trim();
         if (model.isEmpty()) { try { model = pick(preset, llm.models(p.protocol(), uri, key.isEmpty() ? null : key)); } catch (Exception e) { model = ""; } }
         int prio = b.get("priority") != null ? Integer.parseInt(b.get("priority").toString()) : (int) (jdbc.sql("select coalesce(max(priority),0) + 10 from ai_providers where user_id = ?").param(u).query(Long.class).single().longValue());
-        UUID id = jdbc.sql("insert into ai_providers(user_id, preset, name, protocol, base_url, api_key_enc, key_hint, model, tier, priority) values (?,?,?,?,?,?,?,?,?,?) returning id")
-            .param(u).param(preset).param(name).param(p.protocol()).param(uri.toString()).param(key.isEmpty() ? null : secrets.encrypt(key)).param(key.isEmpty() ? null : "…" + key.substring(Math.max(0, key.length() - 4))).param(model).param(tier).param(prio).query(UUID.class).single();
+        UUID id = jdbc.sql("insert into ai_providers(user_id, preset, name, protocol, base_url, api_key_enc, key_hint, model, tier, priority, auto_model) values (?,?,?,?,?,?,?,?,?,?,?) returning id")
+            .param(u).param(preset).param(name).param(p.protocol()).param(uri.toString()).param(key.isEmpty() ? null : secrets.encrypt(key)).param(key.isEmpty() ? null : "…" + key.substring(Math.max(0, key.length() - 4))).param(model).param(tier).param(prio).param(!handPicked && !"paid".equals(tier)).query(UUID.class).single();
         return Map.of("id", id, "model", model);
     }
 
@@ -141,7 +141,9 @@ public class AiSettingsController {
     /** Plain chat models first. "Thinking" models (gpt-oss, qwen3, r1...) spend the answer budget on hidden reasoning and can come back empty, so they go last. */
     static final List<Pattern> PREF = List.of(Pattern.compile("llama[-_ ]?3\\.3.*70b|llama-3\\.3"), Pattern.compile("llama.*70b"), Pattern.compile("llama.*(8b|instruct)"), Pattern.compile("gemini.*flash"), Pattern.compile("mistral-(small|medium)"), Pattern.compile("llama"), Pattern.compile("."));
     static final Pattern THINKING = Pattern.compile("(gpt-oss|qwen3|qwq|deepseek-r1|-r1\\b|reasoning|thinking|(^|[-/_:.])o[134]([-_:.]|$))");
-    static int score(String model) { String x = model.toLowerCase(); int base = PREF.size(); for (int i = 0; i < PREF.size(); i++) if (PREF.get(i).matcher(x).find()) { base = i; break; } return base + (THINKING.matcher(x).find() ? 100 : 0); }
+    /** Small or single-language models: only used when nothing better is listed. */
+    static final Pattern WEAK = Pattern.compile("(allam|tiny|compound|[-_:]1b\\b|[-_:]2b\\b)");
+    static int score(String model) { String x = model.toLowerCase(); int base = PREF.size(); for (int i = 0; i < PREF.size(); i++) if (PREF.get(i).matcher(x).find()) { base = i; break; } return base + (WEAK.matcher(x).find() ? 50 : 0) + (THINKING.matcher(x).find() ? 100 : 0); }
     /** All usable chat models, best first. */
     static List<String> rank(String preset, List<String> models) {
         List<String> m = "openrouter".equals(preset) ? models.stream().filter(x -> x.endsWith(":free")).toList() : models;

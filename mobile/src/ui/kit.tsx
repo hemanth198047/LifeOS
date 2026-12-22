@@ -141,11 +141,13 @@ export function TimerRing({ progress, label, sub, size = 220 }: { progress: numb
 /** Choices that wrap onto several rows (no sideways scrolling), each with an icon and a plain label. */
 export function TabPills<T extends string>({ value, onChange, items, style }: { value: T; onChange: (v: T) => void; items: { value: T; label: string; icon?: string; badge?: string | number }[]; style?: any }) {
   const k = useTokens();
+  // A few short tabs share one line; more wrap onto extra lines.
+  const oneLine = items.length <= 4 && items.reduce((n, i) => n + i.label.length, 0) <= 30;
   return (
     <View accessibilityRole="tablist" style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginVertical: 8 }, style]}>
       {items.map((it) => { const on = it.value === value; return (
         <Pressable key={it.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(it.value)}
-          style={({ pressed }) => ({ flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: on ? k.primary : k.card, borderWidth: 1, borderColor: on ? k.primary : k.line, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+          style={({ pressed }) => ({ flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: oneLine ? 8 : 14, borderRadius: 16, backgroundColor: on ? k.primary : k.card, borderWidth: 1, borderColor: on ? k.primary : k.line, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
           {it.icon ? <MaterialCommunityIcons name={it.icon as any} size={17} color={on ? '#fff' : k.primary} /> : null}
           <Text style={{ fontWeight: '800', fontSize: 13, color: on ? '#fff' : k.ink }}>{it.label}{it.badge !== undefined ? ` (${it.badge})` : ''}</Text>
         </Pressable>); })}

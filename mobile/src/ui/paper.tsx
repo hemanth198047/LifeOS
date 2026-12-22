@@ -21,7 +21,13 @@ export function Portal({ children }: { children: React.ReactNode }) {
 }
 Portal.Host = P.Portal.Host;
 
-export { Appbar, Badge, Banner, Card, Checkbox, Divider, FAB, HelperText, IconButton, Menu, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, useTheme } from 'react-native-paper';
+export { Appbar, Badge, Banner, Checkbox, Divider, FAB, HelperText, IconButton, Menu, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, useTheme } from 'react-native-paper';
+
+/** Paper keeps card buttons on one line, which pushes them off the screen when there are several. Let them wrap. */
+function CardActionsImpl({ style, ...r }: any) { return <P.Card.Actions {...r} style={[{ flexWrap: 'wrap', rowGap: 8 }, style]} />; }
+CardActionsImpl.displayName = 'Card.Actions';
+function CardImpl(props: any) { const C: any = P.Card; return <C {...props} />; }
+export const Card = Object.assign(CardImpl, { Content: P.Card.Content, Actions: CardActionsImpl, Cover: P.Card.Cover, Title: P.Card.Title }) as unknown as typeof P.Card;
 
 const call = (x: any, a: any) => (typeof x === 'function' ? x(a) : x);
 
