@@ -172,3 +172,6 @@ A linked parent/guardian or the server admin confirms by entering their own emai
 
 ## ADR-041: Phone look D, "Vibrant Bloom" (2026-12-22)
 Owner picked design D from Canva concepts and asked for the AI companion to stay on the home screen. Plus Jakarta Sans, one colour per feature (`mobile/src/ui/colors.ts`), coloured tab bar, new Home, Tasks and More. Other screens pick up the font, colours and card shapes through the shared kit. Built on branch `claude/look-d`; web unchanged.
+
+## ADR-042: Light or dark is chosen in the app (2026-12-22)
+Phone only: Light (default, matching the approved look D), Dark, Match phone or By time, kept on the device. The ten existing colour themes now tint the page, companion card and tab bar, and are picked from preview cards under Appearance.

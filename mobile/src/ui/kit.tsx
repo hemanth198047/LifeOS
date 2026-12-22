@@ -81,7 +81,7 @@ export function PillFab({ label, icon = 'plus', onPress }: { label: string; icon
 /** Soft page background used by the redesigned screens. */
 export function Soft({ children }: { children: React.ReactNode }) {
   const k = useTokens();
-  const colors = k.flat || k.dark ? ['transparent', 'transparent'] : [k.soft(0.07), '#F8F7FC', '#F8F7FC'];
+  const colors = k.flat || k.dark ? ['transparent', 'transparent'] : [k.soft(0.09), k.soft(0.035), k.soft(0.035)];
   return <LinearGradient colors={colors as any} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
 }
 

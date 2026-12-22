@@ -8,7 +8,8 @@ import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Panel, useTokens } from '../../ui/kit';
-import { MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
+import { HERO } from '../../ui/colors';
+import { mix, MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
 
 type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => { const k = useTokens(); return <Panel style={{ gap: 10 }}><Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{title}</Text>{children}</Panel>; };
@@ -32,7 +33,7 @@ function AdultConfirm() {
 
 /** Appearance and experience: same choices as web (style, age group, theme, text size, motion, focus, safety). */
 export function AppearanceScreen() {
-  const k = useTokens(); const { prefs, save } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
+  const k = useTokens(); const { prefs, save, scheme, setScheme } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
   const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
   const set = async (patch: Partial<Prefs>) => { const e = await save(patch); if (e) setMsg(e); };
   const setSafety = async (b: Partial<Safety>) => { const r = await act<Safety>('PUT', '/me/safety', b); if (r) safety.setData(r); };
@@ -42,6 +43,29 @@ export function AppearanceScreen() {
     <OnlineScreen title="Appearance and experience">
       <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>{banner}
       <Text style={{ margin: 12 }}>Pick how Livoriyo looks and feels. Your age group does not limit what you can do; a style is just a starting point.</Text>
+      <Section title="Light or dark">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {([['light', 'Light', 'white-balance-sunny'], ['dark', 'Dark', 'weather-night'], ['system', 'Match phone', 'cellphone'], ['time', 'By time', 'clock-outline']] as const).map(([v, l, ic]) => { const on = v === 'time' ? prefs.day_night : !prefs.day_night && scheme === v; return (
+            <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={l} onPress={() => { if (v === 'time') { set({ day_night: true }); return; } setScheme(v); if (prefs.day_night) set({ day_night: false }); }}
+              style={{ width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 14, backgroundColor: on ? k.primary : k.soft(0.08) }}>
+              <MaterialCommunityIcons name={ic} size={20} color={on ? (k.dark ? '#111827' : '#fff') : k.ink} /><Text style={{ fontWeight: '700', color: on ? (k.dark ? '#111827' : '#fff') : k.ink }}>{l}</Text></Pressable>); })}
+        </View>
+        <Text style={{ color: k.muted, fontSize: 12.5 }}>"By time" is dark from 7 pm to 6 am.</Text>
+      </Section>
+      <Section title="Color theme">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {(Object.entries(THEMES) as [ThemeId, (typeof THEMES)[ThemeId]][]).map(([id, th]) => { const on = prefs.theme === id; const hero = id === 'professional' ? [...HERO] : [th.primary, th.accent]; return (
+            <Pressable key={id} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${th.label} theme. ${th.blurb}`} onPress={() => set({ theme: id })}
+              style={{ width: '30%', flexGrow: 1, borderRadius: 16, borderWidth: on ? 3 : 1, borderColor: on ? k.primary : k.line, overflow: 'hidden', backgroundColor: k.dark ? '#1B1C2B' : mix('#FFFFFF', th.primary, 0.05) }}>
+              <LinearGradient colors={hero as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 38, alignItems: 'flex-end', padding: 5 }}>{on ? <MaterialCommunityIcons name="check-circle" size={20} color="#fff" /> : null}</LinearGradient>
+              <View style={{ padding: 7, gap: 4 }}>
+                <View style={{ height: 8, width: '80%', borderRadius: 4, backgroundColor: mix(k.dark ? '#1B1C2B' : '#FFFFFF', th.primary, 0.28) }} />
+                <View style={{ height: 8, width: '55%', borderRadius: 4, backgroundColor: mix(k.dark ? '#1B1C2B' : '#FFFFFF', th.accent, 0.28) }} />
+                <Text numberOfLines={1} style={{ fontSize: 11.5, fontWeight: on ? '800' : '600', color: k.ink }}>{th.label}</Text>
+              </View></Pressable>); })}
+        </View>
+        <Text style={{ color: k.muted, fontSize: 12.5 }}>{THEMES[prefs.theme].blurb}</Text>
+      </Section>
       <Section title="Style">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {Object.entries(MODES).map(([v, m]) => { const on = prefs.experience_mode === v; return (
@@ -54,23 +78,10 @@ export function AppearanceScreen() {
         {prefs.age_group !== 'adult' && <HelperText type="info" visible>Safe mode is on for your age group. It cannot be switched off from this account.</HelperText>}
         {prefs.age_group !== 'adult' && <AdultConfirm />}
       </Section>
-      <Section title="Color theme">
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {(Object.entries(THEMES) as [ThemeId, (typeof THEMES)[ThemeId]][]).map(([id, th]) => { const on = prefs.theme === id; return (
-            <Pressable key={id} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${th.label} theme`} onPress={() => set({ theme: id })} style={{ width: 64, alignItems: 'center', gap: 4 }}>
-              <LinearGradient colors={[th.primary, th.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 3 : 0, borderColor: k.ink }}>{on ? <MaterialCommunityIcons name="check" size={22} color="#fff" /> : null}</LinearGradient>
-              <Text style={{ fontSize: 11, textAlign: 'center', fontWeight: on ? '800' : '500', color: k.ink }} numberOfLines={2}>{th.label}</Text></Pressable>); })}
-        </View>
-        <Text style={{ color: k.muted, fontSize: 12.5 }}>{THEMES[prefs.theme].blurb}</Text>
-      </Section>
       <Section title="Text and visuals">
         <Text style={{ fontWeight: '700', color: k.ink }}>Text size ({size}%)</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ fontSize: 12, color: k.muted }}>A</Text>
           <Slider style={{ flex: 1 }} minimumValue={80} maximumValue={150} step={5} value={size} onValueChange={setSize} onSlidingComplete={(v) => set({ text_scale: v })} minimumTrackTintColor={k.primary} thumbTintColor={k.primary} accessibilityLabel="Text size" /><Text style={{ fontSize: 20, color: k.muted }}>A</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <MaterialCommunityIcons name="weather-night" size={22} color={k.primary} />
-          <View style={{ flex: 1 }}><Text style={{ fontWeight: '700', color: k.ink }}>Dark mode at night</Text><Text style={{ color: k.muted, fontSize: 12 }}>Dark between 7 pm and 6 am. Off follows your phone's setting.</Text></View>
-          <Switch value={prefs.day_night} onValueChange={(v) => set({ day_night: v })} accessibilityLabel="Day and night" color={k.primary} /></View>
       </Section>
       <Section title="Motion and focus">
         <RadioButton.Group value={prefs.motion} onValueChange={(v) => set({ motion: v as Prefs['motion'] })}>
