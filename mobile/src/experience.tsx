@@ -9,7 +9,7 @@ import { familyFor, fontsOk } from './ui/text';
 export type Mode = 'child' | 'teen' | 'young_adult' | 'professional' | 'lifelong';
 export type ThemeId = 'sunrise' | 'ocean' | 'forest' | 'space' | 'adventure' | 'creative' | 'scholar' | 'calm' | 'professional' | 'minimalist';
 export type Motion = 'auto' | 'full' | 'reduced' | 'off';
-export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean };
+export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean; family_controls?: boolean; guardian_linked?: boolean; guardian_visible?: boolean };
 export const DEFAULTS: Prefs = { age_group: 'adult', experience_mode: 'professional', theme: 'professional', motion: 'auto', intensity: 2, focus_mode: false, text_scale: 100, day_night: false };
 
 // Primary colours chosen so white text on them meets WCAG AA (same Tailwind-derived hues as the web themes).
@@ -45,6 +45,8 @@ export const ROUTE_PATH: Record<string, string> = {
   LifeAreas: '/life-areas', Assistant: '/assistant', AiSettings: '/settings/ai', Automations: '/automations', Notifications: '/notifications', Data: '/settings/data', Games: '/games', Curriculum: '/curriculum', Companion: '/companion',
   Visuals: '/visuals', Appearance: '/settings/appearance', LearnerProfile: '/settings/learning-profile', Inbox: '/inbox', Goals: '/goals', People: '/people', Places: '/places',
 };
+/** Parent and child accounts: hidden for adults until switched on. Always shown to under-18 and already linked accounts. */
+export const guardianShown = (p: Prefs) => p.age_group !== 'adult' || !!p.guardian_visible;
 export function navAllowed(mode: Mode, path: string): boolean {
   if (mode === 'child') return CHILD_NAV.includes(path);
   if (mode === 'teen') return !TEEN_HIDE.includes(path);

@@ -207,3 +207,6 @@ ADR-042. Type check, Android export and browser run of 63 routes passed; light, 
 
 ## 2026-12-22: AI provider cards and model updates
 KI-105. Tabs with four short labels stay on one line. ModelRankTest and backend package, mobile type check, Android export, echo test and browser run of 63 routes passed; Providers tab and model list looked at in screenshots. Model refresh not exercised against a real provider. Not tried on a phone.
+
+## 2026-12-22: parent and child accounts made optional
+ADR-043. Backend package, the age-group and opt-in part of smoke.sh, mobile type check, web build and browser run of 63 routes passed; the mobile switch looked at in a screenshot. Web switch not looked at. Not tried on a phone.

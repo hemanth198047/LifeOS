@@ -10,7 +10,7 @@ import { today } from '../core/util';
 import { PageHeader } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
-import { routeAllowed, useExperience } from '../experience';
+import { routeAllowed, useExperience, guardianShown } from '../experience';
 import { HUE } from '../ui/colors';
 import { confirmSignOut } from '../components/signOut';
 
@@ -39,10 +39,10 @@ export const TILES: { title: string; label: string; icon: string; hue: string; i
 const isOnline = (t: string) => /online/.test(t);
 
 export function MoreScreen({ navigation }: any) {
-  const { signedIn, store, session, syncer, syncNow, refreshAuth } = useApp(); const { mode } = useExperience(); const k = useTokens(); const me = useGet<any>('/me');
+  const { signedIn, store, session, syncer, syncNow, refreshAuth } = useApp(); const { mode, prefs } = useExperience(); const shown = (to: string) => to !== 'GuardianM' || guardianShown(prefs); const k = useTokens(); const me = useGet<any>('/me');
   const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
-  const name = me.data?.displayName ?? 'Livoriyo'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to)) })).filter((g) => g.its.length);
-  const look = [['Avatar and look', 'face-woman-shimmer-outline', 'CompanionStudio'], ['Themes and style', 'palette-outline', 'Appearance'], ['Safety', 'shield-check-outline', 'GuardianM']].filter(([, , to]) => routeAllowed(mode, to) || to === 'CompanionStudio');
+  const name = me.data?.displayName ?? 'Livoriyo'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to) && shown(to)) })).filter((g) => g.its.length);
+  const look = [['Avatar and look', 'face-woman-shimmer-outline', 'CompanionStudio'], ['Themes and style', 'palette-outline', 'Appearance'], ['Safety', 'shield-check-outline', 'GuardianM']].filter(([, , to]) => (routeAllowed(mode, to) && shown(to)) || to === 'CompanionStudio');
   return (
     <View style={{ flex: 1 }}>
       <Soft>

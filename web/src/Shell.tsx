@@ -13,7 +13,7 @@ import { logout } from './api';
 import { Logo } from './components/Logo';
 import { Reveal } from './components/Motion';
 import { CompanionDock } from './components/CompanionDock';
-import { navAllowed, useExperience } from './experience';
+import { guardianShown, navAllowed, useExperience } from './experience';
 import { useWorkspaces } from './workspace';
 
 // Only implemented destinations are listed (no dead links). More arrive per docs/DEVELOPMENT_BATCHES.md.
@@ -82,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { workspaces, current, setCurrent } = useWorkspaces();
   const { prefs } = useExperience();
   const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`/workspaces/${current!.id}/inbox`) });
-  const allowed = (to: string) => navAllowed(prefs.experience_mode, to);
+  const allowed = (to: string) => navAllowed(prefs.experience_mode, to) && (to !== '/guardian' || guardianShown(prefs));
   const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('lifeos.navgroups') ?? '{}'); } catch { return {}; } });
   const setGroupOpen = (id: string, o: boolean) => setOpenGroups((m) => { const n = { ...m, [id]: o }; try { localStorage.setItem('lifeos.navgroups', JSON.stringify(n)); } catch { /* storage unavailable */ } return n; });

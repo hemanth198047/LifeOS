@@ -7,7 +7,7 @@ import { api, auth } from './api';
 export type Mode = 'child' | 'teen' | 'young_adult' | 'professional' | 'lifelong';
 export type ThemeId = 'sunrise' | 'ocean' | 'forest' | 'space' | 'adventure' | 'creative' | 'scholar' | 'calm' | 'professional' | 'minimalist';
 export type Motion = 'auto' | 'full' | 'reduced' | 'off';
-export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean };
+export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean; family_controls?: boolean; guardian_linked?: boolean; guardian_visible?: boolean };
 
 export const DEFAULTS: Prefs = { age_group: 'adult', experience_mode: 'professional', theme: 'professional', motion: 'auto', intensity: 2, focus_mode: false, text_scale: 100, day_night: false };
 
@@ -43,6 +43,8 @@ const DARKER: Record<string, Ladder> = {
 /** Navigation shown per mode (null = everything). Hidden pages stay reachable by URL; this only simplifies the menu. */
 const CHILD_NAV = ['/', '/tasks', '/habits', '/goals', '/learning', '/curriculum', '/study-plan', '/games', '/insights', '/library', '/rooms', '/guardian', '/visuals', '/focus', '/notes', '/progress', '/companion', '/assistant', '/settings/appearance', '/settings/learning-profile'];
 const TEEN_HIDE = ['/finance', '/career', '/documents', '/travel', '/family', '/people', '/automations', '/settings/data', '/templates', '/projects', '/vision'];
+/** Parent and child accounts: hidden for adults until switched on. Always shown to under-18 and already linked accounts. */
+export const guardianShown = (p: Prefs) => p.age_group !== 'adult' || !!p.guardian_visible;
 export function navAllowed(mode: Mode, path: string): boolean {
   if (mode === 'child') return CHILD_NAV.includes(path);
   if (mode === 'teen') return !TEEN_HIDE.includes(path);

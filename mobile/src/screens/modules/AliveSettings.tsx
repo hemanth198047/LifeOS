@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,7 +10,7 @@ import Slider from '@react-native-community/slider';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Panel, useTokens } from '../../ui/kit';
 import { HERO } from '../../ui/colors';
-import { mix, MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
+import { mix, MODES, THEMES, useExperience, guardianShown, type Prefs, type ThemeId } from '../../experience';
 
 type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => { const k = useTokens(); return <Panel style={{ gap: 10 }}><Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{title}</Text>{children}</Panel>; };
@@ -34,7 +35,7 @@ function AdultConfirm() {
 /** Appearance and experience: same choices as web (style, age group, theme, text size, motion, focus, safety). */
 export function AppearanceScreen() {
   const k = useTokens(); const { prefs, save, scheme, setScheme } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
-  const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
+  const nav = useNavigation<any>(); const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
   const set = async (patch: Partial<Prefs>) => { const e = await save(patch); if (e) setMsg(e); };
   const setSafety = async (b: Partial<Safety>) => { const r = await act<Safety>('PUT', '/me/safety', b); if (r) safety.setData(r); };
   const changeMode = (m: string) => { const mm = MODES[m as keyof typeof MODES]; setSize(mm.scale); set({ experience_mode: m as Prefs['experience_mode'], theme: mm.theme, text_scale: mm.scale }); };
@@ -90,6 +91,11 @@ export function AppearanceScreen() {
         <Text>Animation intensity: {['', 'Gentle', 'Normal', 'Lively'][prefs.intensity]}</Text>
         <Slider minimumTrackTintColor={k.primary} thumbTintColor={k.primary} minimumValue={1} maximumValue={3} step={1} value={prefs.intensity} onSlidingComplete={(v) => set({ intensity: v })} accessibilityLabel="Animation intensity" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={prefs.focus_mode} onValueChange={(v) => set({ focus_mode: v })} accessibilityLabel="Distraction-free mode" /><Text style={{ flex: 1 }}>Distraction-free mode: no decorative animation or celebrations.</Text></View>
+      </Section>
+      <Section title="Family accounts">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={!!prefs.guardian_visible || prefs.age_group !== 'adult'} disabled={prefs.age_group !== 'adult' || !!prefs.guardian_linked} onValueChange={(v) => set({ family_controls: v })} accessibilityLabel="Parent and child accounts (optional)" /><Text style={{ flex: 1 }}>Parent and child accounts (optional)</Text></View>
+        <Text style={{ color: k.muted, fontSize: 12.5 }}>{prefs.age_group !== 'adult' ? 'Always available for under-18 accounts.' : prefs.guardian_linked ? 'On because this account is linked to another one. Remove the link first to hide it.' : 'Link a parent and a child account to set limits and share a weekly summary. Leave this off if you do not need it.'}</Text>
+        {guardianShown(prefs) && <Button mode="outlined" onPress={() => nav.navigate('GuardianM')}>Open guardians and safety</Button>}
       </Section>
       <Section title="Safety">
         {s?.safe_mode && <Chip icon="shield-check">Safe mode on</Chip>}

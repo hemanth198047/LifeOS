@@ -1,9 +1,10 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { Alert, Button, PasswordInput, TextInput, Badge, Card, Group, Select, SimpleGrid, Slider, Stack, Switch, Text, Title, UnstyledButton, ColorSwatch, SegmentedControl, useMantineTheme, useMantineColorScheme, NumberInput } from '@mantine/core';
+import { Anchor, Alert, Button, PasswordInput, TextInput, Badge, Card, Group, Select, SimpleGrid, Slider, Stack, Switch, Text, Title, UnstyledButton, ColorSwatch, SegmentedControl, useMantineTheme, useMantineColorScheme, NumberInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../api';
-import { MODES, THEMES, useExperience, type Prefs } from '../experience';
+import { MODES, THEMES, guardianShown, useExperience, type Prefs } from '../experience';
 import { Pop } from '../components/Motion';
 
 type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
@@ -78,6 +79,12 @@ export function AppearancePage() {
         <Switch label="Distraction-free mode" description="No decorative animation, no coloured background and no celebrations. Good for deep study or work." checked={prefs.focus_mode} onChange={(e) => set({ focus_mode: e.currentTarget.checked })} />
       </Stack></Card>
 
+      <Card withBorder><Stack>
+        <Title order={4}>Family accounts</Title>
+        <Switch label="Parent and child accounts (optional)" description={prefs.age_group !== 'adult' ? 'Always available for under-18 accounts.' : prefs.guardian_linked ? 'On because this account is linked to another one. Remove the link first to hide it.' : 'Link a parent and a child account to set limits and share a weekly summary. Leave this off if you do not need it.'}
+          checked={guardianShown(prefs)} disabled={prefs.age_group !== 'adult' || !!prefs.guardian_linked} onChange={(e) => set({ family_controls: e.currentTarget.checked })} />
+        {guardianShown(prefs) && <Anchor component={Link} to="/guardian">Open guardians and safety</Anchor>}
+      </Stack></Card>
       <Card withBorder><Stack gap="sm">
         <Group justify="space-between"><Title order={4}>Safety</Title>{s?.safe_mode && <Badge color="green">Safe mode on</Badge>}</Group>
         {s && <>

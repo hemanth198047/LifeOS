@@ -441,5 +441,12 @@ curl -sf -o /dev/null -H "$(auth $PAR)" -H 'Content-Type: application/json' -X P
 [ "$(curl -sf -H "$(auth $KID)" $B_/me/safety | jq -r .minor)" = false ] || { echo "account still minor"; exit 1; }
 [ "$(curl -sf -H "$(auth $PAR)" $B_/me/guardian/overview | jq '.as_guardian.children|length')" = 0 ] || { echo "guardian link not ended"; exit 1; }
 
+# parent and child accounts are optional: hidden for an adult until switched on or linked
+shown(){ curl -sf -H "$(auth $1)" $B_/me/experience | jq -r .guardian_visible; }
+[ "$(shown $STR)" = false ] || { echo "guardian shown without opting in"; exit 1; }
+[ "$(curl -sf -H "$(auth $STR)" -H 'Content-Type: application/json' -X PUT $B_/me/experience -d '{"family_controls":true}' | jq -r .guardian_visible)" = true ] || { echo "guardian opt-in ignored"; exit 1; }
+MINOR=$(mk minor); curl -sf -o /dev/null -H "$(auth $MINOR)" -H 'Content-Type: application/json' -X PUT $B_/me/experience -d '{"age_group":"teen","family_controls":false}'
+[ "$(shown $MINOR)" = true ] || { echo "guardian hidden from a minor"; exit 1; }
+
 echo "smoke OK"
 

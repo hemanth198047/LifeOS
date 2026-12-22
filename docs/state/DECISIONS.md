@@ -175,3 +175,6 @@ Owner picked design D from Canva concepts and asked for the AI companion to stay
 
 ## ADR-042: Light or dark is chosen in the app (2026-12-22)
 Phone only: Light (default, matching the approved look D), Dark, Match phone or By time, kept on the device. The ten existing colour themes now tint the page, companion card and tab bar, and are picked from preview cards under Appearance.
+
+## ADR-043: parent and child accounts are opt-in (2026-12-22)
+The user found the guardian screens confusing. For adult accounts "Guardians and safety" is hidden until "Parent and child accounts" is switched on in Appearance and experience (`experience_prefs.family_controls`, V28). It is always shown to under-18 accounts and to any account with an active link, so it cannot be used to hide a safety relationship. Server rules and limits are unchanged; this is visibility only.

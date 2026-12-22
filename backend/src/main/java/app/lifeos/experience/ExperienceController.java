@@ -30,7 +30,10 @@ public class ExperienceController {
 
     @GetMapping("/experience") public Map<String, Object> experience(@AuthenticationPrincipal Jwt j) {
         UUID u = uid(j); jdbc.sql("insert into experience_prefs(user_id) values (?) on conflict do nothing").param(u).update();
-        var m = new LinkedHashMap<>(jdbc.sql("select age_group, experience_mode, theme, motion, intensity, focus_mode, text_scale, day_night from experience_prefs where user_id = ?").param(u).query().singleRow());
+        var m = new LinkedHashMap<>(jdbc.sql("select age_group, experience_mode, theme, motion, intensity, focus_mode, text_scale, day_night, family_controls from experience_prefs where user_id = ?").param(u).query().singleRow());
+        boolean linked = jdbc.sql("select exists(select 1 from guardian_links where (guardian_id = ? or child_id = ?) and status = 'active')").param(u).param(u).query(Boolean.class).single();
+        m.put("guardian_linked", linked);
+        m.put("guardian_visible", linked || !"adult".equals(m.get("age_group")) || Boolean.TRUE.equals(m.get("family_controls")));
         m.put("options", Map.of("modes", MODES, "themes", THEMES, "motion", MOTION, "ageGroups", AGES)); return m;
     }
 
@@ -41,9 +44,9 @@ public class ExperienceController {
         boolean wasMinor = !"adult".equals(cur.get("age_group"));
         if (wasMinor && "adult".equals(age) && !guardian(u)) throw new ApiException(HttpStatus.FORBIDDEN, "Changing the age group to adult needs a parent or the server admin to confirm it.");
         int inten = num(b, "intensity", 1, 3, ((Number) cur.get("intensity")).intValue()), scale = num(b, "text_scale", 80, 150, ((Number) cur.get("text_scale")).intValue());
-        boolean focus = bool(b, "focus_mode", (Boolean) cur.get("focus_mode")), dn = bool(b, "day_night", (Boolean) cur.get("day_night"));
-        jdbc.sql("update experience_prefs set age_group=?, experience_mode=?, theme=?, motion=?, intensity=?, focus_mode=?, text_scale=?, day_night=?, updated_at=now() where user_id=?")
-            .param(age).param(mode).param(theme).param(motion).param(inten).param(focus).param(scale).param(dn).param(u).update();
+        boolean focus = bool(b, "focus_mode", (Boolean) cur.get("focus_mode")), dn = bool(b, "day_night", (Boolean) cur.get("day_night")), family = bool(b, "family_controls", (Boolean) cur.get("family_controls"));
+        jdbc.sql("update experience_prefs set age_group=?, experience_mode=?, theme=?, motion=?, intensity=?, focus_mode=?, text_scale=?, day_night=?, family_controls=?, updated_at=now() where user_id=?")
+            .param(age).param(mode).param(theme).param(motion).param(inten).param(focus).param(scale).param(dn).param(family).param(u).update();
         if (!"adult".equals(age)) jdbc.sql("insert into safety_settings(user_id, safe_mode, allow_external_links, allow_group_study) values (?, true, false, false) on conflict (user_id) do update set safe_mode = true, allow_external_links = false, allow_group_study = false, updated_at = now()").param(u).update();
         return experience(j);
     }
@@ -91,7 +94,7 @@ public class ExperienceController {
         var m = new LinkedHashMap<>(jdbc.sql("select safe_mode, guardian_consent, allow_external_links, allow_group_study, session_nudge_minutes from safety_settings where user_id = ?").param(u).query().singleRow());
         boolean minor = !"adult".equals(jdbc.sql("select age_group from experience_prefs where user_id = ?").param(u).query(String.class).optional().orElse("adult"));
         m.put("safe_mode", minor || Boolean.TRUE.equals(m.get("safe_mode"))); m.put("locked", minor); m.put("minor", minor);
-        m.put("note", "Age is self-declared and not verified. Safe mode keeps AI to local or no-training providers and keeps companion rules strict. Real guardian accounts and consent arrive in a later batch.");
+        m.put("note", "Age is self-declared and not verified. Safe mode keeps AI to local or no-training providers and keeps companion rules strict. Parent and child accounts are optional for adults.");
         return m;
     }
 
