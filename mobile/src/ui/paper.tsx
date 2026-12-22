@@ -3,11 +3,22 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as P from 'react-native-paper';
+import { NavigationContext, NavigationRouteContext } from '@react-navigation/native';
 import { useTokens } from './kit';
 import { useKeyboardPad } from './keyboard';
 import { echoProp, echoStart, echoType } from '../core/echo';
 
-export { Appbar, Badge, Banner, Card, Checkbox, Divider, FAB, HelperText, IconButton, Menu, Portal, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, Text, useTheme } from 'react-native-paper';
+/**
+ * Pop-ups are drawn outside the navigator, where screens' hooks (useGet, useNavigation) throw and close the app.
+ * This Portal carries the current screen's navigation into them. Always use it instead of Paper's Portal.
+ */
+export function Portal({ children }: { children: React.ReactNode }) {
+  const nav = React.useContext(NavigationContext); const route = React.useContext(NavigationRouteContext);
+  return <P.Portal><NavigationContext.Provider value={nav}><NavigationRouteContext.Provider value={route}>{children}</NavigationRouteContext.Provider></NavigationContext.Provider></P.Portal>;
+}
+Portal.Host = P.Portal.Host;
+
+export { Appbar, Badge, Banner, Card, Checkbox, Divider, FAB, HelperText, IconButton, Menu, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, Text, useTheme } from 'react-native-paper';
 
 const call = (x: any, a: any) => (typeof x === 'function' ? x(a) : x);
 

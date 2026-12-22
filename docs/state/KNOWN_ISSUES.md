@@ -126,3 +126,6 @@ With one provider and one model available, a used-up free limit still ends in th
 
 ## KI-100: Stage 1 phone screens not run on a device
 Checked with type-check, Android bundle export, unit tests for day-path and attention logic, and browser-rendered screenshots with stand-in data. The bottom bar (raised +), font loading, voice auto-start from the mic button and the hidden tabs in child mode have not been seen running. Capture still saves one item at a time (Stage 2). The web app keeps the old look.
+
+## KI-101: App closed on start and when adding items with a picker (fixed 2026-12-22)
+`useGet` needs a navigator. The welcome screen (outside it) and pop-up forms (drawn by Paper's Portal, also outside it) used it, so the app closed on start after the first over-the-air update, and on "Add" for forms with a picker. Fixed: the welcome screen loads without it, and `Portal` in `ui/paper.tsx` passes navigation into pop-ups (import Portal from there, never from react-native-paper). Checked by running the whole app in a browser against a local server (every screen; add/new pop-ups). Not yet confirmed on a phone. The earlier screen-by-screen harness stubbed navigation and could not catch this.
