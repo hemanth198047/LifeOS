@@ -1,6 +1,14 @@
 import React from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
+import { useFonts } from 'expo-font';
+import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
+import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
+import { FONT, setFontsReady } from './src/ui/text';
+import { HUE } from './src/ui/colors';
 import { ExperienceProvider } from './src/experience';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { NavigationContainer, DarkTheme as NavDark, DefaultTheme as NavLight, useNavigationContainerRef } from '@react-navigation/native';
@@ -51,15 +59,19 @@ import { JournalScreen, WellbeingScreen, AnalyticsScreen, ProgressScreen, Templa
 import { ProjectsScreen, VisionScreen, PlannerScreen } from './src/screens/modules/Plan';
 
 const Tab = createBottomTabNavigator(); const Stack = createNativeStackNavigator();
-const icons: Record<string, string> = { Today: 'calendar-today', Tasks: 'check-circle-outline', Notes: 'note-text-outline', Habits: 'repeat', More: 'dots-horizontal' };
+const icons: Record<string, string> = { Today: 'home-variant', Tasks: 'check-circle', Notes: 'note-text', Habits: 'repeat', More: 'view-grid' };
 
 /** Solid colour behind each page. Pages must not be see-through, or two of them show at once while changing screens. */
-const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mix('#12131C', t.colors.primary, 0.08) : mix('#FFFFFF', t.colors.primary, 0.055));
+const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mix('#12131C', t.colors.primary, 0.08) : mix('#F9F8FD', t.colors.primary, 0.02));
 
+const TAB_HUE: Record<string, string> = { Tasks: HUE.tasks, Notes: HUE.notes, Habits: HUE.habits };
 function Tabs() {
   const theme: any = useTheme();
   return (
-    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, freezeOnBlur: true, tabBarHideOnKeyboard: true, sceneStyle: { backgroundColor: pageColor(theme) }, tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : 'rgba(255,255,255,0.97)', borderTopWidth: 1, borderTopColor: theme.dark ? 'rgba(255,255,255,0.08)' : '#ECE8FA', elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
+    <Tab.Navigator screenOptions={({ route }) => { const hue = TAB_HUE[route.name] ?? theme.colors.primary; return ({ headerShown: false, freezeOnBlur: true, tabBarHideOnKeyboard: true, sceneStyle: { backgroundColor: pageColor(theme) },
+      tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : '#FFFFFF', borderTopWidth: 0, elevation: 16, shadowColor: '#2A2160', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, height: 68, paddingTop: 6 },
+      tabBarActiveTintColor: hue, tabBarInactiveTintColor: theme.dark ? '#A9ADC4' : '#7A7793', tabBarLabelStyle: { fontFamily: FONT.bold, fontSize: 11 },
+      tabBarIcon: ({ color, focused }) => <View style={{ width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? `${hue}22` : 'transparent' }}><MaterialCommunityIcons name={icons[route.name] as any} color={color} size={22} /></View> }); }}>
       <Tab.Screen name="Today" component={TodayScreen} /><Tab.Screen name="Tasks" component={TasksScreen} /><Tab.Screen name="Notes" component={NotesScreen} /><Tab.Screen name="Habits" component={HabitsScreen} /><Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
@@ -67,6 +79,9 @@ function Tabs() {
 
 export default function App() {
   const spinner = <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
+  const [loaded, failed] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
+  if (!loaded && !failed) return spinner;
+  setFontsReady(loaded);
   return (
     <SafeAreaProvider>
       <KeyboardProvider><AppProvider fallback={spinner}><ExperienceProvider><Themed /></ExperienceProvider></AppProvider></KeyboardProvider>

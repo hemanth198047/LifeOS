@@ -9,17 +9,18 @@ import type { Row } from '../core/types';
 import { addDays, today } from '../core/util';
 import { DateField, Empty, TimeField, pri } from '../components/ui';
 import { StorySection } from '../components/Story';
+import { HUE, PRIORITY_HUE } from '../ui/colors';
 
 export async function toggleTask(store: any, t: Row) { await store.update('tasks', t.id, t.status === 'done' ? { status: 'todo', completed_at: null } : { status: 'done', completed_at: new Date().toISOString() }); }
 
-const PRI_COLOR = ['transparent', '#94a3b8', '#f59e0b', '#f97316', '#ef4444'];
+const TAB_COLOR: Record<string, string> = { open: HUE.tasks, today: HUE.calendar, upcoming: HUE.study, done: HUE.habits };
 const niceDate = (d: string) => (d === today() ? 'Today' : d === addDays(today(), 1) ? 'Tomorrow' : d < today() ? `Overdue · ${d}` : d);
 
 export function TaskRow({ t, onOpen }: { t: Row; onOpen: () => void }) {
   const { store } = useApp(); const k = useTokens(); const done = t.status === 'done'; const late = t.due_date && t.due_date < today() && !done;
-  const meta = [t.due_date ? niceDate(t.due_date) + (t.due_time ? ' · ' + String(t.due_time).slice(0, 5) : '') : null, t.priority > 1 ? pri[t.priority] : null].filter(Boolean).join('  ·  ');
+  const meta = t.due_date ? niceDate(t.due_date) + (t.due_time ? ' · ' + String(t.due_time).slice(0, 5) : '') : ''; const hue = PRIORITY_HUE[t.priority ?? 0];
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${t.title}${meta ? ', ' + meta : ''}`} onPress={onOpen}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${t.title}${meta ? ', ' + meta : ''}${t.priority > 0 ? `, ${pri[t.priority]} priority` : ''}`} onPress={onOpen}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 10, padding: 14, borderRadius: 20, backgroundColor: k.card, borderWidth: 1, borderColor: late ? '#fecaca' : k.line, shadowColor: k.primary, shadowOpacity: k.dark ? 0 : 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={`Mark ${t.title} ${done ? 'not done' : 'done'}`} hitSlop={10} onPress={() => toggleTask(store, t)}
         style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: done ? k.primary : k.dark ? '#5b6078' : '#c4c9d8', backgroundColor: done ? k.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
@@ -29,7 +30,8 @@ export function TaskRow({ t, onOpen }: { t: Row; onOpen: () => void }) {
         <Text style={{ fontWeight: '700', fontSize: 15.5, color: k.ink, textDecorationLine: done ? 'line-through' : 'none', opacity: done ? 0.55 : 1 }}>{t.title}</Text>
         {meta ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><MaterialCommunityIcons name="calendar-outline" size={13} color={late ? '#ef4444' : k.muted} /><Text style={{ fontSize: 12, color: late ? '#ef4444' : k.muted }}>{meta}</Text></View> : null}
       </View>
-      {t.priority > 0 ? <View accessibilityLabel={`${pri[t.priority]} priority`} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PRI_COLOR[t.priority] }} /> : null}
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 12, bottom: 12, width: 5, borderTopRightRadius: 4, borderBottomRightRadius: 4, backgroundColor: hue }} />
+      {t.priority > 0 ? <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 9, backgroundColor: k.tint(hue, 0.14) }}><Text style={{ fontSize: 11, fontWeight: '700', color: k.ink }}>{pri[t.priority]}</Text></View> : null}
     </Pressable>
   );
 }
@@ -56,15 +58,15 @@ export function TasksScreen({ navigation }: any) {
     <View style={{ flex: 1 }}>
       <Soft>
         <ScreenHeader title="Tasks" badge={dueTotal ? `${stats?.doneToday ?? 0} of ${dueTotal} done` : undefined} />
-        <View style={{ marginHorizontal: 14, marginTop: 6, flexDirection: 'row', backgroundColor: k.dark ? k.card : 'rgba(255,255,255,0.7)', borderRadius: 18, padding: 4, borderWidth: 1, borderColor: k.line }} accessibilityRole="tablist">
-          {tabs.map(([v, l, n]) => <Pressable key={v} accessibilityRole="tab" accessibilityState={{ selected: filter === v }} onPress={() => setFilter(v)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 14, backgroundColor: filter === v ? k.primary : 'transparent' }}>
-            <Text style={{ fontWeight: '800', fontSize: 13, color: filter === v ? '#fff' : k.muted }}>{l}{n !== undefined ? ` (${n})` : ''}</Text></Pressable>)}
+        <View style={{ marginHorizontal: 14, marginTop: 6, flexDirection: 'row', backgroundColor: k.card, borderRadius: 18, padding: 4, borderWidth: 1, borderColor: k.line }} accessibilityRole="tablist">
+          {tabs.map(([v, l, n]) => <Pressable key={v} accessibilityRole="tab" accessibilityState={{ selected: filter === v }} onPress={() => setFilter(v)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 14, backgroundColor: filter === v ? TAB_COLOR[v] : 'transparent' }}>
+            <Text style={{ fontWeight: '700', fontSize: 13, color: filter === v ? '#fff' : k.ink }}>{l}</Text>{n !== undefined ? <Text style={{ fontWeight: '800', fontSize: 15, color: filter === v ? '#fff' : TAB_COLOR[v] }}>{n}</Text> : null}</Pressable>)}
         </View>
         <View style={{ marginHorizontal: 14, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: k.card, borderRadius: 18, borderWidth: 1, borderColor: k.line, paddingHorizontal: 12 }}>
           <MaterialCommunityIcons name="magnify" size={20} color={k.muted} /><RNInput accessibilityLabel="Search tasks" placeholder="Search tasks…" placeholderTextColor={k.muted} value={q} onChangeText={setQ} style={{ flex: 1, paddingVertical: 11, color: k.ink }} />
         </View>
         <FlatList data={shown} keyExtractor={(t) => t.id} renderItem={({ item }) => <TaskRow t={item} onOpen={() => navigation.navigate('TaskEdit', { id: item.id })} />}
-          ListEmptyComponent={<EmptyState emoji="🎉" title={filter === 'done' ? 'Nothing finished yet' : "You're all caught up!"} text={filter === 'done' ? 'Finished tasks will appear here.' : 'Nothing here right now. Enjoy it, or add something small.'} actionLabel={filter === 'done' ? undefined : 'Create task'} onAction={() => navigation.navigate('TaskEdit', {})} />}
+          ListEmptyComponent={<EmptyState icon="check-circle-outline" title={filter === 'done' ? 'Nothing finished yet' : "You're all caught up!"} text={filter === 'done' ? 'Finished tasks will appear here.' : 'Nothing here right now. Enjoy it, or add something small.'} actionLabel={filter === 'done' ? undefined : 'Create task'} onAction={() => navigation.navigate('TaskEdit', {})} />}
           ListFooterComponent={filter === 'open' && !q && (stats?.open ?? 0) < 3 ? <View style={{ marginTop: 8 }}><SectionTitle>Quick add (tap to add for today)</SectionTitle>
             {SUGGEST.map(([e, t]) => <Pressable key={t} accessibilityRole="button" accessibilityLabel={`Add task ${t}`} onPress={() => add(t)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 8, padding: 12, borderRadius: 18, backgroundColor: k.soft(0.08), borderWidth: 1, borderColor: k.line }}>
               <Text style={{ fontSize: 22 }}>{e}</Text><Text style={{ flex: 1, color: k.ink, fontWeight: '600' }}>{t}</Text><MaterialCommunityIcons name="plus-circle-outline" size={22} color={k.primary} /></Pressable>)}</View> : undefined}

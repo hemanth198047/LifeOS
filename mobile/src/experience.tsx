@@ -3,6 +3,7 @@ import { AccessibilityInfo, useColorScheme } from 'react-native';
 import { MD3DarkTheme, MD3LightTheme, PaperProvider, configureFonts } from 'react-native-paper';
 import { useApp } from './app';
 import { secrets } from './platform/secrets';
+import { familyFor, fontsOk } from './ui/text';
 
 /** ALIVE on mobile: same age-adaptive experience as web (server-stored, cached on device so it applies before sign-in finishes). */
 export type Mode = 'child' | 'teen' | 'young_adult' | 'professional' | 'lifelong';
@@ -23,7 +24,7 @@ export const THEMES: Record<ThemeId, { label: string; primary: string; darkPrima
   creative: { label: 'Creative Studio', primary: '#BE185D', darkPrimary: '#F9A8D4', accent: '#9333EA', blurb: 'Expressive and bright' },
   scholar: { label: 'Scholar', primary: '#1D4ED8', darkPrimary: '#93C5FD', accent: '#4F46E5', blurb: 'Focused and studious' },
   calm: { label: 'Calm', primary: '#0F766E', darkPrimary: '#5EEAD4', accent: '#0891B2', blurb: 'Quiet and soft' },
-  professional: { label: 'Professional', primary: '#4F46E5', darkPrimary: '#A5B4FC', accent: '#7C3AED', blurb: 'The classic Livoriyo look' },
+  professional: { label: 'Bloom', primary: '#6D4AE0', darkPrimary: '#B7A6FF', accent: '#D6456A', blurb: 'The colourful Livoriyo look' },
   minimalist: { label: 'Minimalist', primary: '#374151', darkPrimary: '#D1D5DB', accent: '#6B7280', blurb: 'Plain and distraction-free' },
 };
 export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId; scale: number }> = {
@@ -78,7 +79,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const dark = prefs.day_night ? (hour >= 19 || hour < 6) : sys === 'dark';
   const theme = useMemo(() => {
     const base = dark ? MD3DarkTheme : MD3LightTheme; const t = THEMES[prefs.theme]; const s = prefs.text_scale / 100;
-    const fonts = configureFonts({ config: Object.fromEntries(Object.entries(base.fonts).map(([k, f]: any) => [k, { ...f, fontSize: f.fontSize ? Math.round(f.fontSize * s) : f.fontSize, lineHeight: f.lineHeight ? Math.round(f.lineHeight * s) : f.lineHeight }])) as any });
+    const fonts = configureFonts({ config: Object.fromEntries(Object.entries(base.fonts).map(([k, f]: any) => [k, { ...f, ...(fontsOk() ? { fontFamily: familyFor(f.fontWeight), fontWeight: 'normal' } : null), fontSize: f.fontSize ? Math.round(f.fontSize * s) : f.fontSize, lineHeight: f.lineHeight ? Math.round(f.lineHeight * s) : f.lineHeight }])) as any });
     const primary = dark ? t.darkPrimary : t.primary;
     const flat = prefs.theme === 'minimalist' || prefs.focus_mode; const W = dark ? '#1B1C2B' : '#FFFFFF'; const tint = (k: number) => mix(W, primary, flat ? k / 3 : k);
     const elevation = { level0: 'transparent', level1: dark ? '#222338' : '#FFFFFF', level2: tint(dark ? 0.2 : 0.14), level3: tint(dark ? 0.26 : 0.2), level4: tint(dark ? 0.3 : 0.24), level5: tint(dark ? 0.34 : 0.28) };
