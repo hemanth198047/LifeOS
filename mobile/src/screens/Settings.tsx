@@ -27,7 +27,7 @@ export function SettingsScreen({ navigation }: any) {
       refreshAuth(); const m = await syncNow(); if (m) setErr(m);
     } catch (e: any) { setErr(e?.message ?? 'Failed'); } finally { setBusy(false); }
   };
-  const signOut = () => confirmSignOut({ session, store, refreshAuth }, navigation);
+  const signOut = () => confirmSignOut({ session, store, syncer, syncNow, refreshAuth }, navigation);
   const toggleRem = async (on: boolean) => { if (on && !(await ensurePermission())) { setErr('Notification permission was not granted'); return; } await store.kvSet('reminders', on ? '1' : '0'); await rescheduleReminders(store); };
 
   return (

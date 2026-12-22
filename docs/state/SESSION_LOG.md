@@ -198,3 +198,6 @@ See ADR-039.
 
 ## 2026-12-22: tab bar overlap and Sign out
 Fixed KI-103; added Sign out / Sign in on More (also still in Settings). Type check, Android export and browser run of 63 routes passed.
+
+## 2026-12-22: "Remove data" on sign-out
+Added the choice (KI-104), with a warning when changes have not reached the server. Type check, Android export, wipe test, sync test and browser run passed. The dialog itself has not been tried on a phone.

@@ -13,6 +13,9 @@ export class Syncer {
   running = false;
   constructor(private store: Store, private api: Api) {}
 
+  /** True while a sync is in progress. */
+  get busy() { return this.running; }
+
   async run(): Promise<SyncResult> {
     const res: SyncResult = { pushed: 0, pulled: 0, conflicts: 0, rejected: 0 };
     const ws = await this.store.workspaceId(); if (ws === 'local') return { ...res, skipped: 'not signed in' };

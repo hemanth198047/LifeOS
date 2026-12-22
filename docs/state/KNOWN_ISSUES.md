@@ -133,4 +133,4 @@ Checked with type-check, Android bundle export, unit tests for day-path and atte
 - KI-102 (open, by design for now): age is self-declared. New accounts start as adult, and someone could create a second "adult" account, link it as guardian and use it to confirm. ADR-040 stops a change from the child account alone, not a determined child.
 
 - KI-103 (fixed 2026-12-22, not yet confirmed on a phone): look D gave the tab bar a fixed height, so Android's navigation buttons covered it. Height now includes the bottom inset.
-- KI-104 (open): phone sign-out keeps data on the device, and the next account to sign in on that phone uploads it into its own workspace.
+- KI-104 (fixed 2026-12-22, not tried on a phone): plain sign-out keeps data, which the next account to sign in would upload. Sign out now also offers "Remove data", which wipes the phone and keeps only the server address.

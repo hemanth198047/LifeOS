@@ -117,6 +117,14 @@ export class Store {
     });
     this.notify();
   }
+  /** Removes everything about the person from this phone, before someone else uses it. Only the server address stays. */
+  async wipe() {
+    await this.db.transaction(async () => {
+      for (const t of ['records', 'outbox', 'sync_log']) await this.db.run(`delete from ${t}`);
+      await this.db.run("delete from kv where k <> 'server_url'");
+    });
+    this.notify();
+  }
 }
 
 /** Sync-private fields never stored as record data. */

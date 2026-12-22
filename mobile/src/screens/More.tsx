@@ -39,7 +39,7 @@ export const TILES: { title: string; label: string; icon: string; hue: string; i
 const isOnline = (t: string) => /online/.test(t);
 
 export function MoreScreen({ navigation }: any) {
-  const { signedIn, store, session, refreshAuth } = useApp(); const { mode } = useExperience(); const k = useTokens(); const me = useGet<any>('/me');
+  const { signedIn, store, session, syncer, syncNow, refreshAuth } = useApp(); const { mode } = useExperience(); const k = useTokens(); const me = useGet<any>('/me');
   const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
   const name = me.data?.displayName ?? 'Livoriyo'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to)) })).filter((g) => g.its.length);
   const look = [['Avatar and look', 'face-woman-shimmer-outline', 'CompanionStudio'], ['Themes and style', 'palette-outline', 'Appearance'], ['Safety', 'shield-check-outline', 'GuardianM']].filter(([, , to]) => routeAllowed(mode, to) || to === 'CompanionStudio');
@@ -71,7 +71,7 @@ export function MoreScreen({ navigation }: any) {
                 <MaterialCommunityIcons name={ic as any} size={24} color="#fff" /><Text style={{ color: '#fff', fontWeight: '700', fontSize: 11.5, textAlign: 'center' }}>{l}</Text></Pressable>)}
             </View>
           </LinearGradient>
-          <Pressable accessibilityRole="button" accessibilityLabel={signedIn ? 'Sign out' : 'Sign in'} onPress={() => (signedIn ? confirmSignOut({ session, store, refreshAuth }, navigation) : navigation.navigate('Settings'))}
+          <Pressable accessibilityRole="button" accessibilityLabel={signedIn ? 'Sign out' : 'Sign in'} onPress={() => (signedIn ? confirmSignOut({ session, store, syncer, syncNow, refreshAuth }, navigation) : navigation.navigate('Settings'))}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 14, marginTop: 12, paddingVertical: 13, borderRadius: 18, borderWidth: 1, borderColor: k.line, backgroundColor: k.card, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
             <MaterialCommunityIcons name={signedIn ? 'logout' : 'login'} size={20} color={signedIn ? HUE.goals : k.primary} /><Text style={{ fontWeight: '700', color: k.ink }}>{signedIn ? 'Sign out' : 'Sign in'}</Text>
           </Pressable>
