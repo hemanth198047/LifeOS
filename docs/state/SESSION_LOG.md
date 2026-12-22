@@ -191,3 +191,7 @@ See ADR-039.
 ## 2026-12-22: age-group confirmation (branch claude/age-confirm, not merged)
 - Backend endpoint + web and phone forms (ADR-040). Smoke script now covers it; those checks passed against a local backend. Web and mobile type checks clean. Screens not tried in a browser or on a phone.
 - UI redesign: three style directions generated in Canva; no app code changed until the owner approves one.
+
+## 2026-12-22: age confirmation released, phone look D built
+- `claude/age-confirm` merged (7702434); CI, deploy and phone update succeeded.
+- Look D (ADR-041) on `claude/look-d`, not merged. Type check, Android export, mobile tests and a browser run of 63 routes passed. Not seen on a real phone.

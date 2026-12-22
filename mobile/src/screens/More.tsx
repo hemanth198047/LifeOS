@@ -1,4 +1,3 @@
-import { Icon3D, GROUP_ICON } from '../ui/icons3d';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,6 +11,13 @@ import { PageHeader } from '../ui/kit';
 import { useApp, useLive } from '../app';
 import { col } from '../core/store';
 import { routeAllowed, useExperience } from '../experience';
+import { HUE } from '../ui/colors';
+
+/** The places people open most, as coloured tiles at the top of More. */
+const FAVOURITES: [string, string, string, string][] = [
+  ['Calendar', 'calendar-month', 'Calendar', HUE.calendar], ['Goals', 'flag-checkered', 'Goals', HUE.goals], ['Finance', 'wallet', 'Finance', HUE.finance], ['Documents', 'file-document', 'Documents', HUE.documents],
+  ['Family', 'home-heart', 'Family', HUE.family], ['Study', 'book-open-variant', 'StudyToday', HUE.study], ['Journal', 'notebook', 'Journal', HUE.journal], ['Health', 'heart-pulse', 'Wellbeing', HUE.health],
+];
 
 export const GROUPS: { title: string; items: [string, string, string, string?][] }[] = [
   { title: 'Plan', items: [['Goal plan builder', 'map-marker-path', 'PlanWizard', 'Answer a few questions, get a timetable'], ['Calendar', 'calendar-month-outline', 'Calendar', 'Day, week, month, agenda, ICS'], ['Planner', 'calendar-clock', 'Planner', 'Plan my day, rollover, close day'], ['Projects', 'folder-outline', 'Projects'], ['Vision', 'telescope', 'Vision'], ['Routines', 'format-list-checks', 'Routines'], ['Reviews', 'clipboard-check-outline', 'Reviews']] },
@@ -34,14 +40,12 @@ const isOnline = (t: string) => /online/.test(t);
 export function MoreScreen({ navigation }: any) {
   const { signedIn, store } = useApp(); const { mode } = useExperience(); const k = useTokens(); const me = useGet<any>('/me');
   const inbox = useLive((s) => s.count('inbox_items', `${col('status')} = 'pending'`)) ?? 0;
-  const st = useLive(async (s) => { const habits = await s.list('habits', { where: `${col('archived_at')} is null` }); const logs = await s.list('habit_logs', { where: `${col('log_date')} = ?`, params: [today()] });
-    return { habits: habits.length, done: new Set(logs.map((l) => l.habit_id)).size, pending: await s.count('tasks', `${col('status')} in ('todo','in_progress','waiting')`) }; });
   const name = me.data?.displayName ?? 'Livoriyo'; const tiles = TILES.map((g) => ({ ...g, its: g.items.filter(([, , to]) => routeAllowed(mode, to)) })).filter((g) => g.its.length);
   const look = [['Avatar and look', 'face-woman-shimmer-outline', 'CompanionStudio'], ['Themes and style', 'palette-outline', 'Appearance'], ['Safety', 'shield-check-outline', 'GuardianM']].filter(([, , to]) => routeAllowed(mode, to) || to === 'CompanionStudio');
   return (
     <View style={{ flex: 1 }}>
       <Soft>
-        <ScreenHeader title="More & Explore" />
+        <ScreenHeader title="More" />
         <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
           <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <LinearGradient colors={[k.primary, k.accent]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>{String(name).slice(0, 1).toUpperCase()}</Text></LinearGradient>
@@ -50,25 +54,29 @@ export function MoreScreen({ navigation }: any) {
           </Panel>
           <Pressable accessibilityRole="search" accessibilityLabel="Search everything" onPress={() => navigation.navigate('Search')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 14, marginTop: 12, padding: 13, borderRadius: 18, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>
             <MaterialCommunityIcons name="magnify" size={20} color={k.muted} /><Text style={{ color: k.muted }}>Search everything…</Text></Pressable>
-          <LinearGradient colors={[k.primary, k.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: 14, marginTop: 14, borderRadius: 24, padding: 14, shadowColor: k.primary, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 }}>
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>✨ AI Companion & Appearance</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginHorizontal: 14, marginTop: 14 }}>
+            {FAVOURITES.filter(([, , to]) => routeAllowed(mode, to)).map(([label, icon, to, hue]) => (
+              <Pressable key={to} accessibilityRole="button" accessibilityLabel={label} onPress={() => navigation.navigate(to)}
+                style={({ pressed }) => ({ width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, backgroundColor: k.tint(hue, 0.11), transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+                <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: hue, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={icon as any} size={22} color="#fff" /></View>
+                <Text numberOfLines={1} style={{ flex: 1, fontWeight: '700', fontSize: 14, color: k.ink }}>{label}</Text>
+              </Pressable>))}
+          </View>
+          <LinearGradient colors={k.hero as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: 14, marginTop: 14, borderRadius: 24, padding: 14, shadowColor: k.primary, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 }}>
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>AI Companion & Appearance</Text>
             <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 12.5, marginTop: 2 }}>Choose who talks with you, how they look and sound, and how the app looks.</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               {look.map(([l, ic, to]) => <Pressable key={to} accessibilityRole="button" accessibilityLabel={l} onPress={() => navigation.navigate(to)} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: 16, backgroundColor: pressed ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.22)' })}>
                 <MaterialCommunityIcons name={ic as any} size={24} color="#fff" /><Text style={{ color: '#fff', fontWeight: '700', fontSize: 11.5, textAlign: 'center' }}>{l}</Text></Pressable>)}
             </View>
           </LinearGradient>
-          <SectionTitle>Explore</SectionTitle>
+          <SectionTitle>All areas</SectionTitle>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginHorizontal: 14, marginTop: 8 }}>
             {tiles.map((g) => <Pressable key={g.title} accessibilityRole="button" accessibilityLabel={`${g.label}, ${g.its.length} items`} onPress={() => navigation.navigate('MoreGroup', { title: g.title })}
               style={({ pressed }) => ({ width: '48.2%', flexGrow: 1, padding: 14, borderRadius: 22, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, gap: 8, shadowColor: g.hue, shadowOpacity: k.dark ? 0 : 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 2, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-              <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: k.tint(g.hue, 0.18), alignItems: 'center', justifyContent: 'center' }}><Icon3D name={GROUP_ICON[g.title] ?? 'idea'} size={36} /></View>
+              <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: k.tint(g.hue, 0.18), alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={g.icon as any} size={26} color={g.hue} /></View>
               <View><Text style={{ fontWeight: '800', fontSize: 15, color: k.ink }}>{g.label}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{g.its.length} items{isOnline(g.title) ? ' · online' : ''}{g.title === 'Everyday' && inbox ? ` · ${inbox} to sort` : ''}</Text></View></Pressable>)}
           </View>
-          {st ? <View style={{ flexDirection: 'row', gap: 10, marginHorizontal: 14, marginTop: 14 }}>
-            {[['🔥', `${st.done}/${st.habits}`, 'Habits today'], ['✅', String(st.pending), 'Open tasks']].map(([e, v, l]) => <View key={l} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 20, backgroundColor: k.soft(0.1), borderWidth: 1, borderColor: k.line }}>
-              <Text style={{ fontSize: 26 }}>{e}</Text><View><Text style={{ fontWeight: '800', fontSize: 18, color: k.ink }}>{v}</Text><Text style={{ color: k.muted, fontSize: 12 }}>{l}</Text></View></View>)}
-          </View> : null}
           {routeAllowed(mode, 'ServerInbox') ? <Pressable accessibilityRole="button" onPress={() => navigation.navigate('ServerInbox')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 14, marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: k.card, borderWidth: 1, borderColor: k.line }}>
             <MaterialCommunityIcons name="inbox-arrow-down" size={24} color={k.primary} /><View style={{ flex: 1 }}><Text style={{ fontWeight: '700', color: k.ink }}>Server inbox</Text><Text style={{ color: k.muted, fontSize: 12 }}>Items captured on web or other devices</Text></View><MaterialCommunityIcons name="chevron-right" size={22} color={k.muted} /></Pressable> : null}
         </ScrollView>

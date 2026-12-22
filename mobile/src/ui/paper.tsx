@@ -7,6 +7,9 @@ import { NavigationContext, NavigationRouteContext } from '@react-navigation/nat
 import { useTokens } from './kit';
 import { useKeyboardPad } from './keyboard';
 import { echoProp, echoStart, echoType } from '../core/echo';
+import { FONT, Text } from './text';
+
+export { Text };
 
 /**
  * Pop-ups are drawn outside the navigator, where screens' hooks (useGet, useNavigation) throw and close the app.
@@ -18,7 +21,7 @@ export function Portal({ children }: { children: React.ReactNode }) {
 }
 Portal.Host = P.Portal.Host;
 
-export { Appbar, Badge, Banner, Card, Checkbox, Divider, FAB, HelperText, IconButton, Menu, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, Text, useTheme } from 'react-native-paper';
+export { Appbar, Badge, Banner, Card, Checkbox, Divider, FAB, HelperText, IconButton, Menu, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, useTheme } from 'react-native-paper';
 
 const call = (x: any, a: any) => (typeof x === 'function' ? x(a) : x);
 
@@ -30,15 +33,15 @@ function Item(props: any) {
   const body = (<>
     {iconTile ? <View style={{ marginRight: 12 }}>{iconTile}</View> : null}
     <View style={{ flex: 1 }}>
-      {typeof t === 'string' ? <P.Text numberOfLines={titleNumberOfLines} style={[{ fontWeight: '700', fontSize: 15, color: k.ink }, titleStyle]}>{t}</P.Text> : t}
-      {d ? typeof d === 'string' ? <P.Text numberOfLines={descriptionNumberOfLines} style={[{ fontSize: 12.5, color: k.muted, marginTop: 1 }, descriptionStyle]}>{d}</P.Text> : d : null}
+      {typeof t === 'string' ? <Text numberOfLines={titleNumberOfLines} style={[{ fontWeight: '700', fontSize: 15, color: k.ink }, titleStyle]}>{t}</Text> : t}
+      {d ? typeof d === 'string' ? <Text numberOfLines={descriptionNumberOfLines} style={[{ fontSize: 12.5, color: k.muted, marginTop: 1 }, descriptionStyle]}>{d}</Text> : d : null}
     </View>
     {r ? <View style={{ marginLeft: 8 }}>{r}</View> : null}
   </>);
   const box = [{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 14, marginVertical: 5, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 18, backgroundColor: k.card, borderWidth: 1, borderColor: k.line, shadowColor: k.primary, shadowOpacity: k.dark ? 0 : 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: k.flat ? 0 : 1, opacity: disabled ? 0.55 : 1 }, style] as any;
   return onPress || onLongPress ? <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} testID={testID} disabled={disabled} onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [...box, { transform: [{ scale: pressed ? 0.985 : 1 }] }]}>{body}</Pressable> : <View accessibilityLabel={accessibilityLabel} testID={testID} style={box}>{body}</View>;
 }
-function Subheader({ children, style }: any) { const k = useTokens(); return <P.Text accessibilityRole="header" style={[{ fontWeight: '800', fontSize: 15, color: k.ink, marginHorizontal: 18, marginTop: 16, marginBottom: 2 }, style]}>{children}</P.Text>; }
+function Subheader({ children, style }: any) { const k = useTokens(); return <Text accessibilityRole="header" style={[{ fontWeight: '800', fontSize: 15, color: k.ink, marginHorizontal: 18, marginTop: 16, marginBottom: 2 }, style]}>{children}</Text>; }
 export const List = Object.assign({}, P.List, { Item, Subheader }) as unknown as typeof P.List;
 
 function ChipImpl(props: any) {
@@ -47,7 +50,7 @@ function ChipImpl(props: any) {
 }
 function ButtonImpl(props: any) {
   const { style, labelStyle, contentStyle, ...r } = props;
-  return <P.Button style={[{ borderRadius: 18 }, style]} labelStyle={[{ fontWeight: '800' }, labelStyle]} contentStyle={[{ paddingVertical: 3 }, contentStyle]} {...r} />;
+  return <P.Button style={[{ borderRadius: 18 }, style]} labelStyle={[{ fontFamily: FONT.bold }, labelStyle]} contentStyle={[{ paddingVertical: 3 }, contentStyle]} {...r} />;
 }
 const Input: any = React.forwardRef<any, any>((props, ref) => {
   const k = useTokens(); const { mode, style, outlineStyle, value, onChangeText, ...r } = props; const m = mode ?? 'outlined';

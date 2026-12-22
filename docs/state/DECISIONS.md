@@ -169,3 +169,6 @@ The owner saw ADR-038 on the phone and asked for the previous design. The phone 
 
 ## ADR-040: Who can change a child account to adult (2026-12-22)
 A linked parent/guardian or the server admin confirms by entering their own email and password on the child's screen (`POST /api/v1/me/age-group/confirm`). The child cannot change it directly. Each confirmation is written to `guardian_audit`; guardian links end at the same time, since they are only for child and teen accounts. The admin may confirm their own account (they control the server, and would otherwise be locked out). Owner asked for both admin and parent confirmation.
+
+## ADR-041: Phone look D, "Vibrant Bloom" (2026-12-22)
+Owner picked design D from Canva concepts and asked for the AI companion to stay on the home screen. Plus Jakarta Sans, one colour per feature (`mobile/src/ui/colors.ts`), coloured tab bar, new Home, Tasks and More. Other screens pick up the font, colours and card shapes through the shared kit. Built on branch `claude/look-d`; web unchanged.

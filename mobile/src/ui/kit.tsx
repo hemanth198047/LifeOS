@@ -3,7 +3,9 @@ import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Appbar, Button, Text, useTheme } from 'react-native-paper';
+import { Appbar, Button, useTheme } from 'react-native-paper';
+import { FONT, Text } from './text';
+import { HERO } from './colors';
 import { mix } from '../experience';
 
 /** Colours derived from the chosen theme, so every redesigned screen follows the theme picker and dark mode. */
@@ -11,7 +13,9 @@ export function useTokens() {
   const t: any = useTheme(); const dark = !!t.dark; const p: string = t.colors.primary; const a: string = t.colors.secondary ?? p;
   const base = dark ? '#1B1C2B' : '#FFFFFF';
   return {
-    dark, primary: p, accent: a, ink: dark ? '#F1F2FA' : '#2b2350', muted: dark ? '#A9ADC4' : '#6b7280',
+    dark, primary: p, accent: a,
+    // The violet-to-coral of the default theme; other themes keep their own colours.
+    hero: (p === '#6D4AE0' || p === '#B7A6FF' ? [...HERO] : [p, mix(p, a, 0.5), a]) as [string, string, string], ink: dark ? '#F1F2FA' : '#1F1B3D', muted: dark ? '#A9ADC4' : '#66637F',
     card: dark ? '#222338' : '#FFFFFF', line: dark ? 'rgba(255,255,255,0.10)' : mix('#FFFFFF', p, 0.14), soft: (k = 0.12) => mix(base, p, dark ? k * 1.6 : k),
     tint: (hex: string, k = 0.16) => mix(base, hex, dark ? k * 1.8 : k * 1.4), flat: !!t.colors.flat,
   };
@@ -36,14 +40,14 @@ export function ScreenHeader({ title, badge, onBack, actions, subtitle }: { titl
 /** Drop-in replacement for Appbar.Header: transparent, bold title, no shadow, so the soft page background shows through. */
 export function PageHeader({ children }: { children?: React.ReactNode }) {
   const k = useTokens();
-  const kids = React.Children.map(children, (c: any) => (c && c.type === Appbar.Content ? React.cloneElement(c, { titleStyle: { fontWeight: '800', fontSize: 22, color: k.ink }, ...c.props }) : c));
+  const kids = React.Children.map(children, (c: any) => (c && c.type === Appbar.Content ? React.cloneElement(c, { titleStyle: { fontFamily: FONT.heavy, fontSize: 22, color: k.ink }, ...c.props }) : c));
   return <Appbar.Header statusBarHeight={0} elevated={false} mode="small" style={{ backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }}>{kids}</Appbar.Header>;
 }
 
 /** White rounded card with a soft coloured shadow. */
 export function Panel({ children, style, tint }: { children: React.ReactNode; style?: any; tint?: string }) {
   const k = useTokens();
-  return <View style={[{ backgroundColor: tint ?? k.card, borderRadius: 22, borderWidth: 1, borderColor: k.line, padding: 14, marginHorizontal: 14, marginTop: 12, shadowColor: k.primary, shadowOpacity: k.dark ? 0 : 0.09, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: k.flat ? 0 : 2 }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: tint ?? k.card, borderRadius: 18, borderWidth: 1, borderColor: k.line, padding: 14, marginHorizontal: 14, marginTop: 12, shadowColor: k.primary, shadowOpacity: k.dark ? 0 : 0.09, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: k.flat ? 0 : 2 }, style]}>{children}</View>;
 }
 
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
@@ -77,7 +81,7 @@ export function PillFab({ label, icon = 'plus', onPress }: { label: string; icon
 /** Soft page background used by the redesigned screens. */
 export function Soft({ children }: { children: React.ReactNode }) {
   const k = useTokens();
-  const colors = k.flat || k.dark ? ['transparent', 'transparent'] : [k.soft(0.1), '#fdf2f8', '#fff8ee'];
+  const colors = k.flat || k.dark ? ['transparent', 'transparent'] : [k.soft(0.07), '#F8F7FC', '#F8F7FC'];
   return <LinearGradient colors={colors as any} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ flex: 1 }}>{children}</LinearGradient>;
 }
 
