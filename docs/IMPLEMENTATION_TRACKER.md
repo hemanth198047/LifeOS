@@ -143,3 +143,6 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 | B11-02 | Mobile core: local SQLite store, outbox, syncer, story model, capture parser | Implemented | 27/27 Node tests pass against live backend |
 | B11-04 | Mobile web-parity: online screens for every other web module (see KI-032), wired into a grouped More menu; server task editor inside TaskEdit | Implemented | tsc clean, Android bundle OK, endpoint probe vs live backend; not run on device |
 | B11-03 | Mobile UI: Today, Tasks, Notes, Habits, Goals, Inbox, People, Places, Story section, Settings/sync, reminders | Implemented | Type-checks and bundles; not run on device |
+
+## Phone usability fixes (2026-12-22)
+Implemented, not Verified on a device. See ADR-037, KI-098, KI-099.

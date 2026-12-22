@@ -175,3 +175,6 @@ Deployed on the user's VPS behind its existing system nginx (another app, abhixo
 
 ## 2026-12-21 — Phone UI fixes
 Persona chip layout, floating companion button (tap opens full chat, still picture when small), avatar save feedback, new Today screen (mobile/src/alive/Home.tsx: HeroShell, QuickTiles, DayProgress), remaining LifeOS strings in backend renamed (not the SQL migrations). Checks: tsc, Metro export, sync + contract tests pass against a local backend. Not run on a device.
+
+## 2026-12-22: phone usability fixes
+Fixed from the user's list: welcome praise screen, typing bar above keyboard, repeated characters, Capture sheet, page transitions, header under status bar, home page without scrolling, real logo, Daily Planner layout, task reminders, free-model switching. Checks run: TypeScript, Android bundle export, echo unit test, `mvn test`, full smoke test on a local server (includes the new model-switch case). Not run on a phone.

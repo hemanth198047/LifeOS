@@ -324,6 +324,12 @@ aj -X POST "$AIU/providers/$PBAD/test" | jq -e '.ok==false' >/dev/null || { echo
 aj -X POST "$W/ai/chat" -d '{"message":"what is due this week?"}' | jq -e '.ok==true and .provider=="Works" and (.answer|length>0)' >/dev/null || { echo "failover failed"; exit 1; }
 aj "$AIU/providers" | jq -e '(map(select(.name=="Limited"))[0].cooldownUntil!=null) and (map(select(.name=="Wrong key"))[0].cooldownUntil!=null)' >/dev/null || { echo "cooldown not set"; exit 1; }
 aj "$AIU/activity" | jq -e 'tostring|contains("what is due")|not' >/dev/null || { echo "prompt text found in activity log"; exit 1; }
+# a hand-picked model that has hit its limit borrows another model of the same provider; the saved choice stays
+PMIX=$(aj -X POST "$AIU/providers" -d '{"preset":"custom","name":"Picked","tier":"local","baseUrl":"http://'$FH':'$FAKE_PORT'/mix/v1","apiKey":"secret-key-4444","model":"llama-3.3-70b-versatile","priority":1}' | jq -r .id)
+aj -X PATCH "$AIU/providers/$PMIX" -d '{"autoModel":false}' >/dev/null
+aj -X POST "$W/ai/chat" -d '{"message":"what is due today?"}' | jq -e '.ok==true and .provider=="Picked" and .model=="llama-3.1-8b-instant"' >/dev/null || { echo "model switch on limit failed"; exit 1; }
+aj "$AIU/providers" | jq -e '(map(select(.name=="Picked"))[0].model)=="llama-3.3-70b-versatile"' >/dev/null || { echo "hand-picked model was overwritten"; exit 1; }
+aj -X DELETE "$AIU/providers/$PMIX" >/dev/null
 # proposals: nothing is created until approved
 NT=$(get tasks | jq 'length'); RUN=$(aj -X POST "$W/ai/run" -d '{"task":"extract_actions","input":"Please draft the outline and review the draft by March"}')
 PID=$(echo "$RUN" | jq -r .proposal.id); echo "$RUN" | jq -e '.proposal.tasks|length==2' >/dev/null || { echo "proposal not produced"; exit 1; }

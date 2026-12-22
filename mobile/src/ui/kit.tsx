@@ -37,7 +37,7 @@ export function ScreenHeader({ title, badge, onBack, actions, subtitle }: { titl
 export function PageHeader({ children }: { children?: React.ReactNode }) {
   const k = useTokens();
   const kids = React.Children.map(children, (c: any) => (c && c.type === Appbar.Content ? React.cloneElement(c, { titleStyle: { fontWeight: '800', fontSize: 22, color: k.ink }, ...c.props }) : c));
-  return <Appbar.Header elevated={false} mode="small" style={{ backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }}>{kids}</Appbar.Header>;
+  return <Appbar.Header statusBarHeight={0} elevated={false} mode="small" style={{ backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 }}>{kids}</Appbar.Header>;
 }
 
 /** White rounded card with a soft coloured shadow. */

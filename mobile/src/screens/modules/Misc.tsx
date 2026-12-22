@@ -7,10 +7,12 @@ import { useNavigation } from '@react-navigation/native';
 import { OnlineScreen, useAct, useGet } from '../../online';
 import { OnlineStory } from '../../components/OnlineStory';
 import { Empty } from '../../components/ui';
+import { NudgeCard } from '../../alive/parts';
 
 export function NotificationsScreen() {
   const q = useGet<{ items: any[]; unread: number }>('/me/notifications'); const { act, banner } = useAct(); const a = async (p: string) => { await act('POST', `/me/notifications${p}`); q.reload(); };
   return (<OnlineScreen title={`Reminders${q.data?.unread ? ` (${q.data.unread})` : ''}`} actions={undefined}>{banner}
+    <NudgeCard />
     <View style={{ padding: 12 }}>{(q.data?.unread ?? 0) > 0 && <Button onPress={() => a('/read-all')}>Mark all read</Button>}</View>
     {(q.data?.items ?? []).length === 0 ? <Empty text="You're all caught up." /> : q.data!.items.map((n) => <Card key={n.id} style={{ marginHorizontal: 12, marginBottom: 8, opacity: n.readAt ? 0.55 : 1 }}><Card.Title title={n.title} subtitle={`${n.kind === 'event_reminder' ? 'Event' : 'Task'} · ${new Date(n.fireAt).toLocaleString()}`} /><Card.Content>{n.body ? <Text>{n.body}</Text> : null}</Card.Content>
       {!n.readAt && <Card.Actions><Button onPress={() => a(`/${n.id}/read`)}>Done</Button><Button onPress={() => a(`/${n.id}/snooze?minutes=10`)}>Snooze 10m</Button><Button onPress={() => a(`/${n.id}/snooze?minutes=60`)}>1h</Button></Card.Actions>}</Card>)}

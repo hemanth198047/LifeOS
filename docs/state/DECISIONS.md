@@ -148,3 +148,10 @@ After user feedback with a reference design: new `mobile/src/ui/kit.tsx` (`useTo
 
 ## ADR-036 — Whole-app restyle through drop-in components (2026-12-21)
 Instead of hand-editing ~45 screens, `mobile/src/ui/paper.tsx` re-exports react-native-paper with restyled `List.Item` (card rows, icon tiles), `Chip`, `Button` and `TextInput` (outlined, rounded); every file imports from it. `OnlineScreen` and the new `ScreenTop` show a coloured icon tile, title and one-line purpose (dictionary in `ui/kit.tsx`). `Empty` became an illustrated empty state with optional action; plain "No X yet" lines became empty states; Settings grouped in panels; Focus got a timer ring. Goals, Notes, Inbox, People, Places, Settings got the same header and pill buttons.
+
+## ADR-037: Phone layout, typing and model switching fixes (2026-12-22)
+- The app pads for the status bar and keyboard once, at the root (`ui/keyboard.tsx`); headers do not add their own status-bar height.
+- Text inputs keep what was typed locally (`core/echo.ts`), so a late re-render cannot repeat characters.
+- The home page is built to fit one screen. The inline due list, habit checklist, study and nudge cards moved off it (nudges now show on the notifications screen).
+- Task reminders are on unless switched off; new Android channel `task-reminders` (high importance).
+- A hand-picked model on a free or local provider that hits its limit borrows up to three other models of that provider for that request. Paid providers never switch. The saved choice is not changed.

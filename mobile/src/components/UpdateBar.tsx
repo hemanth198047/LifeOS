@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Surface, Text } from '../ui/paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Updates from 'expo-updates';
 
 /** Over-the-air updates (EAS Update). The app looks for a newer version when it opens; this bar lets the person download it and restart on their own terms. Hidden in development and in builds without updates. */
 export function UpdateBar() {
-  const { isUpdateAvailable, isUpdatePending, isDownloading } = Updates.useUpdates(); const [later, setLater] = useState(false); const [err, setErr] = useState<string | null>(null); const inset = useSafeAreaInsets();
+  const { isUpdateAvailable, isUpdatePending, isDownloading } = Updates.useUpdates(); const [later, setLater] = useState(false); const [err, setErr] = useState<string | null>(null);
   if (!Updates.isEnabled || later || (!isUpdateAvailable && !isUpdatePending)) return null;
   const go = async () => { setErr(null); try { if (!isUpdatePending) await Updates.fetchUpdateAsync(); await Updates.reloadAsync(); } catch (e: any) { setErr(e?.message ?? 'Could not update. Try again later.'); } };
   return (
-    <Surface elevation={4} accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, top: inset.top + 8, borderRadius: 18, padding: 12, zIndex: 50 }}>
+    <Surface elevation={4} accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 12, right: 12, top: 8, borderRadius: 18, padding: 12, zIndex: 50 }}>
       <Text variant="titleSmall" style={{ fontWeight: '700' }}>A new version of Livoriyo is ready</Text>
       <Text variant="bodySmall">{isUpdatePending ? 'It is downloaded. Restart to start using it.' : 'Download it now; the app restarts when it is done.'}</Text>
       {!!err && <Text variant="bodySmall" accessibilityRole="alert" style={{ color: '#b91c1c' }}>{err}</Text>}

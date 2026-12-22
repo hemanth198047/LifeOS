@@ -59,7 +59,7 @@
       [
         "expo-notifications",
         {
-          "defaultChannel": "reminders"
+          "defaultChannel": "task-reminders"
         }
       ],
       [

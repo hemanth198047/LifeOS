@@ -12,7 +12,7 @@ import Constants from 'expo-constants';
 export function SettingsScreen({ navigation }: any) {
   const [upd, setUpd] = React.useState<string | null>(null);
   const { store, session, syncer, syncNow, syncing, signedIn, refreshAuth } = useApp();
-  const info = useLive(async (s) => ({ last: await s.kvGet('last_sync'), err: await s.kvGet('last_error'), pending: await s.pendingCount(), log: await s.recentLog(15), reminders: (await s.kvGet('reminders')) === '1', ws: await s.workspaceId() }));
+  const info = useLive(async (s) => ({ last: await s.kvGet('last_sync'), err: await s.kvGet('last_error'), pending: await s.pendingCount(), log: await s.recentLog(15), reminders: (await s.kvGet('reminders')) !== '0', ws: await s.workspaceId() }));
   const [url, setUrl] = useState(session.serverUrl); const [email, setEmail] = useState(session.email); const [pw, setPw] = useState(''); const [name, setName] = useState(''); const [mode, setMode] = useState('login');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null);
 
@@ -32,7 +32,7 @@ export function SettingsScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1 }}>
       <ScreenTop title="Settings and sync" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingBottom: 96 }} keyboardShouldPersistTaps="handled">
         <SectionTitle>Companion, look and AI</SectionTitle>
         <List.Item title="AI Companion & Appearance" description="Change your companion's avatar, name and voice" left={(p) => <List.Icon {...p} icon="face-woman-shimmer-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('CompanionStudio')} />
         <List.Item title="Style, theme and text size" description="Colours, dark mode, motion, safety" left={(p) => <List.Icon {...p} icon="palette-outline" />} right={(p) => <List.Icon {...p} icon="chevron-right" />} onPress={() => navigation.navigate('Appearance')} />
@@ -60,7 +60,7 @@ export function SettingsScreen({ navigation }: any) {
         {err ? <HelperText type="error" visible>{err}</HelperText> : null}
         </Panel>
         <SectionTitle>Reminders</SectionTitle>
-        <List.Item title="Reminders" description="Local notifications for due tasks and habits. Only titles are used." right={() => <Switch value={!!info?.reminders} onValueChange={toggleRem} />} />
+        <List.Item title="Reminders" description="Phone notifications when tasks are due (and 15 minutes before timed ones) and for habits. Only titles are used." right={() => <Switch value={!!info?.reminders} onValueChange={toggleRem} />} />
         <SectionTitle>App updates</SectionTitle>
         <Panel>
         <Text variant="bodySmall">Version {Constants.expoConfig?.version ?? '1.0.0'}. The app looks for a new version each time it opens.</Text>

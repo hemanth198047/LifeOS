@@ -56,7 +56,7 @@ export function OnlineScreen({ title, children, actions, scroll = true, back = t
         {o.ready ? actions : null}
         {o.ready && !PRIVATE.test(title) && title !== 'Assistant' ? <Pressable accessibilityRole="button" accessibilityLabel={`Ask your AI companion for help with ${title}`} onPress={() => nav.navigate('Companion', { prompt: `Help me with ${title}: what should I do first?` })} hitSlop={6} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: k.tint(k.primary, 0.16), alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="creation" size={20} color={k.primary} /></Pressable> : null}
       </View>
-      {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 150 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
+      {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 96 }} keyboardShouldPersistTaps="handled">{body}</ScrollView> : body}
     </View>
   );
 }

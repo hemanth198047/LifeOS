@@ -117,3 +117,9 @@
 - KI-095 (Batch 3, unverified on a device, not screenshot-tested): 3D icons (Microsoft Fluent UI Emoji, MIT, bundled in mobile/assets/icons3d) on the Today grid and More tiles; Calendar rebuilt: Day = hourly timeline with now-line, Week = week strip + day list, Month = dot grid + selected-day cards, Agenda = date-badge list for the next 30 days; ICS import/export explained in plain words.
 - KI-096 (Batch 4, unverified on a device): Goal plan builder (screens/modules/PlanWizard.tsx; rules only, no AI; API flow checked with curl on a local backend: goal, milestones, weekly recurring event with COUNT, habit, goal-habit link). Defaults added: Vision examples per type, Routine templates always shown, Family relationship list and starter chores. "Ask AI" sparkle in screen headers opens the companion with a generic prompt only (no screen data); hidden on journal/finance/people/wellbeing/document/guardian/settings screens.
 - KI-097 (Batch 5, unverified on a device, not screenshot-tested): redesigned Tasks (all views) with card rows, board/matrix colours and tab pills; Notes (folders as chips, cards, new-note button); Life areas (purpose text + "standard 6 areas" button); Inbox (server), Finance, Learning, Family explainers; Templates grouped by category with icons. Habits (full) and Finance tabs already wrap (Batch 1).
+
+## KI-098: Phone fixes of 2026-12-22 not checked on a device
+Keyboard position, header spacing, page transitions, welcome screen, capture sheet and notifications are Implemented, not Verified. The home page and planner layout were checked only in a browser preview with stand-in icons and data. A new APK is needed (over-the-air updates stay off while `EXPO_TOKEN` is not set).
+
+## KI-099: Model switching needs more than one option
+With one provider and one model available, a used-up free limit still ends in the plain summary. Adding more free providers in AI settings widens the choice.

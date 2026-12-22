@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTokens } from '../../ui/kit';
 import Holidays from 'date-holidays';
 import { Badge, Button, Checkbox, Chip, Dialog, IconButton, List, Portal, ProgressBar, Switch, Text, TextInput } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
@@ -8,7 +11,7 @@ import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { ConfirmButton, fmtMin, PickField } from '../../components/forms';
 import { OnlineStory } from '../../components/OnlineStory';
 import { Chips, DateField, Stat, Tabbed, TimeField, Empty } from '../../components/ui';
-import { addDays, today } from '../../core/util';
+import { addDays, today, ymd } from '../../core/util';
 import { browserTz } from '../../core/tz';
 
 /* ---------------- Projects ---------------- */
@@ -103,6 +106,31 @@ function Prefs({ prefs, onSaved }: { prefs?: any; onSaved: () => void }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 8 }}>{WEEKDAYS.map((d) => <Chip key={d} selected={days.includes(d)} onPress={() => set('workingDays', WEEKDAYS.filter((x) => (x === d ? !days.includes(d) : days.includes(x))).join(','))}>{d}</Chip>)}</View>
     <List.Item title="Place hard (high-energy) tasks in the morning" right={() => <Switch value={!!p.hardTasksMorning} onValueChange={(v) => set('hardTasksMorning', v)} />} /><Button mode="contained" onPress={save}>Save preferences</Button></View>);
 }
+/** Previous day, the chosen date (tap to pick), next day. */
+function DayBar({ date, onChange }: { date: string; onChange: (d: string) => void }) {
+  const k = useTokens(); const [pick, setPick] = useState(false); const d = new Date(date + 'T12:00:00');
+  const arrow = (icon: string, label: string, n: number) => <IconButton icon={icon} accessibilityLabel={label} onPress={() => onChange(addDays(date, n))} />;
+  return (<View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: k.line, backgroundColor: k.card }}>
+    {arrow('chevron-left', 'Previous day', -1)}
+    <Pressable accessibilityRole="button" accessibilityLabel="Choose a day" onPress={() => setPick(true)} style={{ flex: 1, alignItems: 'center', paddingVertical: 6 }}>
+      <Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</Text>
+      <Text variant="bodySmall" style={{ color: k.muted }}>{date === today() ? 'Today' : 'Tap to change'}</Text></Pressable>
+    {arrow('chevron-right', 'Next day', 1)}
+    {pick && <DateTimePicker value={d} mode="date" onChange={(e, x) => { setPick(false); if (e.type !== 'dismissed' && x) onChange(ymd(x)); }} />}
+  </View>);
+}
+/** All five sections in one even row: icon above a short name. */
+function PlannerTabs({ tabs }: { tabs: { key: string; label: string; render: () => React.ReactNode }[] }) {
+  const k = useTokens(); const [cur, setCur] = useState(tabs[0].key); const t = tabs.find((x) => x.key === cur) ?? tabs[0];
+  const look: Record<string, [string, string]> = { tl: ['timeline-clock-outline', 'Timeline'], pl: ['auto-fix', 'Plan'], mo: ['weather-sunset-up', 'Morning'], ev: ['weather-night', 'Evening'], pf: ['tune', 'Settings'] };
+  return (<View>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, marginHorizontal: 12, marginVertical: 8 }}>
+      {tabs.map((x) => { const on = x.key === t.key; const [icon, label] = look[x.key]; return (
+        <Pressable key={x.key} accessibilityRole="tab" accessibilityLabel={x.label} accessibilityState={{ selected: on }} onPress={() => setCur(x.key)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: on ? k.primary : k.line, backgroundColor: on ? k.primary : k.card }}>
+          <MaterialCommunityIcons name={icon as any} size={19} color={on ? '#fff' : k.primary} /><Text numberOfLines={1} style={{ fontSize: 11, fontWeight: '800', color: on ? '#fff' : k.ink }}>{label}</Text></Pressable>); })}
+    </View>
+    <View key={t.key}>{t.render()}</View></View>);
+}
 export function PlannerScreen() {
   const [date, setDate] = useState(today()); const prefs = useGet<any>('/me/planning-prefs'); const tz = prefs.data?.timezone && prefs.data.timezone !== 'UTC' ? prefs.data.timezone : browserTz(); const day = useGet<any>(`/planner/day?date=${date}&tz=${encodeURIComponent(tz)}`, [date, tz]); const { act, banner } = useAct();
   const [plan, setPlan] = useState<any>(null); const [undo, setUndo] = useState<string | null>(null); const [n, setN] = useState<any>({ intention: '', accomplishments: '', gratitude: '', reflection: '' });
@@ -111,14 +139,18 @@ export function PlannerScreen() {
   const timeline = [...(d?.occurrences ?? []).filter((o: any) => !o.allDay).map((o: any) => ({ key: o.eventId + o.start, at: o.start, to: o.end, title: o.title, kind: 'event', sub: o.location, id: '', locked: false })), ...(d?.blocks ?? []).map((b: any) => ({ key: b.id, at: b.startAt, to: b.endAt, title: b.title, kind: 'block', sub: b.reason, id: b.id, locked: b.locked }))].sort((a: any, b: any) => a.at.localeCompare(b.at));
   const conflictBlocks = new Set((d?.conflicts ?? []).map((c: any) => c.blockId)); const q = `date=${date}&tz=${encodeURIComponent(tz)}`;
   return (<OnlineScreen title="Daily Planner">{banner}
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 }}><Button onPress={() => setDate(addDays(date, -1))}>‹</Button><DateField label="Day" value={date} onChange={(v) => v && setDate(v)} /><Button onPress={() => setDate(addDays(date, 1))}>›</Button></View>
-    <Tabbed tabs={[
+    <DayBar date={date} onChange={setDate} />
+    <PlannerTabs tabs={[
       { key: 'tl', label: 'Timeline', render: () => <View>
         {(d?.occurrences ?? []).filter((o: any) => o.allDay).length > 0 && <Chips items={d.occurrences.filter((o: any) => o.allDay).map((o: any) => ({ key: o.eventId, label: o.title }))} />}
         {(d?.conflicts ?? []).length > 0 && <Stat><Text style={{ color: 'orange' }}>Conflicts: {d.conflicts.map((c: any) => c.eventTitle).join(', ')} overlap with planned blocks. Move a block or re-run Plan my day.</Text></Stat>}
         {timeline.length === 0 && <Empty emoji="📅" text="Nothing scheduled. Use “Plan my day” to place your tasks around your events." />}
-        {timeline.map((t: any) => <List.Item key={t.key} title={t.title} description={`${fmt(t.at)}–${fmt(t.to)}${t.sub ? ' · ' + t.sub : ''}`} left={() => <View style={{ width: 5, borderRadius: 3, marginRight: 8, backgroundColor: t.kind === 'event' ? '#4F46E5' : conflictBlocks.has(t.id) ? '#f08c00' : '#74c0fc' }} />}
-          right={() => t.kind === 'block' ? <View style={{ flexDirection: 'row' }}><IconButton icon={t.locked ? 'lock' : 'lock-open-variant'} onPress={async () => { await act('PATCH', `/planner/blocks/${t.id}`, { locked: !t.locked }); day.reload(); }} /><IconButton icon="delete" onPress={async () => { await act('DELETE', `/planner/blocks/${t.id}`); day.reload(); }} /></View> : null} />)}
+        {timeline.map((t: any) => <View key={t.key} style={{ flexDirection: 'row', marginHorizontal: 12, marginTop: 8, gap: 10 }}>
+          <View style={{ width: 62, paddingTop: 10 }}><Text style={{ fontWeight: '800', fontSize: 13 }}>{fmt(t.at)}</Text><Text variant="bodySmall" style={{ opacity: 0.6 }}>{fmt(t.to)}</Text></View>
+          <Card style={{ flex: 1, borderLeftWidth: 5, borderLeftColor: t.kind === 'event' ? '#4F46E5' : conflictBlocks.has(t.id) ? '#f08c00' : '#74c0fc' }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingLeft: 12 }}>
+            <View style={{ flex: 1 }}><Text style={{ fontWeight: '700' }}>{t.title}</Text>{t.sub ? <Text variant="bodySmall" numberOfLines={2} style={{ opacity: 0.7 }}>{t.sub}</Text> : null}</View>
+            {t.kind === 'block' ? <><IconButton size={18} accessibilityLabel={t.locked ? 'Unlock block' : 'Lock block'} icon={t.locked ? 'lock' : 'lock-open-variant'} onPress={async () => { await act('PATCH', `/planner/blocks/${t.id}`, { locked: !t.locked }); day.reload(); }} /><IconButton size={18} accessibilityLabel="Remove block" icon="delete" onPress={async () => { await act('DELETE', `/planner/blocks/${t.id}`); day.reload(); }} /></> : null}
+          </View></Card></View>)}
         {(d?.dueTasks ?? []).length > 0 && <><List.Subheader>Due this day</List.Subheader>{d.dueTasks.map((t: any) => <List.Item key={t.id} title={`☐ ${t.title}`} description={t.dueTime?.slice(0, 5)} />)}</>}</View> },
       { key: 'pl', label: 'Plan my day', render: () => <View style={{ padding: 12 }}><Text variant="bodySmall">Deterministic: your free time minus events, lunch and buffers; tasks ranked by priority and due date. Same inputs always give the same plan, and each placement says why.</Text>
         {!plan && <Button mode="contained" style={{ marginTop: 8 }} onPress={async () => { const r = await act('POST', `/planner/auto?${q}`); if (r) setPlan(r); }}>Preview plan</Button>}

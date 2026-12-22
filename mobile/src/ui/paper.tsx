@@ -4,8 +4,10 @@ import { Pressable, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as P from 'react-native-paper';
 import { useTokens } from './kit';
+import { useKeyboardPad } from './keyboard';
+import { echoProp, echoStart, echoType } from '../core/echo';
 
-export { Appbar, Badge, Banner, Card, Checkbox, Dialog, Divider, FAB, HelperText, IconButton, Menu, Portal, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, Text, useTheme } from 'react-native-paper';
+export { Appbar, Badge, Banner, Card, Checkbox, Divider, FAB, HelperText, IconButton, Menu, Portal, ProgressBar, RadioButton, Searchbar, SegmentedButtons, Snackbar, Surface, Switch, Text, useTheme } from 'react-native-paper';
 
 const call = (x: any, a: any) => (typeof x === 'function' ? x(a) : x);
 
@@ -37,9 +39,17 @@ function ButtonImpl(props: any) {
   return <P.Button style={[{ borderRadius: 18 }, style]} labelStyle={[{ fontWeight: '800' }, labelStyle]} contentStyle={[{ paddingVertical: 3 }, contentStyle]} {...r} />;
 }
 const Input: any = React.forwardRef<any, any>((props, ref) => {
-  const k = useTokens(); const { mode, style, outlineStyle, ...r } = props; const m = mode ?? 'outlined';
-  return <P.TextInput ref={ref} mode={m} outlineStyle={[{ borderRadius: 16 }, outlineStyle]} style={[m === 'outlined' ? { backgroundColor: k.card } : null, style]} {...r} />;
+  const k = useTokens(); const { mode, style, outlineStyle, value, onChangeText, ...r } = props; const m = mode ?? 'outlined';
+  // Show typed text at once and ignore late echoes from the parent: stops letters repeating inside dialogs.
+  const box = React.useRef(echoStart(value ?? '')); const [, redraw] = React.useReducer((x: number) => x + 1, 0);
+  if (value !== undefined) box.current = echoProp(box.current, value);
+  const change = (t: string) => { box.current = echoType(box.current, t); redraw(); onChangeText?.(t); };
+  return <P.TextInput ref={ref} mode={m} outlineStyle={[{ borderRadius: 16 }, outlineStyle]} style={[m === 'outlined' ? { backgroundColor: k.card } : null, style]} {...r} {...(value === undefined ? { onChangeText } : { value: box.current.shown, onChangeText: change })} />;
 });
 export const TextInput = Object.assign(Input, { Icon: P.TextInput.Icon, Affix: P.TextInput.Affix }) as unknown as typeof P.TextInput;
 export const Chip = ChipImpl as unknown as typeof P.Chip;
 export const Button = ButtonImpl as unknown as typeof P.Button;
+
+/** Paper's dialog, moved up while the keyboard is open so its boxes and buttons stay visible. */
+function DialogImpl({ style, ...r }: any) { const pad = useKeyboardPad(); return <P.Dialog style={[pad ? { marginBottom: pad } : null, style]} {...r} />; }
+export const Dialog = Object.assign(DialogImpl, { Actions: P.Dialog.Actions, Content: P.Dialog.Content, Title: P.Dialog.Title, ScrollArea: P.Dialog.ScrollArea, Icon: P.Dialog.Icon }) as unknown as typeof P.Dialog;

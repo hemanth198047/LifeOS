@@ -77,9 +77,9 @@ public class AiGateway {
                 URI base = UrlGuard.check((String) p.get("base_url"), "local".equals(tier), allowLocal);
                 String key = p.get("api_key_enc") == null ? null : secrets.decrypt((String) p.get("api_key_enc"));
                 String[] used = new String[1]; var r = chatAuto(p, base, key, msgs, maxTokens, temperature, used);
-                String model = used[0]; if (!model.equals(p.get("model"))) jdbc.sql("update ai_providers set model = ? where id = ?").param(model).param(pid).update();
+                String model = used[0]; if (Boolean.TRUE.equals(p.get("auto_model")) && !model.equals(p.get("model"))) jdbc.sql("update ai_providers set model = ? where id = ?").param(model).param(pid).update();
                 jdbc.sql("update ai_providers set last_ok_at = now(), last_error = null, cooldown_until = null where id = ?").param(pid).update();
-                log(user, ws, p, task, detail, r.promptTokens(), r.completionTokens(), r.estimated(), true, null, (int) (System.currentTimeMillis() - t0));
+                log(user, ws, withModel(p, model), task, detail, r.promptTokens(), r.completionTokens(), r.estimated(), true, null, (int) (System.currentTimeMillis() - t0));
                 return new Reply(r.text(), name, model, "paid".equals(tier), r.promptTokens() + r.completionTokens());
             } catch (LlmClient.CallFailed e) {
                 long rest = switch (e.kind) { case "auth" -> 600; case "rate_limited", "quota" -> e.retryAfterSec; case "bad_request", "not_found" -> 0; default -> Math.min(e.retryAfterSec, 120); };
@@ -114,13 +114,24 @@ public class AiGateway {
     /** Tries the candidates in order; a model that is gone, rate limited or empty moves on to the next one, a bad key or a dead network stops at once. */
     private LlmClient.Result chatAuto(Map<String, Object> p, URI base, String key, List<LlmClient.Msg> msgs, int maxTokens, double temperature, String[] used) {
         var cands = candidates(p, base, key); if (cands.isEmpty()) throw new LlmClient.CallFailed(404, "not_found", "No model is available for this provider right now", 60);
-        LlmClient.CallFailed last = null;
-        for (String m : cands) {
+        LlmClient.CallFailed last = null; var queue = new ArrayList<>(cands); boolean widened = Boolean.TRUE.equals(p.get("auto_model"));
+        for (int i = 0; i < queue.size(); i++) {
+            String m = queue.get(i);
             try { var r = llm.chat((String) p.get("protocol"), base, key, m, msgs, maxTokens, temperature); used[0] = m; return r; }
-            catch (LlmClient.CallFailed e) { last = e; if (Set.of("auth", "timeout", "network", "interrupted").contains(e.kind)) break; }
+            catch (LlmClient.CallFailed e) {
+                last = e; if (Set.of("auth", "timeout", "network", "interrupted").contains(e.kind)) break;
+                // A hand-picked free or local model that has used up its allowance borrows the next free models for this request only.
+                if (!widened && !"paid".equals(p.get("tier")) && Set.of("rate_limited", "quota").contains(e.kind)) { widened = true; queue.addAll(otherFree(p, base, key, m)); }
+            }
         }
         throw last;
     }
+    /** Up to three other chat models of the same free provider, best first. */
+    List<String> otherFree(Map<String, Object> p, URI base, String key, String current) {
+        return AiSettingsController.rank((String) p.get("preset"), liveModels((UUID) p.get("id"), (String) p.get("protocol"), base, key)).stream()
+            .filter(x -> !x.equals(current) && AiSettingsController.score(x) < 100).limit(3).toList();
+    }
+    private static Map<String, Object> withModel(Map<String, Object> p, String model) { var copy = new HashMap<>(p); copy.put("model", model); return copy; }
 
     private void log(UUID user, UUID ws, Map<String, Object> p, String task, String detail, int pt, int ct, boolean est, boolean ok, String err, int ms) {
         Double cost = null; Object pin = p.get("price_in_per_m"), pout = p.get("price_out_per_m");

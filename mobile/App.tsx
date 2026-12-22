@@ -10,7 +10,10 @@ import { setRoute } from './src/alive/bus';
 import { Backdrop } from './src/alive/Backdrop';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardProvider, useKeyboardPad } from './src/ui/keyboard';
+import { Welcome } from './src/alive/Welcome';
+import { useExperience, mix } from './src/experience';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from './src/app';
 import { TodayScreen } from './src/screens/Today';
@@ -50,10 +53,13 @@ import { ProjectsScreen, VisionScreen, PlannerScreen } from './src/screens/modul
 const Tab = createBottomTabNavigator(); const Stack = createNativeStackNavigator();
 const icons: Record<string, string> = { Today: 'calendar-today', Tasks: 'check-circle-outline', Notes: 'note-text-outline', Habits: 'repeat', More: 'dots-horizontal' };
 
+/** Solid colour behind each page. Pages must not be see-through, or two of them show at once while changing screens. */
+const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mix('#12131C', t.colors.primary, 0.08) : mix('#FFFFFF', t.colors.primary, 0.055));
+
 function Tabs() {
   const theme: any = useTheme();
   return (
-    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : 'rgba(255,255,255,0.97)', borderTopWidth: 1, borderTopColor: theme.dark ? 'rgba(255,255,255,0.08)' : '#ECE8FA', elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
+    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, freezeOnBlur: true, tabBarHideOnKeyboard: true, sceneStyle: { backgroundColor: pageColor(theme) }, tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : 'rgba(255,255,255,0.97)', borderTopWidth: 1, borderTopColor: theme.dark ? 'rgba(255,255,255,0.08)' : '#ECE8FA', elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
       <Tab.Screen name="Today" component={TodayScreen} /><Tab.Screen name="Tasks" component={TasksScreen} /><Tab.Screen name="Notes" component={NotesScreen} /><Tab.Screen name="Habits" component={HabitsScreen} /><Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
@@ -63,19 +69,21 @@ export default function App() {
   const spinner = <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
   return (
     <SafeAreaProvider>
-      <AppProvider fallback={spinner}><ExperienceProvider><Themed /></ExperienceProvider></AppProvider>
+      <KeyboardProvider><AppProvider fallback={spinner}><ExperienceProvider><Themed /></ExperienceProvider></AppProvider></KeyboardProvider>
     </SafeAreaProvider>
   );
 }
 
 function Themed() {
-  const t: any = useTheme(); const dark = t.dark; const navTheme = { ...(dark ? NavDark : NavLight), colors: { ...(dark ? NavDark : NavLight).colors, background: 'transparent', primary: t.colors.primary, card: t.colors.elevation.level2, border: 'transparent' } }; const navRef = useNavigationContainerRef(); const [routeName, setRouteName] = React.useState<string | undefined>();
+  const t: any = useTheme(); const dark = t.dark; const inset = useSafeAreaInsets(); const pad = useKeyboardPad(); const { motion } = useExperience(); const page = pageColor(t); const navTheme = { ...(dark ? NavDark : NavLight), colors: { ...(dark ? NavDark : NavLight).colors, background: page, primary: t.colors.primary, card: t.colors.elevation.level2, border: 'transparent' } }; const navRef = useNavigationContainerRef(); const [routeName, setRouteName] = React.useState<string | undefined>();
   const sync = () => { const r: any = navRef.getCurrentRoute(); setRoute(r?.name, r?.params); setRouteName(r?.name); };
   return (
     <>
         <Backdrop />
+        {/* Keep every page below the clock and signal icons, and above the keyboard. */}
+        <View style={{ flex: 1, paddingTop: inset.top, paddingBottom: pad }}>
         <NavigationContainer ref={navRef} theme={navTheme} onReady={sync} onStateChange={sync}>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Navigator screenOptions={({ route }) => ({ headerShown: false, freezeOnBlur: true, animation: motion === 'off' ? 'none' : 'fade', contentStyle: { backgroundColor: page, paddingBottom: route.name === 'Tabs' || pad ? 0 : inset.bottom } })}>
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="TaskEdit" component={TaskEditScreen} /><Stack.Screen name="NoteEdit" component={NoteEditScreen} /><Stack.Screen name="HabitEdit" component={HabitEditScreen} /><Stack.Screen name="GoalEdit" component={GoalEditScreen} />
             <Stack.Screen name="Goals" component={GoalsScreen} /><Stack.Screen name="People" component={PeopleScreen} /><Stack.Screen name="Places" component={PlacesScreen} /><Stack.Screen name="Inbox" component={InboxScreen} /><Stack.Screen name="Settings" component={SettingsScreen} />
@@ -118,6 +126,8 @@ function Themed() {
           <UpdateBar />
           <CompanionDock route={routeName} onOpenFull={() => navRef.isReady() && navRef.navigate('Companion' as never)} />
         </NavigationContainer>
+        </View>
+        <Welcome />
         <StatusBar style="auto" />
     </>
   );

@@ -1,9 +1,11 @@
 import { fetchClone } from './voiceClone';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceKind } from './voiceGender';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Chip, IconButton, Surface, Switch, Text, TextInput } from '../ui/paper';
 import { useOnline } from '../online';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardPad } from '../ui/keyboard';
 import { useExperience } from '../experience';
 import { CompanionAvatar, type AvatarKind } from './parts';
 import { useSpeaker } from './voice';
@@ -20,7 +22,7 @@ export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFul
   const [open, setOpen] = useState(false); const [msgs, setMsgs] = useState<Msg[]>([]); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [hands, setHands] = useState(false);
   const [caption, setCaption] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
   const handsRef = useRef(false); handsRef.current = hands; const msgsRef = useRef<Msg[]>([]); msgsRef.current = msgs; const noSpeech = useRef(0); const scroll = useRef<any>(null);
-  const sp = useSpeaker();
+  const sp = useSpeaker(); const inset = useSafeAreaInsets(); const pad = useKeyboardPad();
   useEffect(() => { if (!o.ready) return; let live = true; o.send<Profile>('GET', '/me/companion').then((r) => { if (live) setP(r); }).catch(() => undefined); return () => { live = false; }; }, [o.ready, open]); // eslint-disable-line react-hooks/exhaustive-deps
   const vo = { voice: p?.tts_voice, rate: p?.tts_rate, pitch: p?.tts_pitch, gender: voiceKind(p), clone: p?.voice_source === 'cloned' ? (t: string) => fetchClone(o.session, t) : undefined, lipSync: motion !== 'off' };
   const ctx = useCallback((mode: 'voice' | 'text') => { const c = currentPageContext(); return { screen: c.screen, entity_type: c.entity_type, entity_id: c.entity_id, recent_events: recentEvents(), mode }; }, []);
@@ -50,10 +52,12 @@ export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFul
   useEffect(() => { if (!caption) return; const t = setTimeout(() => setCaption(null), 12_000); return () => clearTimeout(t); }, [caption]);
   useEffect(() => { scroll.current?.scrollToEnd?.({ animated: false }); }, [msgs, busy]);
 
-  if (!o.ready || !p || prefs.focus_mode || ['Companion'].includes(String(route ?? currentRoute()))) return null;
+  if (!o.ready || !p || prefs.focus_mode || ['Companion', 'CompanionStudio', 'Today'].includes(String(route ?? currentRoute()))) return null;   // Today has its own companion card
+  if (pad && !open) return null;   // never float over the box being typed in
+  const onTab = ['Tasks', 'Notes', 'Habits', 'More'].includes(String(route));
   const state = ls.listening ? 'listening' : sp.speaking ? 'speaking' : busy ? 'thinking' : 'idle';
   return (
-    <KeyboardAvoidingView pointerEvents="box-none" behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ position: 'absolute', left: 0, right: 0, bottom: 176, alignItems: 'flex-end', paddingHorizontal: 12 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: pad ? 8 : (onTab ? 136 : 16 + inset.bottom), alignItems: 'flex-end', paddingHorizontal: 12 }}>
       {open ? (
         <Surface elevation={4} style={{ width: '100%', maxWidth: 420, borderRadius: 16, padding: 10, maxHeight: 420 }} accessibilityLabel={`${p.name}, your AI companion`}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -84,6 +88,6 @@ export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFul
           <Surface elevation={4} style={{ borderRadius: 32 }}><IconButton size={34} icon={() => <CompanionAvatar look={p.look} kind={p.avatar} state={state} viseme={state === 'speaking' ? sp.viseme : undefined} size={44} label={p.name} />} accessibilityLabel={`Open ${p.name}, your AI companion`} accessibilityHint="Press and hold for a quick chat" onPress={() => (onOpenFull ? onOpenFull() : setOpen(true))} onLongPress={() => setOpen(true)} style={{ margin: 6, width: 52, height: 52 }} /></Surface>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
