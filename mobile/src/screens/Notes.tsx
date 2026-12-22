@@ -15,7 +15,7 @@ export function NotesScreen({ navigation }: any) {
   const shown = notes.filter((n) => !q || `${n.title} ${n.body_text ?? ''}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <View style={{ flex: 1 }}>
-      <ScreenTop title="Notes" actions={notes.length ? <View style={{ backgroundColor: 'rgba(99,102,241,0.12)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ fontWeight: '800', fontSize: 12 }}>{notes.length} notes</Text></View> : undefined} />
+      <ScreenTop title="Notes" onBack={() => navigation.goBack()} actions={notes.length ? <View style={{ backgroundColor: 'rgba(99,102,241,0.12)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 }}><Text style={{ fontWeight: '800', fontSize: 12 }}>{notes.length} notes</Text></View> : undefined} />
       <Searchbar placeholder="Search notes" value={q} onChangeText={setQ} style={{ marginHorizontal: 14, marginVertical: 8, borderRadius: 18 }} />
       <FlatList data={shown} keyExtractor={(n) => n.id} ListEmptyComponent={<Empty emoji="📝" text="No notes yet. Write your first one." actionLabel="New note" onAction={() => navigation.navigate('NoteEdit', {})} />} contentContainerStyle={{ paddingBottom: 96 }}
         renderItem={({ item }) => <List.Item title={item.title || '(untitled)'} description={plainPreview(item.body_text || item.body || '', 90)} descriptionNumberOfLines={2} left={(p) => <List.Icon {...p} icon={item.pinned ? 'pin' : 'note-text-outline'} />} onPress={() => navigation.navigate('NoteEdit', { id: item.id })} />} />

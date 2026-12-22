@@ -178,3 +178,6 @@ Persona chip layout, floating companion button (tap opens full chat, still pictu
 
 ## 2026-12-22: phone usability fixes
 Fixed from the user's list: welcome praise screen, typing bar above keyboard, repeated characters, Capture sheet, page transitions, header under status bar, home page without scrolling, real logo, Daily Planner layout, task reminders, free-model switching. Checks run: TypeScript, Android bundle export, echo unit test, `mvn test`, full smoke test on a local server (includes the new model-switch case). Not run on a phone.
+
+## 2026-12-22: Stage 1 new phone look (branch claude/look-c-stage1)
+Look C, Day Path home, new bottom bar, Spaces, Needs attention, child home and places (ADR-038). Checks run: TypeScript, Android bundle export, echo/day-path/attention unit tests, screenshots in a browser harness. Not run on a phone (KI-100).

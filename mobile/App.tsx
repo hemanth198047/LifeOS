@@ -1,5 +1,13 @@
 import React from 'react';
-import { ActivityIndicator, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Pressable, useColorScheme, View } from 'react-native';
+import { useFonts } from 'expo-font';
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
+import { CaptureSheet } from './src/components/CaptureSheet';
+import { Snackbar } from './src/ui/paper';
+import { useTokens } from './src/ui/kit';
+import { SpacesScreen } from './src/screens/Spaces';
+import { AttentionScreen } from './src/screens/Attention';
 import { useTheme } from 'react-native-paper';
 import { ExperienceProvider } from './src/experience';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,7 +21,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardProvider, useKeyboardPad } from './src/ui/keyboard';
 import { Welcome } from './src/alive/Welcome';
-import { useExperience, mix } from './src/experience';
+import { useExperience } from './src/experience';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from './src/app';
 import { TodayScreen } from './src/screens/Today';
@@ -51,22 +59,43 @@ import { JournalScreen, WellbeingScreen, AnalyticsScreen, ProgressScreen, Templa
 import { ProjectsScreen, VisionScreen, PlannerScreen } from './src/screens/modules/Plan';
 
 const Tab = createBottomTabNavigator(); const Stack = createNativeStackNavigator();
-const icons: Record<string, string> = { Today: 'calendar-today', Tasks: 'check-circle-outline', Notes: 'note-text-outline', Habits: 'repeat', More: 'dots-horizontal' };
 
 /** Solid colour behind each page. Pages must not be see-through, or two of them show at once while changing screens. */
-const pageColor = (t: any) => (t.colors.flat ? t.colors.background : t.dark ? mix('#12131C', t.colors.primary, 0.08) : mix('#FFFFFF', t.colors.primary, 0.055));
+const pageColor = (t: any) => t.colors.background as string;
 
+const Nothing = () => null;
+/** Bottom bar: Today, Tasks, +, Spaces, Companion. Children get Today, Games, +, Places, Buddy. */
 function Tabs() {
-  const theme: any = useTheme();
+  const theme: any = useTheme(); const k = useTokens(); const { mode } = useExperience(); const child = mode === 'child'; const inset = useSafeAreaInsets();
+  const [capture, setCapture] = React.useState(false); const [saved, setSaved] = React.useState('');
+  const icon = (name: string) => ({ color, size }: { color: string; size: number }) => <MaterialCommunityIcons name={name as any} color={color} size={size + 1} />;
+  const add = () => (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Add something" onPress={() => setCapture(true)}
+        style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, marginTop: -18, backgroundColor: k.fab, borderWidth: 4, borderColor: k.card, alignItems: 'center', justifyContent: 'center', elevation: 6, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+        <MaterialCommunityIcons name="plus" size={28} color={k.onFab} />
+      </Pressable>
+    </View>);
   return (
-    <Tab.Navigator screenOptions={({ route }) => ({ headerShown: false, freezeOnBlur: true, tabBarHideOnKeyboard: true, sceneStyle: { backgroundColor: pageColor(theme) }, tabBarStyle: { backgroundColor: theme.dark ? theme.colors.elevation.level3 : 'rgba(255,255,255,0.97)', borderTopWidth: 1, borderTopColor: theme.dark ? 'rgba(255,255,255,0.08)' : '#ECE8FA', elevation: 14, shadowColor: theme.colors.primary, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: -3 } }, tabBarActiveTintColor: theme.colors.primary, tabBarLabelStyle: { fontWeight: '700' }, tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name={icons[route.name] as any} color={color} size={size} /> })}>
-      <Tab.Screen name="Today" component={TodayScreen} /><Tab.Screen name="Tasks" component={TasksScreen} /><Tab.Screen name="Notes" component={NotesScreen} /><Tab.Screen name="Habits" component={HabitsScreen} /><Tab.Screen name="More" component={MoreScreen} />
-    </Tab.Navigator>
+    <>
+      <Tab.Navigator screenOptions={{ headerShown: false, freezeOnBlur: true, tabBarHideOnKeyboard: true, sceneStyle: { backgroundColor: pageColor(theme) }, tabBarStyle: { backgroundColor: k.card, borderTopWidth: 1, borderTopColor: k.line, height: 66 + inset.bottom, paddingTop: 4 }, tabBarActiveTintColor: theme.colors.primary, tabBarInactiveTintColor: k.muted, tabBarLabelStyle: { fontWeight: '700', fontSize: 11.5 } }}>
+        <Tab.Screen name="Today" component={TodayScreen} options={{ tabBarIcon: icon(child ? 'home-variant-outline' : 'white-balance-sunny') }} />
+        <Tab.Screen name="Play" component={GamesScreen} options={{ tabBarLabel: 'Games', tabBarIcon: icon('gamepad-variant-outline'), ...(child ? {} : { tabBarItemStyle: { display: 'none' } }) }} />
+        <Tab.Screen name="Tasks" component={TasksScreen} options={{ tabBarIcon: icon('checkbox-marked-circle-outline'), ...(child ? { tabBarItemStyle: { display: 'none' } } : {}) }} />
+        <Tab.Screen name="Add" component={Nothing} options={{ tabBarButton: add }} />
+        <Tab.Screen name="Spaces" component={SpacesScreen} options={{ tabBarLabel: child ? 'Places' : 'Spaces', tabBarIcon: icon('view-grid-outline') }} />
+        <Tab.Screen name="Buddy" component={CompanionScreen} options={{ tabBarLabel: child ? 'Buddy' : 'Companion', tabBarIcon: icon('face-woman-shimmer-outline') }} />
+      </Tab.Navigator>
+      <CaptureSheet visible={capture} onClose={() => setCapture(false)} onSaved={setSaved} />
+      <Snackbar visible={!!saved} onDismiss={() => setSaved('')} duration={2500}>{saved}</Snackbar>
+    </>
   );
 }
 
 export default function App() {
   const spinner = <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
+  const [fonts, fontError] = useFonts({ Fraunces_600SemiBold, Baloo2_800ExtraBold });
+  if (!fonts && !fontError) return spinner;
   return (
     <SafeAreaProvider>
       <KeyboardProvider><AppProvider fallback={spinner}><ExperienceProvider><Themed /></ExperienceProvider></AppProvider></KeyboardProvider>
@@ -85,6 +114,7 @@ function Themed() {
         <NavigationContainer ref={navRef} theme={navTheme} onReady={sync} onStateChange={sync}>
           <Stack.Navigator screenOptions={({ route }) => ({ headerShown: false, freezeOnBlur: true, animation: motion === 'off' ? 'none' : 'fade', contentStyle: { backgroundColor: page, paddingBottom: route.name === 'Tabs' || pad ? 0 : inset.bottom } })}>
             <Stack.Screen name="Tabs" component={Tabs} />
+            <Stack.Screen name="Notes" component={NotesScreen} /><Stack.Screen name="Habits" component={HabitsScreen} /><Stack.Screen name="More" component={MoreScreen} /><Stack.Screen name="NeedsAttention" component={AttentionScreen} />
             <Stack.Screen name="TaskEdit" component={TaskEditScreen} /><Stack.Screen name="NoteEdit" component={NoteEditScreen} /><Stack.Screen name="HabitEdit" component={HabitEditScreen} /><Stack.Screen name="GoalEdit" component={GoalEditScreen} />
             <Stack.Screen name="Goals" component={GoalsScreen} /><Stack.Screen name="People" component={PeopleScreen} /><Stack.Screen name="Places" component={PlacesScreen} /><Stack.Screen name="Inbox" component={InboxScreen} /><Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="TasksPlus" component={TasksPlusScreen} />

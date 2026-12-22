@@ -1,6 +1,8 @@
 # Project State (single source for "where are we")
 
-**Latest (2026-12-22):** phone usability fixes Implemented, not Verified on a device (ADR-037, KI-098). Next: build a new APK and check them on a phone. Older sections below may be out of date.
+**Latest (2026-12-22):** Stage 1 phone redesign Implemented on branch `claude/look-c-stage1`, not merged, not Verified (ADR-038, KI-100).
+
+Earlier the same day: phone usability fixes Implemented, not Verified on a device (ADR-037, KI-098). Next: build a new APK and check them on a phone. Older sections below may be out of date.
 
 _Last updated: 2026-12-19 (session 1, batch B7 done)_
 

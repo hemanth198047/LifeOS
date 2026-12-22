@@ -41,7 +41,7 @@ export function MoreScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1 }}>
       <Soft>
-        <ScreenHeader title="More & Explore" />
+        <ScreenHeader title="All tools" onBack={() => navigation.goBack()} />
         <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
           <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <LinearGradient colors={[k.primary, k.accent]} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>{String(name).slice(0, 1).toUpperCase()}</Text></LinearGradient>

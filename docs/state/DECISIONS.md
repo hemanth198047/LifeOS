@@ -155,3 +155,11 @@ Instead of hand-editing ~45 screens, `mobile/src/ui/paper.tsx` re-exports react-
 - The home page is built to fit one screen. The inline due list, habit checklist, study and nudge cards moved off it (nudges now show on the notifications screen).
 - Task reminders are on unless switched off; new Android channel `task-reminders` (high importance).
 - A hand-picked model on a free or local provider that hits its limit borrows up to three other models of that provider for that request. Paid providers never switch. The saved choice is not changed.
+
+## ADR-038: Phone look "C" and the Day Path home (2026-12-22)
+- The default theme is now warm ivory with teal and saffron, Fraunces headings. Child mode is sky blue, violet and coral with Baloo 2. Colours per look live in `lookFor()` (`experience.tsx`); a theme picked by hand keeps its own main colour.
+- Home is the Day Path (`alive/DayPath.tsx`, ordering in `core/daypath.ts`): tasks, habits, events, planned blocks, study items and the journal in time order, with only the stops around "now" so it fits one screen. The companion greeting card, quick tiles and today line left the home page.
+- Bottom bar: Today, Tasks, +, Spaces, Companion (children: Today, Games, +, Places, Buddy). Notes, Habits and the old More screen ("All tools") are stack pages.
+- New "Needs attention" page (`core/attention.ts`) uses existing endpoints; no server change.
+- Fonts: `@expo-google-fonts/fraunces` and `baloo-2` (OFL), loaded with `expo-font`.
+- Phone only. The web app is unchanged.

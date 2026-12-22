@@ -123,3 +123,6 @@ Keyboard position, header spacing, page transitions, welcome screen, capture she
 
 ## KI-099: Model switching needs more than one option
 With one provider and one model available, a used-up free limit still ends in the plain summary. Adding more free providers in AI settings widens the choice.
+
+## KI-100: Stage 1 phone screens not run on a device
+Checked with type-check, Android bundle export, unit tests for day-path and attention logic, and browser-rendered screenshots with stand-in data. The bottom bar (raised +), font loading, voice auto-start from the mic button and the hidden tabs in child mode have not been seen running. Capture still saves one item at a time (Stage 2). The web app keeps the old look.

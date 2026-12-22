@@ -52,9 +52,9 @@ export function CompanionDock({ route, onOpenFull }: { route?: string; onOpenFul
   useEffect(() => { if (!caption) return; const t = setTimeout(() => setCaption(null), 12_000); return () => clearTimeout(t); }, [caption]);
   useEffect(() => { scroll.current?.scrollToEnd?.({ animated: false }); }, [msgs, busy]);
 
-  if (!o.ready || !p || prefs.focus_mode || ['Companion', 'CompanionStudio', 'Today'].includes(String(route ?? currentRoute()))) return null;   // Today has its own companion card
+  if (!o.ready || !p || prefs.focus_mode || ['Companion', 'CompanionStudio', 'Today', 'Buddy', 'Spaces', 'NeedsAttention'].includes(String(route ?? currentRoute()))) return null;   // Today has its own companion card
   if (pad && !open) return null;   // never float over the box being typed in
-  const onTab = ['Tasks', 'Notes', 'Habits', 'More'].includes(String(route));
+  const onTab = ['Tasks', 'Play'].includes(String(route));
   const state = ls.listening ? 'listening' : sp.speaking ? 'speaking' : busy ? 'thinking' : 'idle';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: pad ? 8 : (onTab ? 136 : 16 + inset.bottom), alignItems: 'flex-end', paddingHorizontal: 12 }}>

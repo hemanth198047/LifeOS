@@ -146,3 +146,6 @@ Statuses: Discovered · Designed · In Progress · Implemented · Tested · Veri
 
 ## Phone usability fixes (2026-12-22)
 Implemented, not Verified on a device. See ADR-037, KI-098, KI-099.
+
+## Phone redesign, stage 1 (2026-12-22)
+Implemented, not Verified on a device. See ADR-038, KI-100. Stages 2 and 3 not started.

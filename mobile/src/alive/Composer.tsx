@@ -35,8 +35,9 @@ export function Composer({ value, onChange, onSend, placeholder, busy, autoFocus
 }
 
 /** Small microphone button for any text field: appends what you say to the text (you can still edit it before saving or sending). */
-export function MicButton({ onText, label = 'Speak instead of typing' }: { onText: (t: string) => void; label?: string }) {
+export function MicButton({ onText, label = 'Speak instead of typing', autoStart }: { onText: (t: string) => void; label?: string; autoStart?: boolean }) {
   const k = useTokens(); const L = useListener(onText);
+  React.useEffect(() => { if (autoStart) L.start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View style={{ alignItems: 'flex-start' }}>
       <Pressable accessibilityRole="button" accessibilityLabel={L.listening ? 'Stop listening' : label} onPress={() => (L.listening ? L.stop() : L.start())}

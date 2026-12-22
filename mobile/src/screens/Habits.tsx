@@ -29,7 +29,7 @@ export function HabitsScreen({ navigation }: any) {
   return (
     <View style={{ flex: 1 }}>
       <Soft>
-        <ScreenHeader title="Habits" badge={best ? `🔥 ${best} day streak` : undefined} />
+        <ScreenHeader title="Habits" onBack={() => navigation.goBack()} badge={best ? `🔥 ${best} day streak` : undefined} />
         <FlatList data={groups} keyExtractor={(g) => g.label} contentContainerStyle={{ paddingBottom: 120 }}
           ListHeaderComponent={<View>
             <Panel style={{ gap: 10 }}>
