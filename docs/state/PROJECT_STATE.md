@@ -1,6 +1,6 @@
 # Project State (single source for "where are we")
 
-**Latest (2026-12-22):** phone look D released (ADR-041); parent or admin confirms a change to adult (ADR-040). Not yet checked on a real phone.
+**Latest (2026-12-22):** phone look D with light/dark choice and theme cards released (ADR-041, ADR-042). Not yet checked on a real phone in light mode.
 
 Earlier the same day: phone usability fixes Implemented, not Verified on a device (ADR-037, KI-098). Next: build a new APK and check them on a phone. Older sections below may be out of date.
 
