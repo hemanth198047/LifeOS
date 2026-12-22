@@ -86,6 +86,17 @@ public class AuthService {
         return issue((UUID) row.get().get("id"), UUID.randomUUID());
     }
 
+    /** Checks another person's email and password without signing them in (used when an adult confirms something on a child's screen). */
+    public UUID verify(String email, String password, String attemptsKey) {
+        String who = email.trim().toLowerCase(); throttle(attemptsKey); throttle(who);
+        var row = jdbc.sql("select id, password_hash from users where lower(email) = ? and disabled_at is null").param(who).query().listOfRows().stream().findFirst();
+        String hash = row.map(r -> (String) r.get("password_hash")).orElse("$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidinva");
+        boolean ok = encoder.matches(password, hash) && row.isPresent();
+        if (!ok) { failed(attemptsKey); failed(who); throw ApiException.forbidden("That email and password did not match"); }
+        FAILS.remove(who); FAILS.remove(attemptsKey);
+        return (UUID) row.get().get("id");
+    }
+
     /** Rotates the refresh token. Presenting an already-used token revokes the whole token family. */
     @Transactional
     public Tokens refresh(String refreshToken) {

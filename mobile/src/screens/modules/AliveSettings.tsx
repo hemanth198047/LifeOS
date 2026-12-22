@@ -6,13 +6,29 @@ import { DateField } from '../../components/ui';
 import { Banner, Button, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
-import { OnlineScreen, useAct, useGet } from '../../online';
+import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Panel, useTokens } from '../../ui/kit';
 import { MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
 
 type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => { const k = useTokens(); return <Panel style={{ gap: 10 }}><Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{title}</Text>{children}</Panel>; };
 const EMOJI: Record<string, string> = { child: '🧒', teen: '🧑‍🎓', young_adult: '🎓', professional: '💼', lifelong: '📚' };
+
+/** A parent or the server admin types their own sign-in to make this an adult account. */
+function AdultConfirm() {
+  const o = useOnline(); const { reload } = useExperience(); const [open, setOpen] = useState(false); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  if (!open) return <Button mode="outlined" onPress={() => setOpen(true)}>Ask a parent or admin to confirm 18 or over</Button>;
+  const go = async () => { setBusy(true); setErr(null); try { await o.send('POST', '/me/age-group/confirm', { email: email.trim(), password }); setOpen(false); reload(); } catch (e: any) { setErr(e?.message ?? 'Could not confirm'); } finally { setPassword(''); setBusy(false); } };
+  return (
+    <View style={{ gap: 8 }}>
+      <Text>Parent or server admin: enter your own email and password.</Text>
+      <TextInput label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
+      <TextInput label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
+      {err ? <HelperText type="error" visible>{err}</HelperText> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}><Button onPress={() => { setPassword(''); setOpen(false); }}>Cancel</Button><Button mode="contained" loading={busy} disabled={busy || !email || !password} onPress={go}>Confirm</Button></View>
+    </View>
+  );
+}
 
 /** Appearance and experience: same choices as web (style, age group, theme, text size, motion, focus, safety). */
 export function AppearanceScreen() {
@@ -36,6 +52,7 @@ export function AppearanceScreen() {
         <Text style={{ fontWeight: '700', color: k.ink }}>Age group (self-declared, not verified)</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>{[['under13', 'Under 13'], ['teen', '13 to 17'], ['adult', '18 or over']].map(([v, l]) => <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: prefs.age_group === v }} onPress={() => changeAge(v)} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: prefs.age_group === v ? k.primary : k.soft(0.1) }}><Text style={{ fontWeight: '700', color: prefs.age_group === v ? '#fff' : k.ink, fontSize: 13 }}>{l}</Text></Pressable>)}</View>
         {prefs.age_group !== 'adult' && <HelperText type="info" visible>Safe mode is on for your age group. It cannot be switched off from this account.</HelperText>}
+        {prefs.age_group !== 'adult' && <AdultConfirm />}
       </Section>
       <Section title="Color theme">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

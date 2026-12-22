@@ -1,4 +1,5 @@
-import { Alert, Badge, Card, Group, Select, SimpleGrid, Slider, Stack, Switch, Text, Title, UnstyledButton, ColorSwatch, SegmentedControl, useMantineTheme, useMantineColorScheme, NumberInput } from '@mantine/core';
+import { useState } from 'react';
+import { Alert, Button, PasswordInput, TextInput, Badge, Card, Group, Select, SimpleGrid, Slider, Stack, Switch, Text, Title, UnstyledButton, ColorSwatch, SegmentedControl, useMantineTheme, useMantineColorScheme, NumberInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../api';
@@ -6,6 +7,21 @@ import { MODES, THEMES, useExperience, type Prefs } from '../experience';
 import { Pop } from '../components/Motion';
 
 type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
+
+/** A parent or the server admin types their own sign-in to make this an adult account. */
+function AdultConfirm() {
+  const qc = useQueryClient(); const [open, setOpen] = useState(false); const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
+  const confirm = useMutation({ mutationFn: () => api('/me/age-group/confirm', 'POST', { email, password }), onSuccess: () => { setPassword(''); setOpen(false); qc.invalidateQueries(); notifications.show({ message: 'This account is now set to 18 or over.' }); }, onError: (e) => { setPassword(''); notifications.show({ color: 'red', message: (e as ApiError).message }); } });
+  if (!open) return <Button variant="light" w="fit-content" onClick={() => setOpen(true)}>Ask a parent or admin to confirm 18 or over</Button>;
+  return (
+    <Stack gap="xs" maw={360}>
+      <Text size="sm">Parent or server admin: enter your own email and password.</Text>
+      <TextInput label="Email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
+      <PasswordInput label="Password" autoComplete="off" value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
+      <Group><Button loading={confirm.isPending} disabled={!email || !password} onClick={() => confirm.mutate()}>Confirm</Button><Button variant="subtle" onClick={() => { setPassword(''); setOpen(false); }}>Cancel</Button></Group>
+    </Stack>
+  );
+}
 
 export function AppearancePage() {
   const { prefs, save } = useExperience(); const theme = useMantineTheme(); const { colorScheme, setColorScheme } = useMantineColorScheme(); const qc = useQueryClient();
@@ -26,7 +42,8 @@ export function AppearancePage() {
           data={Object.entries(MODES).map(([v, m]) => ({ value: v, label: `${m.label} — ${m.blurb}` }))} value={prefs.experience_mode} onChange={changeMode} />
         <Select label="Age group (self-declared)" description="Used for safety defaults only. It is not verified." allowDeselect={false} value={prefs.age_group} onChange={changeAge}
           data={[{ value: 'under13', label: 'Under 13' }, { value: 'teen', label: '13 to 17' }, { value: 'adult', label: '18 or over' }]} />
-        {prefs.age_group !== 'adult' && <Alert color="blue">Safe mode is on for your age group. It cannot be switched off from this account. Guardian accounts are coming in a later update.</Alert>}
+        {prefs.age_group !== 'adult' && <Alert color="blue">Safe mode is on for your age group. It cannot be switched off from this account.</Alert>}
+        {prefs.age_group !== 'adult' && <AdultConfirm />}
       </Stack></Card>
 
       <Card withBorder><Stack gap="sm">
