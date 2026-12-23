@@ -242,7 +242,7 @@ post finance/transactions "{\"accountId\":\"$AC\",\"txnDate\":\"$TODAY\",\"type\
 post finance/transactions "{\"txnDate\":\"$TODAY\",\"type\":\"expense\",\"amount\":250,\"category\":\"Food\",\"note\":\"=SUM(1)\"}" >/dev/null
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/finance/transactions" -d "{\"txnDate\":\"$TODAY\",\"type\":\"expense\",\"amount\":-5}")" -ge 400 ] || { echo "negative amount accepted"; exit 1; }
 post finance/budgets '{"period":"monthly","category":"Food","amount":200}' >/dev/null
-get finance/overview | jq -e '(.budgetVariance[]|select(.category=="Food")|.spent==250) and (.netWorth[0].net==30000) and (.disclaimer|length>10)' >/dev/null || { echo "finance overview wrong"; exit 1; }
+get finance/overview | jq -e '(.budgetVariance[]|select(.category=="Food")|.spent==250) and (.netWorth[0].net==31000.5) and (.disclaimer|length>10)' >/dev/null || { echo "finance overview wrong"; exit 1; }
 curl -fsS -H "$(auth "$TA")" "$W/finance/transactions/export.csv" | grep -q "\"'=SUM" || { echo "finance csv formula not neutralised"; exit 1; }
 post "finance/transactions/import?dryRun=true" "$(printf 'date,type,amount\n%s,expense,10\nbad,expense,x\n' "$TODAY" | jq -Rs '{csv:.}')" | jq -e '.valid==1 and (.errors|length)==1' >/dev/null || { echo "import dry run wrong"; exit 1; }
 post finance/transactions/import "$(printf 'date,type,amount,category\n%s,expense,10,Misc\n' "$TODAY" | jq -Rs '{csv:.}')" | jq -e '.imported==1' >/dev/null || { echo "import failed"; exit 1; }
@@ -250,6 +250,22 @@ RB=$(post finance/recurring "{\"kind\":\"subscription\",\"name\":\"Streaming\",\
 post "finance/recurring/$RB/paid?record=true" | jq -e '.nextDue!=""' >/dev/null || { echo "mark paid failed"; exit 1; }
 LN=$(post finance/loans "{\"name\":\"Car loan\",\"principal\":120000,\"annualRate\":12,\"tenureMonths\":12,\"startDate\":\"$TODAY\"}" | jq -r .id)
 get "finance/loans/$LN/schedule" | jq -e '(.emi>10660 and .emi<10670) and (.schedule|length)==12 and (.schedule[11].balance==0)' >/dev/null || { echo "loan schedule wrong"; exit 1; }
+# finance module: balances, transfers, receipts, statement import, insights, debt plan, AI opt-in
+CA=$(post finance/accounts '{"name":"Cash","kind":"cash","balance":100}' | jq -r .id)
+post finance/transactions "{\"accountId\":\"$AC\",\"toAccountId\":\"$CA\",\"txnDate\":\"$TODAY\",\"type\":\"transfer\",\"amount\":400}" >/dev/null
+get finance/accounts | jq -e --arg c "$CA" '(.[]|select(.id==$c)|.balance)==500' >/dev/null || { echo "transfer did not move balance"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/finance/transactions" -d "{\"txnDate\":\"$TODAY\",\"type\":\"transfer\",\"amount\":5}")" = 400 ] || { echo "transfer without accounts accepted"; exit 1; }
+RD=$(post documents '{"title":"Bill","category":"receipt"}' | jq -r .id)
+post finance/transactions "{\"txnDate\":\"$TODAY\",\"type\":\"expense\",\"amount\":12,\"documentId\":\"$RD\"}" | jq -e .id >/dev/null || { echo "receipt link failed"; exit 1; }
+ST=$(printf 'Bank statement\n\nDate,Narration,Withdrawal Amt.,Deposit Amt.\n%s,UPI-SWIGGY-99,"1,200.00",\n%s,SALARY,,5000\n' "$(date -d "$TODAY" +%d/%m/%Y)" "$(date -d "$TODAY" +%d/%m/%Y)" | jq -Rs '{csv:.}')
+post "finance/statement?dryRun=true" "$ST" | jq -e '.new==2 and .added==0 and .preview[0].category=="Food"' >/dev/null || { echo "statement preview wrong"; exit 1; }
+post finance/statement "$ST" | jq -e '.added==2' >/dev/null || { echo "statement import failed"; exit 1; }
+post finance/statement "$ST" | jq -e '.added==0 and .alreadyRecorded==2' >/dev/null || { echo "statement re-import duplicated"; exit 1; }
+get finance/insights | jq -e '.forecast.spentSoFar>0 and (.duplicates|type)=="array" and (.disclaimer|length>10)' >/dev/null || { echo "finance insights wrong"; exit 1; }
+get finance/categories | jq -e '.expense|index("Food")!=null' >/dev/null || { echo "finance categories wrong"; exit 1; }
+post finance/debt-plan '{"extra":1000}' | jq -e '.highestRateFirst.finishes and .highestRateFirst.months<12' >/dev/null || { echo "debt plan wrong"; exit 1; }
+get finance/settings | jq -e '.aiEnabled==false' >/dev/null || { echo "finance AI should be off by default"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/finance/ai-summary" -d '{}')" = 409 ] || { echo "finance AI ran without opt-in"; exit 1; }
 
 DK=$(post learning/decks '{"name":"Spanish"}' | jq -r .id); CD=$(post learning/cards "{\"deckId\":\"$DK\",\"front\":\"hola\",\"back\":\"hello\"}" | jq -r .id)
 get learning/cards/due | jq -e 'length==1' >/dev/null || { echo "new card not due"; exit 1; }

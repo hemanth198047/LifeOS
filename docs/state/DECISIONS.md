@@ -181,3 +181,11 @@ The user found the guardian screens confusing. For adult accounts "Guardians and
 
 ## ADR-044: remove parent/guardian accounts and age restrictions (2026-12-23, supersedes ADR-040 and ADR-043)
 Owner's decision: remove the parent/child/guardian concept and age-based protections for now; they may be added later. Removed: guardian screens, API and limits, age-group choice, age confirmation, automatic safe mode. V29 sets every account to adult and lifts what an age group had forced. Old tables and columns are kept unused so nothing is destroyed. Kept: crisis replies, report/block and room moderation, safe mode as an opt-in switch. Consequence: any child using the app now gets the same access as an adult. This departs from spec §58 (child safety), which would need to be restored before offering the app to children.
+
+## ADR-045: complete the personal finance module (2026-12-23)
+Owner chose: easier daily use, insights and planning, receipts and documents, statement import; AI allowed only if the user opts in; build without a design round.
+- All money figures come from deterministic code (`FinanceMath`, `StatementParser`). No currency conversion.
+- Account balance = the figure last typed, plus entries added afterwards and dated from that day on (view `fin_account_balances`). Older entries, such as an imported history, do not move it. Cards now count as money owed in net worth.
+- Receipts reuse the encrypted Documents store (category `receipt`); no new native module, so the change can reach phones over the air.
+- AI: off by default (`fin_settings.ai_enabled`). Only monthly totals by category and budgets are sent, when the user asks for a summary. This narrows the earlier "finance is never sent to AI" rule.
+- Statement import is CSV/tab/semicolon text only. PDF and Excel statements are not read.

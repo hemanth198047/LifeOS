@@ -216,3 +216,6 @@ KI-106. Mobile type check, Android export, web build and browser run of 63 route
 
 ## 2026-12-23: guardian concept and age restrictions removed
 ADR-044. Backend package, full smoke.sh on a fresh database, mobile contract test, mobile type check, web build and browser run of 62 routes passed; V29 applied to a local database holding under-18 rows. Not tried on a phone. Web pages not looked at.
+
+## 2026-12-23: personal finance module
+ADR-045, V30. Backend package with unit tests, full smoke.sh on a fresh database, mobile type check, four mobile test files, Android export and web build passed. Phone screens and web page looked at in a browser with sample data. Not tried on a phone; AI summary not run against a real provider.

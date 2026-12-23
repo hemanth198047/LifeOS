@@ -25,10 +25,10 @@ public class FinanceController extends ResourceController {
     static final String DISCLAIMER = "Planning aid only. Figures come from what you entered, are not converted between currencies, and are not financial, tax or investment advice.";
     private final UserZone zones;
     private final Map<String, Res> R = Map.of(
-        "accounts", Res.of("fin_accounts", "name:text", "kind:text", "currency:char(3)", "balance:numeric").personal().archivable().required("name").order("name").build(),
-        "transactions", Res.of("fin_transactions", "account_id:uuid", "txn_date:date", "type:text", "amount:numeric", "currency:char(3)", "category:text", "note:text").personal().required("txnDate", "type", "amount").filters("type", "category").search("category", "note").order("txn_date desc, created_at desc").refs("account_id", "fin_accounts").build(),
+        "accounts", Res.of("fin_accounts", "name:text", "kind:text", "currency:char(3)", "balance:numeric", "balance_set_at:timestamptz").personal().archivable().required("name").order("name").build(),
+        "transactions", Res.of("fin_transactions", "account_id:uuid", "to_account_id:uuid", "document_id:uuid", "txn_date:date", "type:text", "amount:numeric", "currency:char(3)", "category:text", "note:text").personal().required("txnDate", "type", "amount").filters("type", "category").search("category", "note").order("txn_date desc, created_at desc").refs("account_id", "fin_accounts", "to_account_id", "fin_accounts", "document_id", "documents").build(),
         "budgets", Res.of("fin_budgets", "period:text", "category:text", "amount:numeric", "currency:char(3)").personal().required("period", "category", "amount").order("period, category").build(),
-        "recurring", Res.of("fin_recurring", "kind:text", "name:text", "amount:numeric", "currency:char(3)", "category:text", "cycle:text", "next_due:date", "remind_days_before:int", "active:boolean", "notes:text").personal().required("name").filters("kind").order("next_due nulls last, name").build(),
+        "recurring", Res.of("fin_recurring", "kind:text", "name:text", "amount:numeric", "currency:char(3)", "category:text", "cycle:text", "next_due:date", "remind_days_before:int", "active:boolean", "notes:text", "document_id:uuid").personal().required("name").filters("kind").order("next_due nulls last, name").refs("document_id", "documents").build(),
         "goals", Res.of("fin_goals", "kind:text", "name:text", "target:numeric", "saved:numeric", "currency:char(3)", "target_date:date", "notes:text", "done:boolean").personal().required("name", "target").filters("kind").order("done, target_date nulls last").build(),
         "loans", Res.of("fin_loans", "name:text", "principal:numeric", "annual_rate:numeric", "tenure_months:int", "start_date:date", "currency:char(3)", "paid_months:int").personal().required("name", "principal", "tenureMonths", "startDate").order("start_date").build());
     public FinanceController(JdbcClient jdbc, WorkspaceService workspaces, UserZone zones) { super(jdbc, workspaces); this.zones = zones; }
@@ -38,11 +38,35 @@ public class FinanceController extends ResourceController {
 
     @GetMapping("/{res}") List<Map<String, Object>> list(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable String res, @RequestParam Map<String, String> q) {
         var rows = doList(j, ws, res, q);
+        if ("accounts".equals(res)) {   // show the balance including entries added since it was typed
+            var now = new HashMap<Object, Object>();
+            jdbc.sql("select id, balance from fin_account_balances where workspace_id = ? and user_id = ?").param(ws).param(uid(j)).query().listOfRows().forEach(r -> now.put(r.get("id"), r.get("balance")));
+            rows.forEach(r -> r.put("balance", now.getOrDefault(r.get("id"), r.get("balance"))));
+        }
         if ("loans".equals(res)) rows.forEach(r -> r.put("emi", emi((BigDecimal) r.get("principal"), (BigDecimal) r.get("annualRate"), (Integer) r.get("tenureMonths"))));
         return rows; }
-    @PostMapping("/{res}") Map<String, Object> create(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable String res, @RequestBody Map<String, Object> b) { return doCreate(j, ws, res, upper(b)); }
-    @PatchMapping("/{res}/{id}") void patch(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable String res, @PathVariable UUID id, @RequestBody Map<String, Object> b) { doPatch(j, ws, res, id, upper(b)); }
+    @PostMapping("/{res}") Map<String, Object> create(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable String res, @RequestBody Map<String, Object> b) { var v = checked(res, upper(b), true); if ("transactions".equals(res)) sameCurrency(uid(j), ws, v); return doCreate(j, ws, res, v); }
+    @PatchMapping("/{res}/{id}") void patch(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable String res, @PathVariable UUID id, @RequestBody Map<String, Object> b) { var v = checked(res, upper(b), false); if ("transactions".equals(res)) sameCurrency(uid(j), ws, v); doPatch(j, ws, res, id, v); }
     @DeleteMapping("/{res}/{id}") void delete(@AuthenticationPrincipal Jwt j, @PathVariable UUID ws, @PathVariable String res, @PathVariable UUID id) { doDelete(j, ws, res, id); }
+
+    private static Map<String, Object> checked(String res, Map<String, Object> b, boolean creating) {
+        b.remove("balanceSetAt");
+        if ("accounts".equals(res) && !creating && b.get("balance") != null) b.put("balanceSetAt", java.time.OffsetDateTime.now().toString());   // a typed balance is true as of now
+        if ("transactions".equals(res) && "transfer".equals(b.get("type"))) {
+            Object from = b.get("accountId"), to = b.get("toAccountId");
+            if (from == null || to == null || from.toString().isBlank() || to.toString().isBlank() || from.equals(to)) throw new ApiException(HttpStatus.BAD_REQUEST, "A transfer needs two different accounts");
+            b.putIfAbsent("category", "Transfer");
+        }
+        return b;
+    }
+
+    /** Nothing is converted, so a transfer only works between accounts that share a currency. */
+    private void sameCurrency(UUID u, UUID ws, Map<String, Object> b) {
+        if (!"transfer".equals(b.get("type"))) return;
+        var found = jdbc.sql("select trim(currency) from fin_accounts where user_id = ? and workspace_id = ? and cast(id as text) in (?, ?)").param(u).param(ws).param(b.get("accountId").toString()).param(b.get("toAccountId").toString()).query(String.class).list();
+        if (found.stream().distinct().count() > 1) throw new ApiException(HttpStatus.BAD_REQUEST, "Both accounts must use the same currency");
+        if (!found.isEmpty()) b.put("currency", found.get(0));
+    }
 
     static BigDecimal emi(BigDecimal p, BigDecimal annualRate, int n) {
         if (annualRate.signum() == 0) return p.divide(BigDecimal.valueOf(n), 2, RoundingMode.HALF_UP);
@@ -86,7 +110,7 @@ public class FinanceController extends ResourceController {
         UUID u = uid(j); workspaces.requireRole(ws, u, "viewer"); LocalDate today = zones.today(u);
         YearMonth ym = month == null ? YearMonth.from(today) : YearMonth.parse(month); LocalDate from = ym.atDay(1), to = ym.atEndOfMonth();
         Map<String, Object> o = new LinkedHashMap<>(); o.put("month", ym.toString()); o.put("disclaimer", DISCLAIMER);
-        o.put("totals", Crud.rows(jdbc.sql("select trim(currency) currency, type, sum(amount) total from fin_transactions where user_id = ? and workspace_id = ? and txn_date between ? and ? group by 1,2 order by 1,2").param(u).param(ws).param(from).param(to).query().listOfRows()));
+        o.put("totals", Crud.rows(jdbc.sql("select trim(currency) currency, type, sum(amount) total from fin_transactions where user_id = ? and workspace_id = ? and type <> 'transfer' and txn_date between ? and ? group by 1,2 order by 1,2").param(u).param(ws).param(from).param(to).query().listOfRows()));
         o.put("byCategory", Crud.rows(jdbc.sql("select trim(currency) currency, category, sum(amount) spent from fin_transactions where user_id = ? and workspace_id = ? and type = 'expense' and txn_date between ? and ? group by 1,2 order by 3 desc").param(u).param(ws).param(from).param(to).query().listOfRows()));
         o.put("budgetVariance", Crud.rows(jdbc.sql("""
             select trim(b.currency) currency, b.category, b.period, b.amount budget,
@@ -94,7 +118,7 @@ public class FinanceController extends ResourceController {
                              and t.txn_date between case when b.period = 'annual' then make_date(?, 1, 1) else ? end and case when b.period = 'annual' then make_date(?, 12, 31) else ? end), 0) spent
             from fin_budgets b where b.user_id = ? and b.workspace_id = ? order by b.period, b.category""").param(ym.getYear()).param(from).param(ym.getYear()).param(to).param(u).param(ws).query().listOfRows()));
         o.put("cashFlow", Crud.rows(jdbc.sql("select to_char(txn_date, 'YYYY-MM') as month, trim(currency) currency, sum(amount) filter (where type = 'income') income, sum(amount) filter (where type = 'expense') expense from fin_transactions where user_id = ? and workspace_id = ? and txn_date >= ? and txn_date <= ? group by 1,2 order by 1,2").param(u).param(ws).param(ym.minusMonths(5).atDay(1)).param(to).query().listOfRows()));
-        o.put("netWorth", Crud.rows(jdbc.sql("select trim(currency) currency, sum(case when kind in ('loan','other_liability') then -balance else balance end) net, sum(case when kind in ('loan','other_liability') then 0 else balance end) assets, sum(case when kind in ('loan','other_liability') then balance else 0 end) liabilities from fin_accounts where user_id = ? and workspace_id = ? and archived_at is null group by 1").param(u).param(ws).query().listOfRows()));
+        o.put("netWorth", Crud.rows(jdbc.sql("select trim(currency) currency, sum(case when kind in ('card','loan','other_liability') then -balance else balance end) net, sum(case when kind in ('card','loan','other_liability') then 0 else balance end) assets, sum(case when kind in ('card','loan','other_liability') then balance else 0 end) liabilities from fin_account_balances where user_id = ? and workspace_id = ? and archived_at is null group by 1").param(u).param(ws).query().listOfRows()));
         o.put("dueSoon", Crud.rows(jdbc.sql("select id, kind, name, amount, trim(currency) currency, next_due from fin_recurring where user_id = ? and workspace_id = ? and active and next_due <= ? order by next_due limit 20").param(u).param(ws).param(today.plusDays(30)).query().listOfRows()));
         return o;
     }

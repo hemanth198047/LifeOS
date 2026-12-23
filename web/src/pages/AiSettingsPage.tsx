@@ -54,7 +54,7 @@ export function AiSettingsPage() {
           <Text size="xs" c="dimmed" mt={4}>Free providers are tried in the order below; if one is rate-limited or down, the next is used automatically. Paid keys are used first only for requests where you choose "Full power" (or if you pick Paid first).</Text></div>
         <Checkbox label="If every free provider is unavailable, fall back to my paid key" checked={!!s?.paidFallback} onChange={(e) => save({ paidFallback: e.currentTarget.checked })} />
         <Checkbox label="Allow the assistant to read the text of my notes as context" checked={!!s?.ctxNotes} onChange={(e) => save({ ctxNotes: e.currentTarget.checked })} />
-        <Text size="xs" c="dimmed">Journal, finance, contacts, wellbeing and document files are never sent to AI.</Text>
+        <Text size="xs" c="dimmed">Journal, contacts, wellbeing and document files are never sent to AI. Finance totals are sent only if you allow it in Finance.</Text>
         <Group><NumberInput label="Requests per day" min={0} max={100000} value={s?.dailyRequestLimit ?? 200} onChange={(v) => v !== '' && save({ dailyRequestLimit: v })} w={160} />
           <NumberInput label="Tokens per month (0 = no limit)" min={0} step={100000} value={s?.monthlyTokenLimit ?? 0} onChange={(v) => v !== '' && save({ monthlyTokenLimit: v })} w={240} /></Group>
         {s && <Text size="xs" c="dimmed">Today: {s.usage.requestsToday} requests · This month: {Number(s.usage.tokensMonth).toLocaleString()} tokens{Number(s.usage.costMonth) > 0 ? ` · about ${Number(s.usage.costMonth).toFixed(2)} spent (estimate)` : ''}</Text>}
