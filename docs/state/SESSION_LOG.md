@@ -213,3 +213,6 @@ ADR-043. Backend package, the age-group and opt-in part of smoke.sh, mobile type
 
 ## 2026-12-22: show who is signed in
 KI-106. Mobile type check, Android export, web build and browser run of 63 routes passed; Home and More looked at in screenshots. Web menu not looked at. Not tried on a phone.
+
+## 2026-12-23: guardian concept and age restrictions removed
+ADR-044. Backend package, full smoke.sh on a fresh database, mobile contract test, mobile type check, web build and browser run of 62 routes passed; V29 applied to a local database holding under-18 rows. Not tried on a phone. Web pages not looked at.

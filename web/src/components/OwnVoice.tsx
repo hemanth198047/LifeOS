@@ -47,7 +47,7 @@ export function OwnVoice({ p, onTest, onChanged }: { p: any; onTest: () => void;
   const unpaid = useMutation({ mutationFn: () => api('/me/companion/voice/paid', 'DELETE'), onSuccess: refresh });
 
   const s = st.data; if (!s) return null;
-  if (!s.allowed) return <Alert color="gray" title="Your own voice">Recording a voice is only for adult accounts. The companion uses a built-in voice.</Alert>;
+  if (!s.allowed) return <Alert color="gray" title="Your own voice">Recording a voice is off while safe mode is on. The companion uses a built-in voice.</Alert>;
   const engines = s.engines ?? [];
   return (
     <Stack gap="xs" aria-label="Your own voice">

@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ActionIcon, AppShell, ThemeIcon, Box, Burger, Group, NavLink, ScrollArea, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconShieldCheck, IconChartDots } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconChartDots } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api, auth } from './api';
@@ -13,7 +13,7 @@ import { logout } from './api';
 import { Logo } from './components/Logo';
 import { Reveal } from './components/Motion';
 import { CompanionDock } from './components/CompanionDock';
-import { guardianShown, navAllowed, useExperience } from './experience';
+import { navAllowed, useExperience } from './experience';
 import { useWorkspaces } from './workspace';
 
 // Only implemented destinations are listed (no dead links). More arrive per docs/DEVELOPMENT_BATCHES.md.
@@ -45,7 +45,6 @@ const NAV = [
   { to: '/study-plan', label: 'Study plan', icon: IconCalendarStats },
   { to: '/games', label: 'Games', icon: IconPuzzle },
   { to: '/visuals', label: 'Maths pictures', icon: IconChartDots },
-  { to: '/guardian', label: 'Guardians', icon: IconShieldCheck },
   { to: '/rooms', label: 'Study rooms', icon: IconUsersGroup },
   { to: '/library', label: 'Library', icon: IconBooks },
   { to: '/insights', label: 'Insights', icon: IconHeartHandshake },
@@ -68,7 +67,7 @@ const GROUPS: { id: string; label: string; color: string; icon: typeof IconSun; 
   { id: 'plan', label: 'Plan & do', color: 'indigo', icon: IconLayoutList, items: ['/planner', '/projects', '/goals', '/vision', '/habits', '/routines', '/focus', '/time'] },
   { id: 'learn', label: 'Learn', color: 'teal', icon: IconSchool, items: ['/learning', '/curriculum', '/study-plan', '/games', '/visuals', '/rooms', '/library', '/insights', '/settings/learning-profile'] },
   { id: 'life', label: 'Life & reflect', color: 'pink', icon: IconHeartbeat, items: ['/notes', '/journal', '/wellbeing', '/reviews', '/analytics', '/progress', '/life-areas', '/story', '/templates'] },
-  { id: 'people', label: 'People & money', color: 'orange', icon: IconUsers, items: ['/family', '/people', '/guardian', '/finance', '/career', '/travel', '/documents'] },
+  { id: 'people', label: 'People & money', color: 'orange', icon: IconUsers, items: ['/family', '/people', '/finance', '/career', '/travel', '/documents'] },
   { id: 'ai', label: 'Companion & AI', color: 'violet', icon: IconMoodSmile, items: ['/companion', '/assistant', '/settings/ai', '/automations'] },
   { id: 'settings', label: 'Settings', color: 'gray', icon: IconUserCog, items: ['/settings/appearance', '/settings/data'] },
 ];
@@ -83,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { prefs } = useExperience();
   const user = useSyncExternalStore(auth.subscribe, () => auth.user);
   const inbox = useQuery({ queryKey: ['inbox', current?.id], enabled: !!current, queryFn: () => api<unknown[]>(`/workspaces/${current!.id}/inbox`) });
-  const allowed = (to: string) => navAllowed(prefs.experience_mode, to) && (to !== '/guardian' || guardianShown(prefs));
+  const allowed = (to: string) => navAllowed(prefs.experience_mode, to);
   const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('lifeos.navgroups') ?? '{}'); } catch { return {}; } });
   const setGroupOpen = (id: string, o: boolean) => setOpenGroups((m) => { const n = { ...m, [id]: o }; try { localStorage.setItem('lifeos.navgroups', JSON.stringify(n)); } catch { /* storage unavailable */ } return n; });

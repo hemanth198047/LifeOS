@@ -178,3 +178,6 @@ Phone only: Light (default, matching the approved look D), Dark, Match phone or 
 
 ## ADR-043: parent and child accounts are opt-in (2026-12-22)
 The user found the guardian screens confusing. For adult accounts "Guardians and safety" is hidden until "Parent and child accounts" is switched on in Appearance and experience (`experience_prefs.family_controls`, V28). It is always shown to under-18 accounts and to any account with an active link, so it cannot be used to hide a safety relationship. Server rules and limits are unchanged; this is visibility only.
+
+## ADR-044: remove parent/guardian accounts and age restrictions (2026-12-23, supersedes ADR-040 and ADR-043)
+Owner's decision: remove the parent/child/guardian concept and age-based protections for now; they may be added later. Removed: guardian screens, API and limits, age-group choice, age confirmation, automatic safe mode. V29 sets every account to adult and lifts what an age group had forced. Old tables and columns are kept unused so nothing is destroyed. Kept: crisis replies, report/block and room moderation, safe mode as an opt-in switch. Consequence: any child using the app now gets the same access as an adult. This departs from spec §58 (child safety), which would need to be restored before offering the app to children.

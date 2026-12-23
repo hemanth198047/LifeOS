@@ -17,7 +17,7 @@ export function OwnVoice({ onTest, onChanged }: { onTest: () => void; onChanged:
   useEffect(() => { load(); return () => { if (tick.current) clearInterval(tick.current); }; }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const after = () => { load(); onChanged(); };
   if (!st) return null;
-  if (!st.allowed) return <HelperText type="info" visible>Recording your own voice is only for adult accounts. The companion uses the phone voice.</HelperText>;
+  if (!st.allowed) return <HelperText type="info" visible>Recording your own voice is off while safe mode is on. The companion uses the phone voice.</HelperText>;
   const engines: string[] = st.engines ?? [];
 
   async function begin() { setErr(null); try { const c = await o.send<any>('GET', '/me/companion/voice/consent'); setConsent(c); setAgreed(false); setPhase('idle'); setUri(null); } catch (e: any) { setErr(e?.message ?? 'Failed'); } }

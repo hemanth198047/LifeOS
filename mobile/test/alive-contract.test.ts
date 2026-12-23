@@ -10,7 +10,7 @@ const today = new Date().toISOString().slice(0, 10);
 (async () => {
   tok = await reg('mobalive'); WS = (await call('GET', '/workspaces')).b[0].id; const me = tok;
   // experience (ExperienceProvider, AppearanceScreen)
-  let r = await call('GET', '/me/experience'); ok('experience loads', r.s === 200 && r.b.theme && r.b.age_group);
+  let r = await call('GET', '/me/experience'); ok('experience loads', r.s === 200 && r.b.theme);
   r = await call('PUT', '/me/experience', { theme: 'ocean', text_scale: 110, motion: 'reduced' }); ok('experience saves', r.s === 200 && r.b.theme === 'ocean' && r.b.text_scale === 110);
   r = await call('GET', '/me/safety'); ok('safety loads', r.s === 200 && 'safe_mode' in r.b && 'note' in r.b);
   r = await call('PUT', '/me/safety', { session_nudge_minutes: 30 }); ok('safety saves', r.s === 200 && r.b.session_nudge_minutes === 30);
@@ -77,14 +77,9 @@ const today = new Date().toISOString().slice(0, 10);
   r = await call('POST', `${R}/turns`, { action: 'start' }); ok('turns start', r.s === 200 || r.s === 204); r = await call('GET', `${R}/participation`); ok('participation', r.s === 200 && typeof r.b.members === 'number'); r = await call('PATCH', R, { new_code: true }); ok('new code', r.s === 200 || r.s === 204);
   r = await call('POST', `${R}/ai`, { action: 'introduce', workspace_id: WS }); ok('room AI ok or message', r.s === 200 && (r.b.ok === true || typeof r.b.error === 'string')); r = await call('POST', `${R}/ai/private`, { workspace_id: WS }); ok('private AI', r.s === 200 && typeof r.b.text === 'string');
   r = await call('POST', `${R}/reports`, { reason: 'spam' }); ok('report', r.s === 200 || r.s === 201); r = await call('GET', `${R}/reports`); ok('reports list', r.s === 200 && r.b.length === 1);
-  // guardian (GuardianMobileScreen)
-  r = await call('GET', '/me/guardian/overview'); ok('guardian overview', r.s === 200 && r.b.disclosure.guardian_can_see.length > 0 && Array.isArray(r.b.as_guardian.children)); r = await call('POST', '/me/guardian/invite'); ok('guardian invite', r.s === 200 && r.b.code && r.b.tell_the_other_person);
-  r = await call('POST', '/me/contact-code'); ok('contact code', r.s === 200 && r.b.code);
   // a child account end to end through the same calls
-  const kid = await reg('mobkid'); r = await call('PUT', '/me/experience', { age_group: 'under13', experience_mode: 'child', theme: 'sunrise', text_scale: 115 }, kid); ok('child experience saved', r.s === 200 && r.b.age_group === 'under13');
-  r = await call('GET', '/me/safety', undefined, kid); ok('child is locked to safe mode', r.s === 200 && r.b.safe_mode === true && r.b.locked === true);
-  r = await call('PUT', '/me/safety', { safe_mode: false }, kid); ok('child cannot switch safe mode off', r.s === 403 || r.s === 400 || (r.s === 200 && r.b.safe_mode === true));
-  r = await call('GET', '/me/guardian/overview', undefined, kid); ok('child guardian view', r.s === 200 && r.b.age_group === 'under13' && r.b.as_child.can_unlink !== undefined);
+  const kid = await reg('mobkid'); r = await call('PUT', '/me/experience', { experience_mode: 'child', theme: 'sunrise', text_scale: 115 }, kid); ok('experience style saved, age not used', r.s === 200 && r.b.age_group === 'adult');
+  r = await call('PUT', '/me/safety', { safe_mode: true }, kid); ok('safe mode can be switched on', r.s === 200 && r.b.safe_mode === true);
   r = await call('GET', '/me/scales', undefined, kid); r = await call('PUT', '/me/scales', { mode: 'numeric' }, kid); const kws = (await call('GET', '/workspaces', undefined, kid)).b[0].id; const sc2 = await fetch(`${API}/workspaces/${kws}/scores?period=week`, { headers: { Authorization: 'Bearer ' + kid } }); const sb: any = await sc2.json(); ok('child never gets numeric scores', sb.mode !== 'numeric', JSON.stringify(sb.mode));
   // companion presence (Dock): context on chat, event gating, settings flags
   r = await call('GET', '/me/companion'); ok('presence flags in profile', r.s === 200 && r.b.sees_context === true && 'conversation_mode' in r.b);

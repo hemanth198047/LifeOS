@@ -45,7 +45,7 @@ public class VoiceCloneController {
     }
     private UUID adult(Jwt j) {
         UUID u = UUID.fromString(j.getSubject());
-        if (ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Recording a voice is only for adult accounts.");
+        if (ExperienceController.safeMode(jdbc, u)) throw new ApiException(HttpStatus.FORBIDDEN, "Turn safe mode off to record a voice.");
         return u;
     }
 

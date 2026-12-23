@@ -49,7 +49,6 @@ import { StudyTodayScreen } from './src/screens/modules/Alive';
 import { InsightsScreen, VisualsScreen } from './src/screens/modules/AliveInsights';
 import { LibraryMobileScreen } from './src/screens/modules/AliveLibrary';
 import { RoomsMobileScreen, RoomMobileScreen } from './src/screens/modules/AliveRooms';
-import { GuardianMobileScreen } from './src/screens/modules/AliveGuardian';
 import { AppearanceScreen, LearnerProfileScreen } from './src/screens/modules/AliveSettings';
 import { CompanionScreen } from './src/screens/modules/AliveCompanion';
 import { CurriculumScreen } from './src/screens/modules/AliveCurriculum';
@@ -118,7 +117,7 @@ function Themed() {
             <Stack.Screen name="Family" component={FamilyScreen} />
             <Stack.Screen name="Finance" component={FinanceScreen} />
             <Stack.Screen name="Learning" component={LearningScreen} />
-            <Stack.Screen name="StudyToday" component={StudyTodayScreen} /><Stack.Screen name="Insights" component={InsightsScreen} /><Stack.Screen name="LibraryM" component={LibraryMobileScreen} /><Stack.Screen name="Rooms" component={RoomsMobileScreen} /><Stack.Screen name="Room" component={RoomMobileScreen} /><Stack.Screen name="GuardianM" component={GuardianMobileScreen} />
+            <Stack.Screen name="StudyToday" component={StudyTodayScreen} /><Stack.Screen name="Insights" component={InsightsScreen} /><Stack.Screen name="LibraryM" component={LibraryMobileScreen} /><Stack.Screen name="Rooms" component={RoomsMobileScreen} /><Stack.Screen name="Room" component={RoomMobileScreen} />
             <Stack.Screen name="Companion" component={CompanionScreen} /><Stack.Screen name="Curriculum" component={CurriculumScreen} /><Stack.Screen name="StudyPlan" component={StudyPlanScreen} /><Stack.Screen name="Games" component={GamesScreen} /><Stack.Screen name="Visuals" component={VisualsScreen} /><Stack.Screen name="Appearance" component={AppearanceScreen} /><Stack.Screen name="LearnerProfile" component={LearnerProfileScreen} />
             <Stack.Screen name="PeopleHub" component={PeopleHubScreen} />
             <Stack.Screen name="Career" component={CareerScreen} />

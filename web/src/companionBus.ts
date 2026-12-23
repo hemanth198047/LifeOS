@@ -10,7 +10,7 @@ export type CompanionEventKind = 'game_finished' | 'plan_item_done' | 'answer_wr
 const SCREEN_BY_PATH: [RegExp, string][] = [
   [/^\/$/, 'today'], [/^\/(inbox|tasks)/, 'tasks'], [/^\/habits|^\/routines/, 'habits'], [/^\/(goals|vision|projects)/, 'goals'], [/^\/(notes|journal)/, 'notes'], [/^\/focus/, 'focus'],
   [/^\/calendar/, 'calendar'], [/^\/planner/, 'planner'], [/^\/learning/, 'learning'], [/^\/curriculum/, 'curriculum'], [/^\/study-plan/, 'study_plan'], [/^\/games/, 'games'], [/^\/visuals/, 'visuals'],
-  [/^\/insights/, 'insights'], [/^\/library/, 'library'], [/^\/rooms\/.+/, 'room'], [/^\/rooms/, 'rooms'], [/^\/guardian/, 'guardian'], [/^\/settings\/appearance/, 'appearance'], [/^\/companion/, 'companion'], [/^\/assistant/, 'assistant'],
+  [/^\/insights/, 'insights'], [/^\/library/, 'library'], [/^\/rooms\/.+/, 'room'], [/^\/rooms/, 'rooms'], [/^\/settings\/appearance/, 'appearance'], [/^\/companion/, 'companion'], [/^\/assistant/, 'assistant'],
 ];
 export const screenForPath = (p: string) => SCREEN_BY_PATH.find(([r]) => r.test(p))?.[1] ?? 'other';
 

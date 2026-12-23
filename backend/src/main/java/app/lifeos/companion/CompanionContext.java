@@ -17,7 +17,7 @@ public final class CompanionContext {
         Map.entry("today", "the Today screen"), Map.entry("tasks", "the task list"), Map.entry("habits", "habits"), Map.entry("goals", "goals"), Map.entry("notes", "notes"), Map.entry("focus", "a focus session"),
         Map.entry("calendar", "the calendar"), Map.entry("planner", "the day planner"), Map.entry("learning", "learning"), Map.entry("curriculum", "the curriculum and topics"), Map.entry("study_plan", "the study plan"),
         Map.entry("games", "the games menu"), Map.entry("game", "playing a game"), Map.entry("visuals", "the maths pictures"), Map.entry("insights", "insights"), Map.entry("library", "the learning library"),
-        Map.entry("rooms", "the study rooms list"), Map.entry("room", "a study room"), Map.entry("guardian", "the guardian settings"), Map.entry("appearance", "appearance settings"), Map.entry("companion", "a chat with the companion"),
+        Map.entry("rooms", "the study rooms list"), Map.entry("room", "a study room"), Map.entry("appearance", "appearance settings"), Map.entry("companion", "a chat with the companion"),
         Map.entry("assistant", "the AI assistant"), Map.entry("explain", "an explanation of a topic"), Map.entry("quiz", "a practice question"), Map.entry("other", "somewhere in the app"));
     /** Short event codes the client may report; the server turns them into plain words. */
     public static final Map<String, String> EVENTS = Map.of(

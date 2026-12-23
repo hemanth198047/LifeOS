@@ -9,8 +9,8 @@ import { familyFor, fontsOk } from './ui/text';
 export type Mode = 'child' | 'teen' | 'young_adult' | 'professional' | 'lifelong';
 export type ThemeId = 'sunrise' | 'ocean' | 'forest' | 'space' | 'adventure' | 'creative' | 'scholar' | 'calm' | 'professional' | 'minimalist';
 export type Motion = 'auto' | 'full' | 'reduced' | 'off';
-export type Prefs = { age_group: 'under13' | 'teen' | 'adult'; experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean; family_controls?: boolean; guardian_linked?: boolean; guardian_visible?: boolean };
-export const DEFAULTS: Prefs = { age_group: 'adult', experience_mode: 'professional', theme: 'professional', motion: 'auto', intensity: 2, focus_mode: false, text_scale: 100, day_night: false };
+export type Prefs = { experience_mode: Mode; theme: ThemeId; motion: Motion; intensity: number; focus_mode: boolean; text_scale: number; day_night: boolean; };
+export const DEFAULTS: Prefs = { experience_mode: 'professional', theme: 'professional', motion: 'auto', intensity: 2, focus_mode: false, text_scale: 100, day_night: false };
 
 // Primary colours chosen so white text on them meets WCAG AA (same Tailwind-derived hues as the web themes).
 /** Mixes two #RRGGBB colours (k = share of b). */
@@ -36,17 +36,15 @@ export const MODES: Record<Mode, { label: string; blurb: string; theme: ThemeId;
 };
 
 /** Same allow-lists as web (`experience.tsx`). Keys are web paths; ROUTE_PATH maps mobile route names onto them. */
-const CHILD_NAV = ['/', '/tasks', '/habits', '/goals', '/learning', '/curriculum', '/study-plan', '/games', '/insights', '/library', '/rooms', '/guardian', '/visuals', '/focus', '/notes', '/progress', '/companion', '/assistant', '/settings/appearance', '/settings/learning-profile'];
+const CHILD_NAV = ['/', '/tasks', '/habits', '/goals', '/learning', '/curriculum', '/study-plan', '/games', '/insights', '/library', '/rooms', '/visuals', '/focus', '/notes', '/progress', '/companion', '/assistant', '/settings/appearance', '/settings/learning-profile'];
 const TEEN_HIDE = ['/finance', '/career', '/documents', '/travel', '/family', '/people', '/automations', '/settings/data', '/templates', '/projects', '/vision'];
 export const ROUTE_PATH: Record<string, string> = {
   Calendar: '/calendar', Planner: '/planner', Projects: '/projects', Vision: '/vision', Routines: '/routines', Reviews: '/reviews', TasksPlus: '/tasks', NotesPlus: '/notes', HabitsPlus: '/habits', GoalsPlus: '/goals',
   Focus: '/focus', Time: '/time', Family: '/family', Finance: '/finance', Learning: '/learning', Career: '/career', Travel: '/travel', Documents: '/documents', PeopleHub: '/people', Journal: '/journal', Wellbeing: '/wellbeing',
-  StudyToday: '/study-plan', StudyPlan: '/study-plan', LibraryM: '/library', Rooms: '/rooms', Room: '/rooms', Insights: '/insights', GuardianM: '/guardian', Analytics: '/analytics', Progress: '/progress', Templates: '/templates', Story: '/story',
+  StudyToday: '/study-plan', StudyPlan: '/study-plan', LibraryM: '/library', Rooms: '/rooms', Room: '/rooms', Insights: '/insights', Analytics: '/analytics', Progress: '/progress', Templates: '/templates', Story: '/story',
   LifeAreas: '/life-areas', Assistant: '/assistant', AiSettings: '/settings/ai', Automations: '/automations', Notifications: '/notifications', Data: '/settings/data', Games: '/games', Curriculum: '/curriculum', Companion: '/companion',
   Visuals: '/visuals', Appearance: '/settings/appearance', LearnerProfile: '/settings/learning-profile', Inbox: '/inbox', Goals: '/goals', People: '/people', Places: '/places',
 };
-/** Parent and child accounts: hidden for adults until switched on. Always shown to under-18 and already linked accounts. */
-export const guardianShown = (p: Prefs) => p.age_group !== 'adult' || !!p.guardian_visible;
 export function navAllowed(mode: Mode, path: string): boolean {
   if (mode === 'child') return CHILD_NAV.includes(path);
   if (mode === 'teen') return !TEEN_HIDE.includes(path);
@@ -60,8 +58,8 @@ export function effectiveMotion(p: Prefs, reduceOs: boolean): 'full' | 'reduced'
 /** Light, dark or the phone's own setting. Kept on this phone only. */
 export type Scheme = 'light' | 'dark' | 'system';
 const SCHEME_KEY = 'lifeos.scheme';
-type Ctx = { scheme: Scheme; setScheme: (s: Scheme) => void; prefs: Prefs; motion: 'full' | 'reduced' | 'off'; mode: Mode; minor: boolean; save: (patch: Partial<Prefs>) => Promise<string | null>; reload: () => void };
-const C = createContext<Ctx>({ scheme: 'light', setScheme: () => {}, prefs: DEFAULTS, motion: 'full', mode: 'professional', minor: false, save: async () => null, reload: () => {} });
+type Ctx = { scheme: Scheme; setScheme: (s: Scheme) => void; prefs: Prefs; motion: 'full' | 'reduced' | 'off'; mode: Mode; save: (patch: Partial<Prefs>) => Promise<string | null>; reload: () => void };
+const C = createContext<Ctx>({ scheme: 'light', setScheme: () => {}, prefs: DEFAULTS, motion: 'full', mode: 'professional', save: async () => null, reload: () => {} });
 export const useExperience = () => useContext(C);
 const KEY = 'lifeos.experience';
 
@@ -95,7 +93,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     return { ...base, fonts, roundness: prefs.experience_mode === 'child' ? 6 : prefs.experience_mode === 'teen' ? 5 : 4, colors: { ...base.colors, primary, onPrimary: dark ? '#111827' : '#FFFFFF', primaryContainer: dark ? t.primary : mix('#FFFFFF', primary, 0.22), onPrimaryContainer: dark ? '#FFFFFF' : '#111827',
       secondary: dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, tertiary: flat ? primary : dark ? mix(t.accent, '#FFFFFF', 0.45) : t.accent, secondaryContainer: dark ? mix('#1B1C2B', t.accent, 0.4) : mix('#FFFFFF', t.accent, 0.2), elevation, flat } as any };
   }, [dark, prefs.theme, prefs.text_scale, prefs.experience_mode, prefs.focus_mode]);
-  const value = useMemo<Ctx>(() => ({ scheme, setScheme, prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, minor: prefs.age_group !== 'adult', save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save, scheme, setScheme]);
+  const value = useMemo<Ctx>(() => ({ scheme, setScheme, prefs, motion: effectiveMotion(prefs, reduceOs), mode: prefs.experience_mode, save, reload: () => setTick((x) => x + 1) }), [prefs, reduceOs, save, scheme, setScheme]);
   return <C.Provider value={value}><PaperProvider theme={theme}>{children}</PaperProvider></C.Provider>;
 }
 export { MD3LightTheme };

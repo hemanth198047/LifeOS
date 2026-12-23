@@ -31,3 +31,6 @@ No fake AI or silent "speaking" avatars; no fabricated resources/citations/links
 1. Test timing: ADR-008 (code first, test at the end) is assumed to cover ALIVE too, with deterministic engines (scoring, maths checks, timetable feasibility) getting unit tests alongside the code since they are cheap. Say if you want the ALIVE test phase earlier.
 2. Legal: spec §58 requires legal review (COPPA, GDPR-K, India DPDP) before any commercial release; we will document, not claim compliance.
 3. Hosting of realtime/voice (spec §22): self-hosted is not free to operate; A10 will present options and costs before choosing.
+
+
+**2026-12-23:** A11 guardian controls and all age-based restrictions (spec §58) were removed at the owner's request (ADR-044). Moderation, report/block, crisis replies, the optional safe mode and spending limits remain.

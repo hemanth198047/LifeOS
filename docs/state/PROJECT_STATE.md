@@ -1,5 +1,7 @@
 # Project State (single source for "where are we")
 
+**Latest (2026-12-23), owner's decision, ADR-044:** there are no parent, child or guardian accounts and no age groups or age restrictions. Do not add them back unless the owner asks. Safe mode is an optional switch.
+
 **Latest (2026-12-22):** phone look D with light/dark choice and theme cards released (ADR-041, ADR-042). Not yet checked on a real phone in light mode.
 
 Earlier the same day: phone usability fixes Implemented, not Verified on a device (ADR-037, KI-098). Next: build a new APK and check them on a phone. Older sections below may be out of date.

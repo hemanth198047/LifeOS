@@ -65,7 +65,7 @@ public class RoomController {
     // ---------- rooms ----------
     @PostMapping("/me/rooms") @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> create(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
-        UUID u = uid(j); if (!app.lifeos.family.Guardian.of(jdbc, u).roomsAllowed()) throw app.lifeos.family.Guardian.blocked("study rooms"); String name = str(b.get("name"), 80, "name"); if (name == null) throw bad("name is required");
+        UUID u = uid(j); String name = str(b.get("name"), 80, "name"); if (name == null) throw bad("name is required");
         String kind = b.get("kind") == null ? "group" : b.get("kind").toString(); if (!KINDS.contains(kind)) throw bad("Unknown room kind");
         if (jdbc.sql("select count(*) from study_rooms where owner_id = ? and status = 'open'").param(u).query(Long.class).single() >= 20) throw bad("You already have 20 open rooms. Close one first.");
         int max = SOLO.contains(kind) ? 1 : 8; if (b.get("max_members") != null && !SOLO.contains(kind)) { try { max = Integer.parseInt(b.get("max_members").toString()); } catch (NumberFormatException e) { throw bad("max_members must be a number"); } if (max < 2 || max > 12) throw bad("max_members must be 2 to 12"); }
@@ -83,10 +83,9 @@ public class RoomController {
     }
     @PostMapping("/me/rooms/join")
     public Map<String, Object> join(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
-        UUID u = uid(j); var gl = app.lifeos.family.Guardian.of(jdbc, u); if (!gl.roomsAllowed()) throw app.lifeos.family.Guardian.blocked("study rooms"); String code = str(b.get("code"), 20, "code"); if (code == null) throw bad("code is required"); code = code.toUpperCase().replaceAll("[^A-Z0-9]", "");
+        UUID u = uid(j); String code = str(b.get("code"), 20, "code"); if (code == null) throw bad("code is required"); code = code.toUpperCase().replaceAll("[^A-Z0-9]", "");
         var rs = jdbc.sql("select * from study_rooms where join_code = ? and status = 'open'").param(code).query().listOfRows(); if (rs.isEmpty()) throw nf(); var room = rs.get(0); UUID id = (UUID) room.get("id"), owner = (UUID) room.get("owner_id");
         if (SOLO.contains(room.get("kind").toString()) || blocked(u, owner)) throw nf();
-        if (gl.contactsOnly() && !app.lifeos.family.Guardian.isContact(jdbc, u, owner)) throw new ApiException(HttpStatus.FORBIDDEN, "Your guardian only lets you study with people they approved. Ask them to approve this person.");
         var ex = jdbc.sql("select status from room_members where room_id = ? and user_id = ?").param(id).param(u).query().listOfRows();
         if (!ex.isEmpty()) { String s = ex.get(0).get("status").toString(); if (s.equals("removed")) throw nf(); if (!s.equals("left")) return Map.of("id", id, "status", s); }
         long n = jdbc.sql("select count(*) from room_members where room_id = ? and status in ('active','muted')").param(id).query(Long.class).single(); if (n >= (int) room.get("max_members")) throw new ApiException(HttpStatus.CONFLICT, "This room is full");
@@ -137,7 +136,7 @@ public class RoomController {
         if (trole.equals("owner") || target.equals(u)) throw bad("That member cannot be changed"); if (trole.equals("moderator") && !me.role().equals("owner")) throw forbidden("Only the owner can change a moderator");
         String action = String.valueOf(b.get("action"));
         switch (action) {
-            case "approve" -> { if (app.lifeos.family.Guardian.of(jdbc, u).contactsOnly() && !app.lifeos.family.Guardian.isContact(jdbc, u, target)) throw forbidden("Your guardian only lets you study with people they approved."); jdbc.sql("update room_members set status = 'active' where room_id = ? and user_id = ? and status = 'pending'").param(id).param(target).update(); }
+            case "approve" -> jdbc.sql("update room_members set status = 'active' where room_id = ? and user_id = ? and status = 'pending'").param(id).param(target).update();
             case "mute" -> jdbc.sql("update room_members set status = 'muted' where room_id = ? and user_id = ? and status = 'active'").param(id).param(target).update();
             case "unmute" -> jdbc.sql("update room_members set status = 'active' where room_id = ? and user_id = ? and status = 'muted'").param(id).param(target).update();
             case "remove" -> jdbc.sql("update room_members set status = 'removed' where room_id = ? and user_id = ?").param(id).param(target).update();
@@ -230,7 +229,7 @@ public class RoomController {
     public Map<String, Object> addRes(@AuthenticationPrincipal Jwt j, @PathVariable UUID id, @RequestBody Map<String, Object> b) {
         UUID u = uid(j); active(u, id); String t = str(b.get("title"), 200, "title"), url = str(b.get("url"), 1000, "url"); if (t == null || url == null) throw bad("title and url are required");
         URI p; try { p = URI.create(url); } catch (Exception e) { throw bad("That is not a valid link"); } String s = p.getScheme() == null ? "" : p.getScheme().toLowerCase(); if (!(s.equals("https") || s.equals("http")) || p.getHost() == null || p.getUserInfo() != null) throw bad("Links must start with http:// or https:// and have no password in them");
-        if (isMinor(u) && !s.equals("https")) throw bad("Children can share https links only"); if (!app.lifeos.family.Guardian.of(jdbc, u).linksAllowed()) throw app.lifeos.family.Guardian.blocked("link sharing");
+        if (isMinor(u) && !s.equals("https")) throw bad("Only https links can be shared while safe mode is on");
         try { return jdbc.sql("insert into room_resources(room_id, user_id, title, url) values (?,?,?,?) returning id, title, url").param(id).param(u).param(t).param(url).query().listOfRows().get(0); } catch (org.springframework.dao.DuplicateKeyException e) { throw new ApiException(HttpStatus.CONFLICT, "Already shared in this room"); }
     }
     @DeleteMapping("/me/rooms/{id}/resources/{rid}") @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -300,7 +299,7 @@ public class RoomController {
             if (ws == null) { if (det == null) throw bad("workspace_id is required for this action"); text = det; }
             else {
                 workspaces.requireRole(ws, u, "member");
-                String sys = persona(room.get("kind").toString()) + "You are in a study room. Topic: " + (topic == null ? "not set" : topic) + ". Goal: " + (objective == null ? "not set" : objective) + ". You are an AI and must say so if asked. Never identify, rank or compare students, and never call anyone weak or slow. Do not invent facts; if unsure, say so. Invite, never pressure, people to take part. Keep it under 250 words. " + (anyMinor ? "At least one student is a child: use age-appropriate words only. " : "") + TASKS.get(action);
+                String sys = persona(room.get("kind").toString()) + "You are in a study room. Topic: " + (topic == null ? "not set" : topic) + ". Goal: " + (objective == null ? "not set" : objective) + ". You are an AI and must say so if asked. Never identify, rank or compare students, and never call anyone weak or slow. Do not invent facts; if unsure, say so. Invite, never pressure, people to take part. Keep it under 250 words. " + (anyMinor ? "Keep the words suitable for all ages. " : "") + TASKS.get(action);
                 String um = "Recent chat (students are anonymised):\n" + String.join("\n", lines) + (notes.isBlank() ? "" : "\n\nShared notes:\n" + (notes.length() > 1500 ? notes.substring(0, 1500) : notes)); if (anyMinor) um = SafetyPolicy.scrub(um);
                 try { var r = gateway.complete(u, ws, "room", action, List.of(new LlmClient.Msg("system", sys), new LlmClient.Msg("user", um)), 700, 0.5, false); text = r.text(); usedAi = true; res.put("provider", r.provider()); res.put("paid", r.paid()); }
                 catch (ApiException e) { if (e.status() != HttpStatus.SERVICE_UNAVAILABLE && e.status() != HttpStatus.CONFLICT) throw e; if (det == null) { res.put("ok", false); res.put("error", e.getMessage()); return res; } text = det; }

@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,43 +6,26 @@ import { DateField } from '../../components/ui';
 import { Banner, Button, Chip, HelperText, RadioButton, Switch, Text, TextInput, useTheme } from '../../ui/paper';
 import { Card3D as Card } from '../../alive/Card3D';
 import Slider from '@react-native-community/slider';
-import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
+import { OnlineScreen, useAct, useGet } from '../../online';
 import { Panel, useTokens } from '../../ui/kit';
 import { HERO } from '../../ui/colors';
-import { mix, MODES, THEMES, useExperience, guardianShown, type Prefs, type ThemeId } from '../../experience';
+import { mix, MODES, THEMES, useExperience, type Prefs, type ThemeId } from '../../experience';
 
-type Safety = { safe_mode: boolean; guardian_consent: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; locked: boolean; minor: boolean; note: string };
+type Safety = { safe_mode: boolean; allow_external_links: boolean; allow_group_study: boolean; session_nudge_minutes: number; note: string };
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => { const k = useTokens(); return <Panel style={{ gap: 10 }}><Text style={{ fontWeight: '800', fontSize: 16, color: k.ink }}>{title}</Text>{children}</Panel>; };
 const EMOJI: Record<string, string> = { child: '🧒', teen: '🧑‍🎓', young_adult: '🎓', professional: '💼', lifelong: '📚' };
 
-/** A parent or the server admin types their own sign-in to make this an adult account. */
-function AdultConfirm() {
-  const o = useOnline(); const { reload } = useExperience(); const [open, setOpen] = useState(false); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
-  if (!open) return <Button mode="outlined" onPress={() => setOpen(true)}>Ask a parent or admin to confirm 18 or over</Button>;
-  const go = async () => { setBusy(true); setErr(null); try { await o.send('POST', '/me/age-group/confirm', { email: email.trim(), password }); setOpen(false); reload(); } catch (e: any) { setErr(e?.message ?? 'Could not confirm'); } finally { setPassword(''); setBusy(false); } };
-  return (
-    <View style={{ gap: 8 }}>
-      <Text>Parent or server admin: enter your own email and password.</Text>
-      <TextInput label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
-      <TextInput label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
-      {err ? <HelperText type="error" visible>{err}</HelperText> : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}><Button onPress={() => { setPassword(''); setOpen(false); }}>Cancel</Button><Button mode="contained" loading={busy} disabled={busy || !email || !password} onPress={go}>Confirm</Button></View>
-    </View>
-  );
-}
-
-/** Appearance and experience: same choices as web (style, age group, theme, text size, motion, focus, safety). */
+/** Appearance and experience: same choices as web (style, theme, text size, motion, focus, safety). */
 export function AppearanceScreen() {
   const k = useTokens(); const { prefs, save, scheme, setScheme } = useExperience(); const t = useTheme(); const [msg, setMsg] = useState<string | null>(null); const [size, setSize] = useState(prefs.text_scale);
-  const nav = useNavigation<any>(); const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
+  const safety = useGet<Safety>('/me/safety'); const { act, banner } = useAct(); const s = safety.data;
   const set = async (patch: Partial<Prefs>) => { const e = await save(patch); if (e) setMsg(e); };
   const setSafety = async (b: Partial<Safety>) => { const r = await act<Safety>('PUT', '/me/safety', b); if (r) safety.setData(r); };
   const changeMode = (m: string) => { const mm = MODES[m as keyof typeof MODES]; setSize(mm.scale); set({ experience_mode: m as Prefs['experience_mode'], theme: mm.theme, text_scale: mm.scale }); };
-  const changeAge = (a: string) => set({ age_group: a as Prefs['age_group'], ...(a !== 'adult' && prefs.experience_mode === 'professional' ? { experience_mode: 'teen', theme: MODES.teen.theme, text_scale: 100 } : {}) });
   return (
     <OnlineScreen title="Appearance and experience">
       <Banner visible={!!msg} actions={[{ label: 'OK', onPress: () => setMsg(null) }]}>{msg}</Banner>{banner}
-      <Text style={{ margin: 12 }}>Pick how Livoriyo looks and feels. Your age group does not limit what you can do; a style is just a starting point.</Text>
+      <Text style={{ margin: 12 }}>Pick how Livoriyo looks and feels. A style is just a starting point.</Text>
       <Section title="Light or dark">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {([['light', 'Light', 'white-balance-sunny'], ['dark', 'Dark', 'weather-night'], ['system', 'Match phone', 'cellphone'], ['time', 'By time', 'clock-outline']] as const).map(([v, l, ic]) => { const on = v === 'time' ? prefs.day_night : !prefs.day_night && scheme === v; return (
@@ -74,10 +56,6 @@ export function AppearanceScreen() {
               <Text style={{ fontSize: 24 }}>{EMOJI[v] ?? '✨'}</Text><Text style={{ fontWeight: '800', color: k.ink, fontSize: 14 }}>{m.label.replace(/ \(.*\)/, '')}</Text><Text style={{ color: k.muted, fontSize: 11.5 }}>{m.blurb}</Text>
               {on ? <MaterialCommunityIcons name="check-circle" size={20} color={k.primary} style={{ position: 'absolute', top: 8, right: 8 }} /> : null}</Pressable>); })}
         </View>
-        <Text style={{ fontWeight: '700', color: k.ink }}>Age group (self-declared, not verified)</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>{[['under13', 'Under 13'], ['teen', '13 to 17'], ['adult', '18 or over']].map(([v, l]) => <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: prefs.age_group === v }} onPress={() => changeAge(v)} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: prefs.age_group === v ? k.primary : k.soft(0.1) }}><Text style={{ fontWeight: '700', color: prefs.age_group === v ? '#fff' : k.ink, fontSize: 13 }}>{l}</Text></Pressable>)}</View>
-        {prefs.age_group !== 'adult' && <HelperText type="info" visible>Safe mode is on for your age group. It cannot be switched off from this account.</HelperText>}
-        {prefs.age_group !== 'adult' && <AdultConfirm />}
       </Section>
       <Section title="Text and visuals">
         <Text style={{ fontWeight: '700', color: k.ink }}>Text size ({size}%)</Text>
@@ -92,17 +70,12 @@ export function AppearanceScreen() {
         <Slider minimumTrackTintColor={k.primary} thumbTintColor={k.primary} minimumValue={1} maximumValue={3} step={1} value={prefs.intensity} onSlidingComplete={(v) => set({ intensity: v })} accessibilityLabel="Animation intensity" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={prefs.focus_mode} onValueChange={(v) => set({ focus_mode: v })} accessibilityLabel="Distraction-free mode" /><Text style={{ flex: 1 }}>Distraction-free mode: no decorative animation or celebrations.</Text></View>
       </Section>
-      <Section title="Family accounts">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={!!prefs.guardian_visible || prefs.age_group !== 'adult'} disabled={prefs.age_group !== 'adult' || !!prefs.guardian_linked} onValueChange={(v) => set({ family_controls: v })} accessibilityLabel="Parent and child accounts (optional)" /><Text style={{ flex: 1 }}>Parent and child accounts (optional)</Text></View>
-        <Text style={{ color: k.muted, fontSize: 12.5 }}>{prefs.age_group !== 'adult' ? 'Always available for under-18 accounts.' : prefs.guardian_linked ? 'On because this account is linked to another one. Remove the link first to hide it.' : 'Link a parent and a child account to set limits and share a weekly summary. Leave this off if you do not need it.'}</Text>
-        {guardianShown(prefs) && <Button mode="outlined" onPress={() => nav.navigate('GuardianM')}>Open guardians and safety</Button>}
-      </Section>
       <Section title="Safety">
         {s?.safe_mode && <Chip icon="shield-check">Safe mode on</Chip>}
         {s && <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.safe_mode} disabled={s.locked} onValueChange={(v) => setSafety({ safe_mode: v })} accessibilityLabel="Safe mode" /><Text style={{ flex: 1 }}>Safe mode: AI stays on local or no-training providers. Always on for under-18 age groups.</Text></View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.allow_external_links} disabled={s.locked} onValueChange={(v) => setSafety({ allow_external_links: v })} accessibilityLabel="Allow links to outside websites" /><Text style={{ flex: 1 }}>Allow links to outside websites</Text></View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.allow_group_study} disabled={s.locked} onValueChange={(v) => setSafety({ allow_group_study: v })} accessibilityLabel="Allow group study" /><Text style={{ flex: 1 }}>Allow group study</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.safe_mode} onValueChange={(v) => setSafety({ safe_mode: v })} accessibilityLabel="Safe mode" /><Text style={{ flex: 1 }}>Safe mode: AI stays on local or no-training providers.</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.allow_external_links} onValueChange={(v) => setSafety({ allow_external_links: v })} accessibilityLabel="Allow links to outside websites" /><Text style={{ flex: 1 }}>Allow links to outside websites</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={s.allow_group_study} onValueChange={(v) => setSafety({ allow_group_study: v })} accessibilityLabel="Allow group study" /><Text style={{ flex: 1 }}>Allow group study</Text></View>
           <TextInput mode="outlined" label="Gentle break reminder (minutes, 0 = off)" keyboardType="number-pad" defaultValue={String(s.session_nudge_minutes)} onEndEditing={(e) => { const n = parseInt(e.nativeEvent.text, 10); if (!isNaN(n)) setSafety({ session_nudge_minutes: Math.max(0, Math.min(240, n)) }); }} />
           <Text variant="bodySmall">{s.note}</Text></>}
       </Section>

@@ -10,7 +10,7 @@ export type CompanionEventKind = 'game_finished' | 'plan_item_done' | 'answer_wr
 const SCREEN_BY_ROUTE: Record<string, string> = {
   Today: 'today', Tasks: 'tasks', TasksPlus: 'tasks', Inbox: 'tasks', ServerInbox: 'tasks', Habits: 'habits', HabitsPlus: 'habits', Routines: 'habits', Goals: 'goals', GoalsPlus: 'goals', Projects: 'goals', Vision: 'goals',
   Notes: 'notes', NotesPlus: 'notes', Journal: 'notes', Focus: 'focus', Calendar: 'calendar', Planner: 'planner', Learning: 'learning', Curriculum: 'curriculum', StudyPlan: 'study_plan', StudyToday: 'study_plan',
-  Games: 'games', Visuals: 'visuals', Insights: 'insights', LibraryM: 'library', Rooms: 'rooms', Room: 'room', GuardianM: 'guardian', Appearance: 'appearance', Companion: 'companion', Assistant: 'assistant',
+  Games: 'games', Visuals: 'visuals', Insights: 'insights', LibraryM: 'library', Rooms: 'rooms', Room: 'room', Appearance: 'appearance', Companion: 'companion', Assistant: 'assistant',
 };
 export const screenForRoute = (name?: string) => (name && SCREEN_BY_ROUTE[name]) || 'other';
 let routeName: string | undefined; let routeParams: any;

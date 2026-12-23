@@ -66,7 +66,7 @@ public class DiscoveryController {
     // ---------- search ----------
     @PostMapping("/me/resources/search")
     public Map<String, Object> search(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
-        UUID u = uid(j); boolean minor = ExperienceController.safeMode(jdbc, u); if (!app.lifeos.family.Guardian.of(jdbc, u).resourceSearchAllowed()) throw app.lifeos.family.Guardian.blocked("resource search");
+        UUID u = uid(j); boolean minor = ExperienceController.safeMode(jdbc, u);
         String query = b.get("query") == null ? "" : b.get("query").toString().trim(); if (query.length() < 2 || query.length() > 200) throw bad("Search needs 2 to 200 characters");
         List<String> q = ResourceSources.tokens(query); if (q.isEmpty()) throw bad("Use at least one word of 3 or more letters");
         String lang = str(b.get("language"), 10), level = str(b.get("level"), 20);
@@ -76,7 +76,7 @@ public class DiscoveryController {
         int max = 8; if (b.get("max_per_source") != null) { try { max = Integer.parseInt(b.get("max_per_source").toString()); } catch (NumberFormatException e) { throw bad("max_per_source must be a number"); } } max = Math.max(1, Math.min(15, max));
         var statuses = new ArrayList<Map<String, Object>>(); var all = new ArrayList<Res>();
         all.addAll(ResourceSources.curated(q)); statuses.add(Map.of("source", "curated", "status", "ok", "count", all.size()));
-        if (minor) { statuses.add(Map.of("source", "all_other", "status", "skipped", "message", "Children see the curated list only.")); }
+        if (minor) { statuses.add(Map.of("source", "all_other", "status", "skipped", "message", "Safe mode shows the curated list only.")); }
         else {
             final int m = max; var futures = new LinkedHashMap<String, CompletableFuture<List<Res>>>();
             futures.put("openlibrary", cached("openlibrary", query, m, () -> ResourceSources.openlibrary(cfg, om, query, m)));

@@ -39,7 +39,7 @@ export function useAct() {
 
 /** Screen scaffold for online modules: header, back button, sign-in gate, error banner. */
 /** Screens that hold private data: no AI shortcut there (journal, money, contacts, wellbeing, documents are never sent to AI). */
-const PRIVATE = /journal|financ|people|wellbeing|document|vault|guardian|contact|health|mood|ai settings|settings|data|privacy/i;
+const PRIVATE = /journal|financ|people|wellbeing|document|vault|contact|health|mood|ai settings|settings|data|privacy/i;
 export function OnlineScreen({ title, children, actions, scroll = true, back = true }: { title: string; children: React.ReactNode; actions?: React.ReactNode; scroll?: boolean; back?: boolean }) {
   const o = useOnline(); const nav = useNavigation<any>(); const t = useTheme();
   const body = !o.ready ? (
