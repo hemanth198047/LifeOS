@@ -8,6 +8,7 @@ import { openDb } from './platform/expoDb';
 import { secrets } from './platform/secrets';
 import { Session } from './platform/session';
 import { rescheduleReminders } from './platform/reminders';
+import { refreshHealthAlerts } from './platform/healthAlerts';
 
 export type AppCtx = { store: Store; session: Session; syncer: Syncer; syncNow: (quiet?: boolean) => Promise<string | null>; syncing: boolean; signedIn: boolean; refreshAuth: () => void };
 const Ctx = createContext<AppCtx | null>(null);
@@ -35,12 +36,13 @@ export function AppProvider({ children, fallback }: { children: React.ReactNode;
 
   useEffect(() => {
     if (!ctx) return; const { store } = ctx; let timer: any;
+    const health = () => { if (ctx.session.signedIn) refreshHealthAlerts(store, ctx.session); };
     const rebuild = () => { rescheduleReminders(store).catch(() => {}); };
     const unsubData = store.subscribe(() => { clearTimeout(timer); timer = setTimeout(rebuild, 1500); });
     const unsubLocal = store.onLocalChange(() => { clearTimeout(lt.current); lt.current = setTimeout(() => syncNow(true), 3000); });   // upload soon after an edit
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') syncNow(true); });
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') { syncNow(true); health(); } });
     const iv = setInterval(() => { if (AppState.currentState === 'active') syncNow(true); }, 5 * 60 * 1000);
-    syncNow(true); rebuild();
+    syncNow(true); rebuild(); health();
     return () => { unsubData(); unsubLocal(); sub.remove(); clearInterval(iv); clearTimeout(timer); clearTimeout(lt.current); };
   }, [ctx, syncNow]);
   const lt = useRef<any>(null);

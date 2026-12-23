@@ -222,3 +222,6 @@ ADR-045, V30. Backend package with unit tests, full smoke.sh on a fresh database
 
 ## 2026-12-23: health module, first increment
 ADR-046, V31. Server, web page and phone screens for consent, profile, activity, water, sleep, meals, readings, symptoms, medicines, visits, dashboard, trends, doctor summary, export and delete. Checks: `docs/HEALTH_TEST_REPORT.md`. Implemented, not Verified; most of the spec is not built.
+
+## 2026-12-23: health module, second increment
+ADR-047, V32: workouts, food planning, mindfulness, lab and cycle tracking, records, reminders, insights, plan, badges, CSV, sharing, opt-in coach; web and phone. Checks in `docs/HEALTH_TEST_REPORT.md`. Implemented, not Verified.

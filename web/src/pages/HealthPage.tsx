@@ -5,6 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, download } from '../api';
 import { ResourceTable, type Field } from '../lib/ResourceTable';
+import { Care, Coach, Fitness, Food, Mind, PlanView, Sharing, Suggestions } from './HealthMore';
 
 const H = '/me/health';
 const DATE: Field = { key: 'logDate', label: 'Date', type: 'date' };
@@ -12,7 +13,7 @@ const NOTES: Field = { key: 'notes', label: 'Notes' };
 const activity: Field[] = [DATE, { key: 'kind', label: 'Activity' }, { key: 'minutes', label: 'Minutes', type: 'number' }, { key: 'steps', label: 'Steps', type: 'number' }, { key: 'distanceKm', label: 'Distance (km)', type: 'number' }, { key: 'intensity', label: 'Effort', type: 'select', options: ['light', 'moderate', 'hard'] }, { key: 'calories', label: 'Calories', type: 'number' }, NOTES];
 const sleep: Field[] = [DATE, { key: 'bedTime', label: 'Went to bed (23:30)' }, { key: 'wakeTime', label: 'Woke up (06:45)' }, { key: 'minutes', label: 'Minutes', type: 'number' }, { key: 'quality', label: 'Quality 1-5', type: 'number' }, { key: 'interruptions', label: 'Times woken', type: 'number' }, { key: 'nap', label: 'Nap', type: 'bool' }, NOTES];
 const water: Field[] = [DATE, { key: 'ml', label: 'Millilitres', type: 'number', required: true }, { key: 'beverage', label: 'Drink' }];
-const meals: Field[] = [DATE, { key: 'slot', label: 'Meal', type: 'select', options: ['breakfast', 'lunch', 'dinner', 'snack'] }, { key: 'name', label: 'What you ate', required: true }, { key: 'kcal', label: 'Calories (optional)', type: 'number' }, { key: 'proteinG', label: 'Protein g', type: 'number' }, NOTES];
+const meals: Field[] = [DATE, { key: 'slot', label: 'Meal', type: 'select', options: ['breakfast', 'lunch', 'dinner', 'snack'] }, { key: 'name', label: 'What you ate', required: true }, { key: 'kcal', label: 'Calories (optional)', type: 'number' }, { key: 'proteinG', label: 'Protein g', type: 'number' }, { key: 'carbsG', label: 'Carbs g', type: 'number' }, { key: 'fatG', label: 'Fat g', type: 'number' }, { key: 'fibreG', label: 'Fibre g', type: 'number' }, { key: 'favourite', label: 'Favourite', type: 'bool' }, NOTES];
 const symptoms: Field[] = [DATE, { key: 'name', label: 'Symptom', required: true }, { key: 'severity', label: 'Strength 1-10', type: 'number' }, { key: 'durationMin', label: 'Minutes', type: 'number' }, { key: 'triggers', label: 'Possible triggers' }, NOTES];
 const meds: Field[] = [{ key: 'name', label: 'Name', required: true }, { key: 'kind', label: 'Type', type: 'select', options: ['medicine', 'supplement'] }, { key: 'doseText', label: 'Dose as prescribed' }, { key: 'times', label: 'Times (08:00,20:00)' }, { key: 'startDate', label: 'From', type: 'date' }, { key: 'endDate', label: 'Until', type: 'date' }, { key: 'stock', label: 'Doses left', type: 'number' }, { key: 'perDose', label: 'Used each time', type: 'number', table: false }, { key: 'refillAt', label: 'Warn at', type: 'number', table: false }, { key: 'active', label: 'Still taking', type: 'bool' }, { ...NOTES, table: false }];
 const visits: Field[] = [{ key: 'onDate', label: 'Date', type: 'date', required: true }, { key: 'atTime', label: 'Time (17:00)' }, { key: 'title', label: 'What', required: true }, { key: 'kind', label: 'Type', type: 'select', options: ['doctor', 'checkup', 'dental', 'eye', 'vaccination', 'screening', 'followup', 'other'] }, { key: 'provider', label: 'Doctor or clinic' }, { key: 'done', label: 'Done', type: 'bool' }, { ...NOTES, table: false }];
@@ -32,11 +33,18 @@ export function HealthPage() {
       <Button disabled={!agree} onClick={() => call('/consent', 'POST', { agree: true })}>Start</Button></Stack></Paper></Stack>);
   return (<Stack><Title order={3}>Health</Title>
     <Tabs defaultValue="today" keepMounted={false} onChange={refresh}>
-      <Tabs.List><Tabs.Tab value="today">Today</Tabs.Tab><Tabs.Tab value="activity">Activity</Tabs.Tab><Tabs.Tab value="sleep">Sleep</Tabs.Tab><Tabs.Tab value="water">Water</Tabs.Tab><Tabs.Tab value="meals">Meals</Tabs.Tab><Tabs.Tab value="readings">Readings</Tabs.Tab><Tabs.Tab value="symptoms">Symptoms</Tabs.Tab><Tabs.Tab value="meds">Medicines</Tabs.Tab><Tabs.Tab value="visits">Visits</Tabs.Tab><Tabs.Tab value="trends">Trends</Tabs.Tab><Tabs.Tab value="me">Profile and data</Tabs.Tab></Tabs.List>
+      <Tabs.List><Tabs.Tab value="today">Today</Tabs.Tab><Tabs.Tab value="activity">Activity</Tabs.Tab><Tabs.Tab value="sleep">Sleep</Tabs.Tab><Tabs.Tab value="water">Water</Tabs.Tab><Tabs.Tab value="meals">Meals</Tabs.Tab><Tabs.Tab value="readings">Readings</Tabs.Tab><Tabs.Tab value="symptoms">Symptoms</Tabs.Tab><Tabs.Tab value="meds">Medicines</Tabs.Tab><Tabs.Tab value="care">Care</Tabs.Tab><Tabs.Tab value="fitness">Fitness</Tabs.Tab><Tabs.Tab value="food">Food</Tabs.Tab><Tabs.Tab value="mind">Mind</Tabs.Tab><Tabs.Tab value="plan">Plan</Tabs.Tab><Tabs.Tab value="coach">Coach</Tabs.Tab><Tabs.Tab value="share">Sharing</Tabs.Tab><Tabs.Tab value="trends">Trends</Tabs.Tab><Tabs.Tab value="me">Profile and data</Tabs.Tab></Tabs.List>
       <Tabs.Panel value="today" pt="md"><Today call={call} /></Tabs.Panel>
-      {([['activity', 'activities', activity], ['sleep', 'sleep', sleep], ['water', 'water', water], ['meals', 'meals', meals], ['meds', 'medications', meds], ['visits', 'appointments', visits]] as const).map(([tab, res, fields]) => (
-        <Tabs.Panel key={tab} value={tab} pt="md">{tab === 'meds' && <Text size="sm" c="dimmed" mb="xs">Enter medicines exactly as prescribed. Doses and interactions are not checked. Phone reminders update when you open Health in the phone app.</Text>}<ResourceTable path={`${H}/${res}`} root fields={fields} /></Tabs.Panel>))}
+      {([['activity', 'activities', activity], ['sleep', 'sleep', sleep], ['water', 'water', water], ['meals', 'meals', meals], ['meds', 'medications', meds]] as const).map(([tab, res, fields]) => (
+        <Tabs.Panel key={tab} value={tab} pt="md">{tab === 'meds' && <Text size="sm" c="dimmed" mb="xs">Enter medicines exactly as prescribed. Doses and interactions are not checked. The phone app rings at these times.</Text>}<ResourceTable path={`${H}/${res}`} root fields={fields} /></Tabs.Panel>))}
       <Tabs.Panel value="symptoms" pt="md"><Alert color="orange" mb="sm">This app can’t assess symptoms. If something is severe, sudden or worrying (such as chest pain, trouble breathing, weakness on one side or heavy bleeding), call your local emergency number (112 in India) or see a doctor now.</Alert><ResourceTable path={`${H}/symptoms`} root fields={symptoms} /></Tabs.Panel>
+      <Tabs.Panel value="care" pt="md"><Care visits={visits} /></Tabs.Panel>
+      <Tabs.Panel value="fitness" pt="md"><Fitness /></Tabs.Panel>
+      <Tabs.Panel value="food" pt="md"><Food /></Tabs.Panel>
+      <Tabs.Panel value="mind" pt="md"><Mind /></Tabs.Panel>
+      <Tabs.Panel value="plan" pt="md"><PlanView /></Tabs.Panel>
+      <Tabs.Panel value="coach" pt="md"><Coach profile={p} call={call} /></Tabs.Panel>
+      <Tabs.Panel value="share" pt="md"><Sharing /></Tabs.Panel>
       <Tabs.Panel value="readings" pt="md"><Readings kinds={p.measures} /></Tabs.Panel>
       <Tabs.Panel value="trends" pt="md"><Trends /></Tabs.Panel>
       <Tabs.Panel value="me" pt="md"><Me profile={p} call={call} /></Tabs.Panel>
@@ -48,7 +56,7 @@ type Call = (path: string, method: string, body?: unknown) => Promise<any>;
 function Today({ call }: { call: Call }) {
   const q = useHealth<any>('/summary'); const s = q.data; if (!s) return <Text c="dimmed">Loading…</Text>; const g = s.goals;
   const bar = (label: string, value: number | null, goal: number, text: string) => <div><Group justify="space-between"><Text size="sm">{label}</Text><Text size="sm" c="dimmed">{value == null ? 'not logged' : text}</Text></Group><Progress value={value == null ? 0 : Math.min(100, (value / goal) * 100)} /></div>;
-  return (<Stack><SimpleGrid cols={{ base: 1, md: 2 }}>
+  return (<Stack><Suggestions /><SimpleGrid cols={{ base: 1, md: 2 }}>
     <Paper withBorder p="md"><Text fw={600}>Today’s wellness score</Text><Text fz={40} fw={800}>{s.score.value ?? '–'}</Text><Text size="xs" c="dimmed">{s.score.confidence}</Text>{s.score.parts.map((x: any) => <Text key={x.key} size="sm">{x.label}: {x.score}/100 ({x.detail})</Text>)}{s.score.missing.length > 0 && <Text size="xs" c="dimmed">Not logged: {s.score.missing.join(', ')}</Text>}<Text size="xs" c="dimmed">{s.score.note}</Text></Paper>
     <Paper withBorder p="md"><Stack gap="xs">{bar('Steps', s.steps == null ? null : Number(s.steps), g.steps, `${s.steps} / ${g.steps}`)}{bar('Active time', s.activeMinutes == null ? null : Number(s.activeMinutes), g.activeMinutes, `${s.activeMinutes} / ${g.activeMinutes} min`)}{bar('Sleep', s.sleepMinutes, g.sleepHours * 60, `${hm(s.sleepMinutes ?? 0)} / ${g.sleepHours}h`)}{g.waterMl != null && bar('Water', s.waterMl == null ? null : Number(s.waterMl), g.waterMl, `${s.waterMl} / ${g.waterMl} ml`)}
       <Group>{[150, 250, 500].map((ml) => <Button key={ml} size="xs" variant="default" onClick={() => call('/water', 'POST', { ml })}>+{ml} ml</Button>)}</Group></Stack></Paper>

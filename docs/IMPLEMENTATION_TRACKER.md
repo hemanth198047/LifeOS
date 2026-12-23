@@ -153,3 +153,5 @@ Implemented, not Verified on a device. See ADR-038, KI-100. Stages 2 and 3 not s
 
 ## Health module
 | H-1 | Health first increment (ADR-046, V31) | Implemented | Partial against spec; see `docs/HEALTH_FEATURE_MATRIX.md`. Not tried on a phone |
+
+| H-2 | Health second increment (ADR-047, V32) | Implemented | Partial against spec; not tried on a phone |

@@ -8,7 +8,9 @@ import { Chips, Stat } from '../../components/ui';
 import { Purpose, TabPills } from '../../ui/kit';
 import { useApp } from '../../app';
 import { shareText } from '../../platform/files';
-import { ensurePermission, rescheduleReminders } from '../../platform/reminders';
+import { rescheduleReminders } from '../../platform/reminders';
+import { refreshHealthAlerts } from '../../platform/healthAlerts';
+import { Care, Coach, Fitness, Food, Mind, PlanView, Sharing, Suggestions } from './HealthMore';
 import { today } from '../../core/util';
 
 const H = '/me/health';
@@ -17,7 +19,7 @@ const NOTES: Field = { key: 'notes', label: 'Notes' };
 const activity: Field[] = [{ key: 'kind', label: 'Activity (walking, yoga…)' }, DATE, { key: 'minutes', label: 'Minutes', type: 'number', unit: 'min' }, { key: 'steps', label: 'Steps', type: 'number', unit: 'steps' }, { key: 'distanceKm', label: 'Distance (km)', type: 'number', unit: 'km' }, { key: 'intensity', label: 'Effort', type: 'select', options: ['light', 'moderate', 'hard'] }, { key: 'calories', label: 'Calories (if your watch shows them)', type: 'number' }, NOTES];
 const sleep: Field[] = [DATE, { key: 'bedTime', label: 'Went to bed', type: 'time' }, { key: 'wakeTime', label: 'Woke up', type: 'time' }, { key: 'minutes', label: 'Minutes slept (if no times)', type: 'number' }, { key: 'quality', label: 'How well, 1 to 5', type: 'number' }, { key: 'interruptions', label: 'Times woken', type: 'number' }, { key: 'nap', label: 'This was a nap', type: 'bool' }, NOTES];
 const water: Field[] = [{ key: 'ml', label: 'Millilitres', type: 'number', required: true }, DATE, { key: 'beverage', label: 'Drink' }];
-const meals: Field[] = [{ key: 'name', label: 'What you ate', required: true }, { key: 'slot', label: 'Meal', type: 'select', options: ['breakfast', 'lunch', 'dinner', 'snack'] }, DATE, { key: 'kcal', label: 'Calories (optional)', type: 'number' }, { key: 'proteinG', label: 'Protein g (optional)', type: 'number' }, NOTES];
+const meals: Field[] = [{ key: 'name', label: 'What you ate', required: true }, { key: 'slot', label: 'Meal', type: 'select', options: ['breakfast', 'lunch', 'dinner', 'snack'] }, DATE, { key: 'kcal', label: 'Calories (optional)', type: 'number' }, { key: 'proteinG', label: 'Protein g (optional)', type: 'number' }, { key: 'carbsG', label: 'Carbohydrate g (optional)', type: 'number' }, { key: 'fatG', label: 'Fat g (optional)', type: 'number' }, { key: 'fibreG', label: 'Fibre g (optional)', type: 'number' }, { key: 'favourite', label: 'Favourite', type: 'bool' }, NOTES];
 const symptoms: Field[] = [{ key: 'name', label: 'Symptom', required: true }, DATE, { key: 'severity', label: 'How strong, 1 to 10', type: 'number' }, { key: 'durationMin', label: 'Lasted (minutes)', type: 'number' }, { key: 'triggers', label: 'Possible triggers' }, NOTES];
 const meds: Field[] = [{ key: 'name', label: 'Name', required: true }, { key: 'kind', label: 'Type', type: 'select', options: ['medicine', 'supplement'] }, { key: 'doseText', label: 'Dose as prescribed' }, { key: 'times', label: 'Times, like 08:00,20:00' }, { key: 'startDate', label: 'From', type: 'date' }, { key: 'endDate', label: 'Until', type: 'date' }, { key: 'stock', label: 'Tablets or doses left', type: 'number' }, { key: 'perDose', label: 'Used each time', type: 'number' }, { key: 'refillAt', label: 'Warn when this many left', type: 'number' }, { key: 'active', label: 'Still taking', type: 'bool' }, NOTES];
 const visits: Field[] = [{ key: 'title', label: 'What', required: true }, { key: 'kind', label: 'Type', type: 'select', options: ['doctor', 'checkup', 'dental', 'eye', 'vaccination', 'screening', 'followup', 'other'] }, { key: 'onDate', label: 'Date', type: 'date', required: true }, { key: 'atTime', label: 'Time', type: 'time' }, { key: 'provider', label: 'Doctor or clinic' }, NOTES, { key: 'done', label: 'Done', type: 'bool' }];
@@ -25,17 +27,10 @@ const profileFields: Field[] = [{ key: 'birthDate', label: 'Date of birth', type
 const nice = (s: string) => s.replace(/_/g, ' ');
 const hm = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
 
-/** Keeps the phone's daily medicine reminders matching the server's list. */
+/** Keeps the phone's health reminders matching the server. */
 function useMedReminders() {
-  const { store } = useApp(); const o = useOnline();
-  return useCallback(async () => {
-    try {
-      const list = await o.get<any[]>(`${H}/medications`); const d = today();
-      const times = [...new Set<string>(list.filter((m) => m.active && m.times && (!m.endDate || m.endDate >= d)).flatMap((m) => String(m.times).split(',')))].sort();
-      if (times.length) await ensurePermission();
-      await store.kvSet('med_times', JSON.stringify(times)); await rescheduleReminders(store);
-    } catch { /* offline or no consent: keep what is scheduled */ }
-  }, [o.send, store]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const { store, session } = useApp();
+  return useCallback(() => refreshHealthAlerts(store, session, true), [store, session]);
 }
 
 function Goal({ label, value, goal, text }: { label: string; value: number | null; goal: number; text: string }) {
@@ -48,6 +43,7 @@ function Today({ rev, changed }: { rev: number; changed: () => void }) {
   const g = s.goals; const run = async (p: Promise<any>) => { if (await p) changed(); };
   return (<View>
     {banner}
+    <Suggestions rev={rev} />
     <Stat><Text variant="titleSmall">Today’s wellness score</Text><Text variant="displaySmall">{s.score.value ?? '–'}</Text><Text variant="bodySmall" style={soft}>{s.score.confidence}</Text>
       {s.score.parts.map((p: any) => <Text key={p.key} variant="bodySmall">{p.label}: {p.score}/100 ({p.detail})</Text>)}
       {s.score.missing.length > 0 && <Text variant="bodySmall" style={soft}>Not logged: {s.score.missing.join(', ')}</Text>}<Text variant="bodySmall" style={soft}>{s.score.note}</Text></Stat>
@@ -115,7 +111,7 @@ function Me({ profile, reload }: { profile: any; reload: () => void }) {
   const th = useTheme(); const o = useOnline(); const { store } = useApp(); const { act, banner, setMsg } = useAct(); const [v, setV] = useState<any>(profile); const { data: medList } = useGet<any[]>(`${H}/medications`);
   const save = async () => { const body: any = {}; for (const f of profileFields) body[f.key] = v[f.key] === '' ? null : f.type === 'number' && v[f.key] != null ? Number(v[f.key]) : v[f.key] ?? null; if (await act('PUT', `${H}/profile`, body, 'Saved')) reload(); };
   const share = async (path: string, name: string, mime: string) => { try { await shareText(name, await o.session.text(path), mime); } catch (e: any) { setMsg(e?.message ?? 'Failed'); } };
-  const stopReminders = async () => { await store.kvSet('med_times', '[]'); await rescheduleReminders(store); };
+  const stopReminders = async () => { await store.kvSet('health_alerts', '[]'); await rescheduleReminders(store); };
   const withdraw = () => Alert.alert('Turn off health tracking?', 'Your records are kept but hidden until you allow tracking again.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Turn off', onPress: async () => { if (await act('DELETE', `${H}/consent`)) { await stopReminders(); reload(); } } }]);
   const erase = () => Alert.alert('Delete all health data?', 'This removes every health record and your health profile for good. It cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete everything', style: 'destructive', onPress: async () => { if (await act('DELETE', `${H}/data?confirm=DELETE`)) { await stopReminders(); reload(); } } }]);
   const taking = (medList ?? []).filter((m) => m.active).map((m) => m.name);
@@ -149,12 +145,18 @@ export function HealthScreen() {
         <List.Item title="I agree to store my health records" right={() => <Switch value={agree} onValueChange={setAgree} />} />
         <Button mode="contained" disabled={!agree} onPress={async () => { if (await act('POST', `${H}/consent`, { agree: true })) reload(); }}>Start</Button></Stat>
     </View>) : (<View>
-      <TabPills value={tab} onChange={setTab} items={[{ value: 'today', label: 'Today' }, { value: 'log', label: 'Log' }, { value: 'meds', label: 'Medicines' }, { value: 'visits', label: 'Visits' }, { value: 'trends', label: 'Trends' }, { value: 'me', label: 'Me' }]} />
+      <TabPills value={tab} onChange={setTab} items={[{ value: 'today', label: 'Today' }, { value: 'log', label: 'Log' }, { value: 'fitness', label: 'Fitness' }, { value: 'food', label: 'Food' }, { value: 'mind', label: 'Mind' }, { value: 'meds', label: 'Medicines' }, { value: 'care', label: 'Care' }, { value: 'trends', label: 'Trends' }, { value: 'plan', label: 'Plan' }, { value: 'coach', label: 'Coach' }, { value: 'share', label: 'Sharing' }, { value: 'me', label: 'Me' }]} />
       {tab === 'today' && <Today rev={rev} changed={changed} />}
       {tab === 'log' && <Log kinds={p.measures} />}
-      {tab === 'meds' && <><Stat><Text variant="bodySmall">Enter medicines exactly as prescribed. Livoriyo does not check doses or interactions; ask your doctor or pharmacist. Reminders repeat daily at the times you list and update when you open this screen.</Text></Stat>
+      {tab === 'meds' && <><Stat><Text variant="bodySmall">Enter medicines exactly as prescribed. Livoriyo does not check doses or interactions; ask your doctor or pharmacist. Reminders ring daily at the times you list and stop after the end date.</Text></Stat>
         <ResourceList path={`${H}/medications`} fields={meds} defaults={{ active: true }} empty="Add medicines and supplements to get reminders." /><Button onPress={reminders}>Update reminders</Button></>}
-      {tab === 'visits' && <ResourceList path={`${H}/appointments`} fields={visits} empty="Doctor visits, check-ups, vaccinations and screenings." />}
+      {tab === 'fitness' && <Fitness />}
+      {tab === 'food' && <Food />}
+      {tab === 'mind' && <Mind />}
+      {tab === 'care' && <Care visits={visits} changed={reminders} />}
+      {tab === 'plan' && <PlanView />}
+      {tab === 'coach' && <Coach profile={p} reload={reload} />}
+      {tab === 'share' && <Sharing />}
       {tab === 'trends' && <Trends rev={rev} />}
       {tab === 'me' && <Me profile={p} reload={reload} />}
     </View>)}

@@ -29,11 +29,19 @@ public class HealthController {
         KINDS.put("activities", kind("health_activities", newest, true, "", "log_date:date", "kind:text", "minutes:int", "distance_km:numeric", "steps:int", "intensity:text", "calories:int", "notes:text"));
         KINDS.put("water", kind("health_water", newest, true, "ml", "log_date:date", "ml:int", "beverage:text"));
         KINDS.put("sleep", kind("health_sleep", newest, true, "", "log_date:date", "bed_time:time", "wake_time:time", "minutes:int", "quality:int", "interruptions:int", "nap:boolean", "notes:text"));
-        KINDS.put("meals", kind("health_meals", newest, true, "name", "log_date:date", "slot:text", "name:text", "kcal:int", "protein_g:numeric", "notes:text"));
+        KINDS.put("meals", kind("health_meals", newest, true, "name", "log_date:date", "slot:text", "name:text", "kcal:int", "protein_g:numeric", "carbs_g:numeric", "fat_g:numeric", "fibre_g:numeric", "favourite:boolean", "notes:text"));
         KINDS.put("measurements", kind("health_measurements", "log_date desc, log_time desc nulls last, created_at desc", true, "kind,value", "log_date:date", "log_time:time", "kind:text", "value:numeric", "value2:numeric", "unit:text", "context:text", "notes:text"));
         KINDS.put("symptoms", kind("health_symptoms", newest, true, "name", "log_date:date", "name:text", "severity:int", "duration_min:int", "triggers:text", "notes:text"));
         KINDS.put("medications", kind("health_medications", "active desc, lower(name)", false, "name", "name:text", "kind:text", "dose_text:text", "times:text", "start_date:date", "end_date:date", "stock:numeric", "per_dose:numeric", "refill_at:numeric", "active:boolean", "notes:text"));
         KINDS.put("appointments", kind("health_appointments", "done, on_date, at_time", false, "title,onDate", "kind:text", "title:text", "on_date:date", "at_time:time", "provider:text", "notes:text", "done:boolean"));
+        KINDS.put("sets", kind("health_sets", newest, true, "exercise", "log_date:date", "exercise:text", "sets:int", "reps:int", "weight_kg:numeric", "seconds:int", "notes:text"));
+        KINDS.put("routines", kind("health_routines", "lower(name)", false, "name", "name:text", "items:text", "days:text", "notes:text"));
+        KINDS.put("mealplan", kind("health_meal_plan", "plan_date, slot", false, "name,planDate", "plan_date:date", "slot:text", "name:text", "ingredients:text"));
+        KINDS.put("labs", kind("health_labs", newest, true, "test,value", "log_date:date", "test:text", "value:numeric", "unit:text", "ref_low:numeric", "ref_high:numeric", "lab:text", "notes:text"));
+        KINDS.put("records", kind("health_records", newest, true, "title", "log_date:date", "category:text", "title:text", "provider:text", "cost:numeric", "expires_on:date", "notes:text"));
+        KINDS.put("cycles", kind("health_cycles", "start_date desc", false, "startDate", "start_date:date", "end_date:date", "flow:text", "notes:text"));
+        KINDS.put("sessions", kind("health_sessions", newest, true, "minutes", "log_date:date", "kind:text", "minutes:int", "notes:text"));
+        KINDS.put("reminders", kind("health_reminders", "kind, times", false, "times", "kind:text", "times:text", "active:boolean"));
     }
     /** kind -> unit, lowest and highest value accepted. The limits only catch typing mistakes; they say nothing about what is healthy. */
     static final Map<String, String[]> MEASURES = new LinkedHashMap<>();
@@ -48,9 +56,9 @@ public class HealthController {
     private static UUID uid(Jwt j) { return UUID.fromString(j.getSubject()); }
     private static ApiException bad(String m) { return new ApiException(HttpStatus.BAD_REQUEST, m); }
 
-    private Map<String, Object> profileRow(UUID u) { return Crud.rows(jdbc.sql("select * from health_profiles where user_id = ?").param(u).query().listOfRows()).stream().findFirst().orElseGet(LinkedHashMap::new); }
-    private boolean consented(UUID u) { return profileRow(u).get("consentAt") != null; }
-    private UUID gate(Jwt j) { UUID u = uid(j); if (!consented(u)) throw new ApiException(HttpStatus.CONFLICT, "Allow health tracking first"); return u; }
+    Map<String, Object> profileRow(UUID u) { return Crud.rows(jdbc.sql("select * from health_profiles where user_id = ?").param(u).query().listOfRows()).stream().findFirst().orElseGet(LinkedHashMap::new); }
+    boolean consented(UUID u) { return profileRow(u).get("consentAt") != null; }
+    UUID gate(Jwt j) { UUID u = uid(j); if (!consented(u)) throw new ApiException(HttpStatus.CONFLICT, "Allow health tracking first"); return u; }
 
     // ---- consent and profile ----
     @GetMapping("/profile")
@@ -67,10 +75,10 @@ public class HealthController {
     @DeleteMapping("/consent") Map<String, Object> withdraw(@AuthenticationPrincipal Jwt j) { jdbc.sql("update health_profiles set consent_at = null where user_id = ?").param(uid(j)).update(); return profile(j); }
 
     private static final List<String> PROFILE = List.of("birth_date:date", "height_cm:numeric", "activity_level:text", "diet:text", "allergies:text", "conditions:text", "limitations:text", "blood_group:text",
-        "emergency_name:text", "emergency_phone:text", "goal_steps:int", "goal_active_min:int", "goal_sleep_hours:numeric", "goal_water_ml:int", "water_goal_on:boolean");
+        "emergency_name:text", "emergency_phone:text", "goal_steps:int", "goal_active_min:int", "goal_sleep_hours:numeric", "goal_water_ml:int", "water_goal_on:boolean", "ai_opt_in:boolean");
     @PutMapping("/profile")
     Map<String, Object> saveProfile(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
-        UUID u = gate(j); if (b.containsKey("waterGoalOn") && b.get("waterGoalOn") == null) b.remove("waterGoalOn");
+        UUID u = gate(j); if (b.containsKey("waterGoalOn") && b.get("waterGoalOn") == null) b.remove("waterGoalOn"); if (b.containsKey("aiOptIn") && b.get("aiOptIn") == null) b.remove("aiOptIn");
         if (PROFILE.stream().anyMatch(c -> b.containsKey(Crud.camel(c.split(":")[0])))) Crud.update(jdbc, "health_profiles", "user_id = :u", Map.of("u", u), PROFILE, b, null);
         return profile(j);
     }
@@ -101,7 +109,7 @@ public class HealthController {
         Map<String, Object> merged = new HashMap<>(old); merged.putAll(v);
         prepare(u, res, v, merged);
         // optional columns with a default keep their value when a form sends them empty
-        for (String c : List.of("logDate", "kind", "slot", "beverage", "perDose", "active", "done", "nap", "unit")) if (v.containsKey(c) && (v.get(c) == null || "".equals(v.get(c)))) v.remove(c);
+        for (String c : List.of("logDate", "kind", "slot", "beverage", "perDose", "active", "done", "nap", "unit", "sets", "category", "favourite", "planDate")) if (v.containsKey(c) && (v.get(c) == null || "".equals(v.get(c)))) v.remove(c);
         Crud.update(jdbc, k.table(), "id = :id and user_id = :u", Map.of("id", id, "u", u), k.cols(), v, null);
     }
     @DeleteMapping("/{res}/{id}")
@@ -159,7 +167,7 @@ public class HealthController {
     private Double checkIn(UUID u, String code, LocalDate d) {
         return jdbc.sql("select avg(l.value) from wellness_logs l join wellness_metrics m on m.id = l.metric_id where m.user_id = ? and m.code = ? and l.log_date = ?").param(u).param(code).param(d).query((rs, n) -> { BigDecimal x = rs.getBigDecimal(1); return x == null ? -1 : x.doubleValue(); }).single() instanceof Double v && v >= 0 ? v : null;
     }
-    private Map<String, Object> day(UUID u, LocalDate d) {
+    Map<String, Object> day(UUID u, LocalDate d) {
         Map<String, Object> o = new LinkedHashMap<>(); o.put("date", d.toString());
         BigDecimal steps = sum("select sum(steps) from health_activities where user_id = ? and log_date = ?", u, d), active = sum("select sum(minutes) from health_activities where user_id = ? and log_date = ?", u, d),
             distance = sum("select sum(distance_km) from health_activities where user_id = ? and log_date = ?", u, d), water = sum("select sum(ml) from health_water where user_id = ? and log_date = ?", u, d),
@@ -221,6 +229,7 @@ public class HealthController {
             if (p.get(f[0]) != null) sb.append(f[1]).append(": ").append(p.get(f[0])).append('\n');
         section(sb, "Medicines and supplements now", "select concat_ws(', ', name, dose_text, 'at ' || times) from health_medications where user_id = ? and active and ?::date is not null order by lower(name)", u, from);
         section(sb, "Measurements", "select concat_ws(' ', log_date::text, replace(kind, '_', ' '), trim_scale(value)::text || coalesce('/' || trim_scale(value2)::text, ''), unit) from health_measurements where user_id = ? and log_date >= ? order by kind, log_date", u, from);
+        section(sb, "Lab results (copied from reports)", "select concat_ws(' ', log_date::text, test, trim_scale(value)::text, unit, case when ref_low is not null or ref_high is not null then '(lab range ' || coalesce(trim_scale(ref_low)::text, '') || '-' || coalesce(trim_scale(ref_high)::text, '') || ')' end) from health_labs where user_id = ? and log_date >= ? order by test, log_date", u, from);
         section(sb, "Symptoms", "select concat_ws(', ', log_date::text, name, 'severity ' || severity || '/10', triggers, notes) from health_symptoms where user_id = ? and log_date >= ? order by log_date", u, from);
         section(sb, "Averages on logged days", "select concat('Sleep ', round(avg(m) / 60, 1), ' h over ', count(*), ' days') from (select sum(minutes) m from health_sleep where user_id = ? and log_date >= ? group by log_date) x having count(*) > 0", u, from);
         section(sb, "Activity", "select concat(count(*), ' entries, ', coalesce(sum(minutes), 0), ' active minutes in total') from health_activities where user_id = ? and log_date >= ? having count(*) > 0", u, from);
@@ -246,7 +255,7 @@ public class HealthController {
     @Transactional
     Map<String, Object> erase(@AuthenticationPrincipal Jwt j, @RequestParam String confirm) {
         if (!"DELETE".equals(confirm)) throw bad("Pass confirm=DELETE");
-        UUID u = uid(j); KINDS.values().forEach(k -> jdbc.sql("delete from " + k.table() + " where user_id = ?").param(u).update()); jdbc.sql("delete from health_profiles where user_id = ?").param(u).update();
+        UUID u = uid(j); KINDS.values().forEach(k -> jdbc.sql("delete from " + k.table() + " where user_id = ?").param(u).update()); jdbc.sql("delete from health_shares where owner_id = ? or viewer_id = ?").param(u).param(u).update(); jdbc.sql("delete from health_profiles where user_id = ?").param(u).update();
         return Map.of("deleted", true);
     }
 }

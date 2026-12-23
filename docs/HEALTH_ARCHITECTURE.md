@@ -1,9 +1,10 @@
 # Health architecture
 Part of the existing monolith; no new service, library or paid dependency.
 
-- `backend/.../health/`: `HealthController` (API, validation, consent gate) and `HealthMath` (sleep length, score, BMI, doses due).
-- `web/src/pages/HealthPage.tsx` (route `/health`); `mobile/src/screens/modules/Health.tsx`.
-- Phone medicine reminders: distinct times are kept on the phone (`med_times`) and scheduled by `platform/reminders.ts`; cleared on sign-out.
-- Reused: Wellbeing mood and sleep check-ins feed the dashboard; Documents holds files.
+- `backend/.../health/`: `HealthController` (records, consent, dashboard), `HealthPlusController` (library, insights, plan, reminders, badges, CSV, sharing, coach), `HealthMath`, `HealthGuides`, `ExerciseLibrary`.
+- Web: `pages/HealthPage.tsx`, `pages/HealthMore.tsx`. Phone: `screens/modules/Health.tsx`, `HealthMore.tsx`.
+- Phone reminders: the server builds the list (`/x/reminders`); `platform/healthAlerts.ts` copies it at app start, on return and on the Care and Medicines tabs; `platform/reminders.ts` schedules it. Cleared on sign-out.
+- AI goes through the existing `AiGateway`, with the existing `SafetyPolicy` first.
+- Reused: Wellbeing check-ins, Documents, tasks (read-only counts).
 
-Data belongs to the user, not to a workspace, so workspace members and workspace export never see it.
+Records belong to the user, not a workspace; the only way another account sees any is a share the owner creates.

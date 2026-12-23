@@ -140,6 +140,8 @@ Checked with type-check, Android bundle export, unit tests for day-path and atte
 - KI-108 (open): a statement with one unsigned amount column and no Dr/Cr marker (some card statements) is read as money received; check the preview.
 - KI-109 (open, by design): entries dated before the day an account balance was typed do not change that balance.
 
-- KI-110 (open): medicine reminders on the phone update only when the Health screen is opened; they repeat daily, even past an end date, until then.
+- KI-110 (open): phone health reminders refresh when the app opens or returns; dated ones (medicines with an end date) cover 14 days, at most 40 reminders are held.
 - KI-111 (open): health records are not field-encrypted; units are metric only; the emergency number shown is India's 112.
 - KI-112 (open): symptom warning text has not been clinically reviewed.
+
+- KI-113 (open): the health coach safety checks are English keyword matches; AI output is not filtered and was not tried with a real provider.

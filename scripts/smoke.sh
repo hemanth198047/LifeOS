@@ -292,11 +292,44 @@ curl -fsS -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$H/con
 curl -fsS -H "$(auth "$TB")" "$H/water" | jq -e 'length==0' >/dev/null || { echo "health records leaked between users"; exit 1; }
 [ "$(hcode DELETE "sleep/$SL" '' "$TB")" = 404 ] || { echo "another user deleted a health record"; exit 1; }
 curl -fsS -H "$(auth "$TA")" "$W/export" | grep -q "Vitamin D" && { echo "health data in workspace export"; exit 1; }
+# health second increment: workouts, food, labs, cycle, reminders, sharing, coach
+hpost sets '{"exercise":"Bodyweight squat","sets":3,"reps":12}' >/dev/null; hpost routines '{"name":"Morning","items":"Squat 3x10"}' >/dev/null
+hget x/exercises | jq -e 'length>20' >/dev/null || { echo "exercise list empty"; exit 1; }
+hget "x/workout?minutes=25&lowImpact=true&avoid=legs" | jq -e '(.exercises|length)>3 and all(.exercises[]; .area!="legs" and .lowImpact)' >/dev/null || { echo "workout wrong"; exit 1; }
+hget x/fitness | jq -e '.records[0].exercise=="Bodyweight squat" and .weeks[0].sets==3' >/dev/null || { echo "fitness records wrong"; exit 1; }
+hpost mealplan "{\"planDate\":\"$(TZ=Asia/Kolkata date +%F)\",\"slot\":\"dinner\",\"name\":\"Dal\",\"ingredients\":\"dal, rice\"}" >/dev/null
+hpost meals '{"name":"Idli","carbsG":30,"fibreG":2,"favourite":true}' >/dev/null
+hget x/grocery | jq -e '(.items|length)==2' >/dev/null || { echo "grocery wrong"; exit 1; }
+hget x/foods | jq -e '.[0].name=="Idli" and .[0].favourite' >/dev/null || { echo "foods wrong"; exit 1; }
+hpost labs '{"test":"HbA1c","value":6.1,"unit":"%","refLow":4,"refHigh":5.6}' >/dev/null
+hget x/labs | jq -e '.[0].position=="above the range you entered"' >/dev/null || { echo "lab range wrong"; hget x/labs; exit 1; }
+hpost records '{"title":"Flu shot","category":"vaccination"}' >/dev/null; hpost sessions '{"kind":"breathing","minutes":3}' >/dev/null
+for d in 2026-09-01 2026-09-29 2026-10-28; do hpost cycles "{\"startDate\":\"$d\"}" >/dev/null; done
+hget x/cycle | jq -e '.nextStart!=null and .cyclesUsed==2' >/dev/null || { echo "cycle estimate wrong"; hget x/cycle; exit 1; }
+hpost reminders '{"kind":"water","times":"10:00,15:00"}' >/dev/null
+hget x/reminders | jq -e '([.[]|select(.title=="Water break")]|length)==2 and all(.[]; (.body|test("Vitamin")|not))' >/dev/null || { echo "reminders wrong"; hget x/reminders; exit 1; }
+hget x/insights | jq -e 'has("suggestions")' >/dev/null || { echo "insights failed"; exit 1; }
+hget "x/plan?days=30" | jq -e '(.habits|length)>3' >/dev/null || { echo "plan failed"; exit 1; }
+hget x/achievements | jq -e '.xp>0 and (.badges[]|select(.name=="First steps")|.earned)' >/dev/null || { echo "achievements wrong"; exit 1; }
+hget "x/csv?res=labs" | grep -q "HbA1c" || { echo "csv wrong"; exit 1; }
+hpost x/coach '{"question":"I have chest pain"}' | jq -e '.safety' >/dev/null || { echo "urgent reply missing"; exit 1; }
+[ "$(hcode POST x/coach '{"question":"sleep tips"}')" = 409 ] || { echo "health AI ran without opt-in"; exit 1; }
+[ "$(hcode POST x/shares '{"sections":["symptoms"]}')" = 400 ] || { echo "symptoms could be shared"; exit 1; }
+CODE=$(hpost x/shares '{"sections":["medicines","visits"],"label":"family"}' | jq -r .code)
+[ "$(hcode POST x/shares/claim "{\"code\":\"$CODE\"}")" = 404 ] || { echo "owner claimed own code"; exit 1; }
+curl -fsS -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$H/x/shares/claim" -d "{\"code\":\"$CODE\"}" >/dev/null || { echo "share claim failed"; exit 1; }
+[ "$(hcode POST x/shares/claim "{\"code\":\"$CODE\"}" "$TB")" = 404 ] || { echo "share code reused"; exit 1; }
+SH=$(curl -fsS -H "$(auth "$TB")" "$H/x/shares" | jq -r '.withMe[0].id')
+curl -fsS -H "$(auth "$TB")" "$H/x/shares/$SH/view" | jq -e '.medicines[0].name=="Vitamin D" and (has("today")|not) and (has("emergency")|not)' >/dev/null || { echo "shared view wrong"; exit 1; }
+hget "report?days=30" | grep -q "HbA1c 6.1" || { echo "labs missing from report"; exit 1; }
+hget x/shares | jq -e '.mine[0].lastViewedAt!=null' >/dev/null || { echo "share view not recorded"; exit 1; }
+hcode DELETE "x/shares/$SH" >/dev/null
+[ "$(hcode GET "x/shares/$SH/view" '' "$TB")" = 404 ] || { echo "revoked share still readable"; exit 1; }
 curl -fsS -H "$(auth "$TA")" -X DELETE "$H/consent" >/dev/null
 [ "$(hcode GET water)" = 409 ] || { echo "withdrawn consent still reads"; exit 1; }
-hget export | jq -e '.water|length==1' >/dev/null || { echo "health export wrong"; exit 1; }
+hget export | jq -e '(.water|length)==1 and (.labs|length)==1' >/dev/null || { echo "health export wrong"; exit 1; }
 [ "$(hcode DELETE data)" != 200 ] || { echo "health delete without confirm"; exit 1; }
-curl -fsS -H "$(auth "$TA")" -X DELETE "$H/data?confirm=DELETE" >/dev/null; hget export | jq -e '(.water|length)==0 and (.medications|length)==0' >/dev/null || { echo "health delete failed"; exit 1; }
+curl -fsS -H "$(auth "$TA")" -X DELETE "$H/data?confirm=DELETE" >/dev/null; hget export | jq -e '(.water|length)==0 and (.medications|length)==0 and (.labs|length)==0' >/dev/null || { echo "health delete failed"; exit 1; }
 
 DK=$(post learning/decks '{"name":"Spanish"}' | jq -r .id); CD=$(post learning/cards "{\"deckId\":\"$DK\",\"front\":\"hola\",\"back\":\"hello\"}" | jq -r .id)
 get learning/cards/due | jq -e 'length==1' >/dev/null || { echo "new card not due"; exit 1; }

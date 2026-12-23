@@ -33,11 +33,12 @@ export async function rescheduleReminders(store: Store) {
       await Notifications.scheduleNotificationAsync({ content: { title: String(t.title).slice(0, 80), body }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(when), channelId: CHANNEL } as any });
     }
   }
-  // Medicine times saved by the Health screen. The notification never names the medicine.
-  let meds: string[] = []; try { meds = JSON.parse((await store.kvGet('med_times')) || '[]'); } catch { /* ignore */ }
-  for (const t of meds) {
-    const [hh, mm] = String(t).split(':').map(Number);
-    await Notifications.scheduleNotificationAsync({ content: { title: 'Medicine reminder', body: 'Open Livoriyo to see what is due' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: hh || 0, minute: mm || 0, channelId: CHANNEL } });
+  // Health reminders prepared by the server. Their text never names a medicine or a condition.
+  let alerts: { title: string; body: string; time: string; date: string | null }[] = []; try { alerts = JSON.parse((await store.kvGet('health_alerts')) || '[]'); } catch { /* ignore */ }
+  for (const x of alerts.slice(0, 40)) {
+    const [hh, mm] = x.time.split(':').map(Number); const content = { title: x.title, body: x.body };
+    if (!x.date) await Notifications.scheduleNotificationAsync({ content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: hh || 0, minute: mm || 0, channelId: CHANNEL } });
+    else { const at = new Date(`${x.date}T00:00:00`); at.setHours(hh || 0, mm || 0, 0, 0); if (at.getTime() > Date.now()) await Notifications.scheduleNotificationAsync({ content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL } as any }); }
   }
   for (const h of await store.list('habits', { where: `${col('reminder_time')} is not null` })) {
     const [hh, mm] = String(h.reminder_time).split(':').map(Number);

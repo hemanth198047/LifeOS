@@ -192,3 +192,6 @@ Owner chose: easier daily use, insights and planning, receipts and documents, st
 
 ## ADR-046: health module, first increment (2026-12-23)
 Spec in `docs/HEALTH_MASTER_PROMPT.md`. Built as user-owned records (not workspace data) behind explicit consent, inside the existing monolith, with no new dependency. No AI access, no calorie or weight targets, no interaction data, no child or guardian features (ADR-044 stands). Status: `docs/HEALTH_IMPLEMENTATION_STATUS.md`.
+
+## ADR-047: health second increment (2026-12-23)
+V32. Sharing is between adult accounts by one-time code, not by email (addresses are not verified). The server computes reminders; the phone only schedules them. AI is one opt-in coach with averages only. Child features, billing, native sensors and integrations were left for the owner to decide.

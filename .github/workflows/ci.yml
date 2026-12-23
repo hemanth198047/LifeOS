@@ -36,7 +36,7 @@ jobs:
         run: ./livoriyo up
       - name: Verify app, API and database schema
         run: |
-          curl -fsS http://localhost:8088/api/v1/system/info | tee /dev/stderr | grep -q '"schemaVersion.*"31"'
+          curl -fsS http://localhost:8088/api/v1/system/info | tee /dev/stderr | grep -q '"schemaVersion.*"32"'
           FAKE_LLM_HOST=host.docker.internal FAKE_LLM_BIND=0.0.0.0 ./scripts/smoke.sh http://localhost:8088
       - name: Stop
         if: always()

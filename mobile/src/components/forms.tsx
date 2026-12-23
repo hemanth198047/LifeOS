@@ -64,7 +64,7 @@ export function ResourceList({ path, fields, title, filter, defaults, storyType,
     const body: Record<string, unknown> = {}; for (const f of fields) { const v = edit[f.key]; if (v === undefined) continue; body[f.key] = v === '' ? null : f.type === 'number' && v != null ? Number(v) : v; }
     const r = isNew ? await act('POST', path, { ...defaults, ...body }) : await act('PATCH', `${path}/${edit.id}`, body); if (r) { setEdit(null); reload(); }
   };
-  const line = (r: any) => shown.slice(1, 4).map((f) => (f.type === 'bool' ? (r[f.key] ? f.label : '') : Array.isArray(r[f.key]) ? r[f.key].join(', ') : f.unit && r[f.key] != null ? `${Number(r[f.key])} ${f.unit}` : String(r[f.key] ?? ''))).filter(Boolean).join(' · ');
+  const line = (r: any) => shown.slice(1, 4).map((f) => (f.type === 'bool' ? (r[f.key] ? f.label : '') : Array.isArray(r[f.key]) ? r[f.key].join(', ') : f.unit && r[f.key] != null ? `${Number(r[f.key])} ${f.unit}` : f.type === 'time' && r[f.key] ? String(r[f.key]).slice(0, 5) : String(r[f.key] ?? ''))).filter(Boolean).join(' · ');
   return (
     <View>
       {banner}
