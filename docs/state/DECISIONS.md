@@ -195,3 +195,6 @@ Spec in `docs/HEALTH_MASTER_PROMPT.md`. Built as user-owned records (not workspa
 
 ## ADR-047: health second increment (2026-12-23)
 V32. Sharing is between adult accounts by one-time code, not by email (addresses are not verified). The server computes reminders; the phone only schedules them. AI is one opt-in coach with averages only. Child features, billing, native sensors and integrations were left for the owner to decide.
+
+## ADR-048: health third increment (2026-12-23)
+Owner: a new APK is fine, adults only, food data may be looked up when the user searches. Split in two so the installed app keeps getting updates: part A needs no new native code and follows the normal route; part B (Health Connect, barcode, screen lock, PDF) is built on a separate branch with app version 1.1.0 and is not merged until the APK has been tried. V33. Food lookup goes through the server (one User-Agent, rate caps, cache).

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
-import Svg, { Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Rect, Text as SvgText, Polyline } from 'react-native-svg';
 import { Button, List, ProgressBar, Switch, Text, TextInput, useTheme } from '../../ui/paper';
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Field, FieldInput, ResourceList } from '../../components/forms';
@@ -69,12 +69,28 @@ function Readings({ kinds }: { kinds: { kind: string; unit: string }[] }) {
   const fields: Field[] = [{ key: 'value', label: bp ? `Upper number (${unit})` : `Value (${unit})`, type: 'number', required: true }, ...(bp ? [{ key: 'value2', label: 'Lower number', type: 'number', required: true } as Field] : []), DATE, { key: 'logTime', label: 'Time', type: 'time' }, { key: 'context', label: 'Context (fasting, after a walk…)' }, NOTES];
   return (<View>
     <View style={{ paddingHorizontal: 12 }}><FieldInput f={{ key: 'kind', label: 'Measurement', type: 'select', options: kinds.map((k) => k.kind) }} value={kind} set={(v) => setKind(v ?? 'weight')} /></View>
+    <ReadingChart kind={kind} />
     <KindList kind={kind} fields={fields} />
   </View>);
 }
+function ReadingChart({ kind }: { kind: string }) {
+  const th = useTheme(); const { data } = useGet<any[]>(`${H}/measurements?kind=${kind}`, [kind]);
+  const rows = (data ?? []).slice(0, 30).reverse(); if (rows.length < 2) return null;
+  const v = rows.map((r) => Number(r.value)), lo = Math.min(...v), hi = Math.max(...v), W = 320;
+  const x = (i: number) => (i / (v.length - 1)) * (W - 8) + 4, y = (n: number) => (hi === lo ? 30 : 56 - ((n - lo) / (hi - lo)) * 50);
+  return (<Stat><Text variant="titleSmall">Last {v.length} readings</Text><Text variant="bodySmall">Lowest {lo}, highest {hi} {rows[0].unit}</Text>
+    <Svg width="100%" height={72} viewBox={`0 0 ${W} 72`} preserveAspectRatio="none"><Polyline points={v.map((n, i) => `${x(i)},${y(n)}`).join(' ')} fill="none" stroke={th.colors.primary} strokeWidth={2} /><SvgText x={0} y={70} fontSize={8} fill={th.colors.onSurfaceVariant}>{rows[0].logDate}</SvgText><SvgText x={W} y={70} fontSize={8} textAnchor="end" fill={th.colors.onSurfaceVariant}>{rows[rows.length - 1].logDate}</SvgText></Svg></Stat>);
+}
+
 function KindList({ kind, fields }: { kind: string; fields: Field[] }) {
   // Lists and adds readings of the chosen kind.
   return <ResourceList key={kind} path={`${H}/measurements`} filter={`kind=${kind}`} fields={[{ key: 'logDate', label: 'Date', type: 'date' }, ...fields.filter((f) => f.key !== 'logDate')]} defaults={{ kind }} empty="No readings yet." />;
+}
+
+function SymptomSummary() {
+  const { data } = useGet<any[]>(`${H}/x/symptom-summary`);
+  if (!data?.length) return null;
+  return (<Stat><Text variant="titleSmall">Last 90 days, to show your doctor</Text>{data.map((r) => <Text key={r.name}>{r.name}: {r.entries} time(s){r.severity != null ? `, average strength ${Number(r.severity)}` : ''}, last {r.lastDate}{r.triggers ? `. Noted: ${r.triggers}` : ''}</Text>)}</Stat>);
 }
 
 function Log({ kinds }: { kinds: { kind: string; unit: string }[] }) {
@@ -87,7 +103,7 @@ function Log({ kinds }: { kinds: { kind: string; unit: string }[] }) {
     {part === 'water' && list('water', water, 'No drinks logged yet.')}
     {part === 'meals' && list('meals', meals, 'A simple food diary. Calories are optional.')}
     {part === 'vitals' && <Readings kinds={kinds} />}
-    {part === 'symptoms' && <><Stat><Text>This app can’t assess symptoms. If something is severe, sudden or worrying (such as chest pain, trouble breathing, weakness on one side or heavy bleeding), call your local emergency number (112 in India) or see a doctor now.</Text></Stat>{list('symptoms', symptoms, 'Note symptoms to show your doctor.')}</>}
+    {part === 'symptoms' && <><Stat><Text>This app can’t assess symptoms. If something is severe, sudden or worrying (such as chest pain, trouble breathing, weakness on one side or heavy bleeding), call your local emergency number (112 in India) or see a doctor now.</Text></Stat><SymptomSummary />{list('symptoms', symptoms, 'Note symptoms to show your doctor.')}</>}
   </View>);
 }
 

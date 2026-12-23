@@ -1,5 +1,7 @@
 # Project State (single source for "where are we")
 
+**Latest (2026-12-23): health third increment part A (ADR-048, V33), committed locally, awaiting push approval. Part B (new APK) goes on a separate branch.**
+
 **Latest (2026-12-23): health second increment (ADR-047, V32). Implemented, not Verified; spec not finished, see `docs/HEALTH_IMPLEMENTATION_STATUS.md` for what each remaining part needs.**
 
 **Latest (2026-12-23): health module first increment (ADR-046, migration V31). Implemented, not Verified; most of the health spec is not built. See `docs/HEALTH_IMPLEMENTATION_STATUS.md`.**

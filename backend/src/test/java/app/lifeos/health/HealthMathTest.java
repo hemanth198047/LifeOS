@@ -38,4 +38,12 @@ class HealthMathTest {
         var w = ExerciseLibrary.session(30, java.util.Set.of(""), true, "legs", 3);
         org.junit.jupiter.api.Assertions.assertTrue(w.size() > 5 && w.stream().allMatch(x -> x.lowImpact() && x.equipment().equals("none") && !x.area().equals("legs")));
     }
+    @org.junit.jupiter.api.Test void foodValuesAreParsedAndOddOnesDropped() throws Exception {
+        var r = FoodLookup.parse(new com.fasterxml.jackson.databind.ObjectMapper().readTree("{\"products\":[{\"product_name\":\"Oats\",\"brands\":\"Acme,Other\",\"serving_quantity\":\"40\",\"nutriments\":{\"energy-kcal_100g\":389,\"proteins_100g\":\"13.2\",\"fat_100g\":-4}},{\"product_name\":\"\"}]}"));
+        org.junit.jupiter.api.Assertions.assertEquals(1, r.size());
+        org.junit.jupiter.api.Assertions.assertEquals("Oats (Acme)", r.get(0).get("name"));
+        org.junit.jupiter.api.Assertions.assertEquals(13.2, r.get(0).get("proteinG"));
+        org.junit.jupiter.api.Assertions.assertNull(r.get(0).get("fatG"));
+        org.junit.jupiter.api.Assertions.assertEquals(40.0, r.get(0).get("servingG"));
+    }
 }

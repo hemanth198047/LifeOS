@@ -225,3 +225,6 @@ ADR-046, V31. Server, web page and phone screens for consent, profile, activity,
 
 ## 2026-12-23: health module, second increment
 ADR-047, V32: workouts, food planning, mindfulness, lab and cycle tracking, records, reminders, insights, plan, badges, CSV, sharing, opt-in coach; web and phone. Checks in `docs/HEALTH_TEST_REPORT.md`. Implemented, not Verified.
+
+## 2026-12-23: health third increment, part A
+ADR-048, V33. Food search, symptom summary, recovery check-in, gentle session, check-up topics, everyday guides, measurement trend, import API for the coming APK. Implemented, not Verified.

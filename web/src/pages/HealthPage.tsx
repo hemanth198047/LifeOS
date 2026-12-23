@@ -5,7 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, download } from '../api';
 import { ResourceTable, type Field } from '../lib/ResourceTable';
-import { Care, Coach, Fitness, Food, Mind, PlanView, Sharing, Suggestions } from './HealthMore';
+import { Care, Coach, ReadingChart, Symptoms, Checkups, Guides, Fitness, Food, Mind, PlanView, Sharing, Suggestions } from './HealthMore';
 
 const H = '/me/health';
 const DATE: Field = { key: 'logDate', label: 'Date', type: 'date' };
@@ -37,12 +37,12 @@ export function HealthPage() {
       <Tabs.Panel value="today" pt="md"><Today call={call} /></Tabs.Panel>
       {([['activity', 'activities', activity], ['sleep', 'sleep', sleep], ['water', 'water', water], ['meals', 'meals', meals], ['meds', 'medications', meds]] as const).map(([tab, res, fields]) => (
         <Tabs.Panel key={tab} value={tab} pt="md">{tab === 'meds' && <Text size="sm" c="dimmed" mb="xs">Enter medicines exactly as prescribed. Doses and interactions are not checked. The phone app rings at these times.</Text>}<ResourceTable path={`${H}/${res}`} root fields={fields} /></Tabs.Panel>))}
-      <Tabs.Panel value="symptoms" pt="md"><Alert color="orange" mb="sm">This app can’t assess symptoms. If something is severe, sudden or worrying (such as chest pain, trouble breathing, weakness on one side or heavy bleeding), call your local emergency number (112 in India) or see a doctor now.</Alert><ResourceTable path={`${H}/symptoms`} root fields={symptoms} /></Tabs.Panel>
-      <Tabs.Panel value="care" pt="md"><Care visits={visits} /></Tabs.Panel>
+      <Tabs.Panel value="symptoms" pt="md"><Alert color="orange" mb="sm">This app can’t assess symptoms. If something is severe, sudden or worrying (such as chest pain, trouble breathing, weakness on one side or heavy bleeding), call your local emergency number (112 in India) or see a doctor now.</Alert><Symptoms /><ResourceTable path={`${H}/symptoms`} root fields={symptoms} /></Tabs.Panel>
+      <Tabs.Panel value="care" pt="md"><Stack><Care visits={visits} /><Checkups /></Stack></Tabs.Panel>
       <Tabs.Panel value="fitness" pt="md"><Fitness /></Tabs.Panel>
       <Tabs.Panel value="food" pt="md"><Food /></Tabs.Panel>
       <Tabs.Panel value="mind" pt="md"><Mind /></Tabs.Panel>
-      <Tabs.Panel value="plan" pt="md"><PlanView /></Tabs.Panel>
+      <Tabs.Panel value="plan" pt="md"><Stack><PlanView /><Guides /></Stack></Tabs.Panel>
       <Tabs.Panel value="coach" pt="md"><Coach profile={p} call={call} /></Tabs.Panel>
       <Tabs.Panel value="share" pt="md"><Sharing /></Tabs.Panel>
       <Tabs.Panel value="readings" pt="md"><Readings kinds={p.measures} /></Tabs.Panel>
@@ -71,6 +71,7 @@ function Readings({ kinds }: { kinds: { kind: string; unit: string }[] }) {
   const [kind, setKind] = useState('weight'); const unit = kinds.find((k) => k.kind === kind)?.unit ?? '';
   const fields: Field[] = [DATE, { key: 'logTime', label: 'Time' }, { key: 'value', label: kind === 'blood_pressure' ? `Upper (${unit})` : `Value (${unit})`, type: 'number', required: true }, ...(kind === 'blood_pressure' ? [{ key: 'value2', label: 'Lower', type: 'number', required: true } as Field] : []), { key: 'context', label: 'Context' }, NOTES];
   return (<Stack><Select w={260} label="Measurement" data={kinds.map((k) => ({ value: k.kind, label: nice(k.kind) }))} value={kind} onChange={(v) => setKind(v ?? 'weight')} />
+    <ReadingChart kind={kind} />
     <ResourceTable key={kind} path={`${H}/measurements`} root filter={`kind=${kind}`} defaults={{ kind }} fields={fields} /></Stack>);
 }
 

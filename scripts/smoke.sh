@@ -325,6 +325,17 @@ hget "report?days=30" | grep -q "HbA1c 6.1" || { echo "labs missing from report"
 hget x/shares | jq -e '.mine[0].lastViewedAt!=null' >/dev/null || { echo "share view not recorded"; exit 1; }
 hcode DELETE "x/shares/$SH" >/dev/null
 [ "$(hcode GET "x/shares/$SH/view" '' "$TB")" = 404 ] || { echo "revoked share still readable"; exit 1; }
+# health third increment: check-ins, symptom summary, gentle session, phone import
+hpost checkins '{"energy":2,"soreness":4}' >/dev/null
+hpost symptoms '{"name":"Headache","severity":4,"triggers":"screen"}' >/dev/null
+hget x/symptom-summary | jq -e '.[0].name=="Headache" and .[0].entries==1' >/dev/null || { echo "symptom summary wrong"; hget x/symptom-summary; exit 1; }
+hget "x/workout?gentle=true" | jq -e '(.exercises|length)>5 and all(.exercises[]; .lowImpact and .name!="Push-up")' >/dev/null || { echo "gentle session wrong"; exit 1; }
+TODAY=$(TZ=Asia/Kolkata date +%F); IMP="{\"days\":[{\"date\":\"$TODAY\",\"steps\":1000,\"sleepMinutes\":400,\"restingHeartRate\":62}]}"
+hpost x/import "$IMP" >/dev/null; hpost x/import "$IMP" >/dev/null
+hget activities | jq -e '([.[]|select(.source=="health_connect")]|length)==1 and ([.[]|select(.source=="manual")]|length)>=1' >/dev/null || { echo "import duplicated or removed typed rows"; hget activities; exit 1; }
+hget "measurements?kind=heart_rate" | jq -e 'length==1' >/dev/null || { echo "imported reading duplicated"; exit 1; }
+[ "$(hcode GET "x/barcode?code=abc")" = 400 ] || { echo "bad barcode accepted"; exit 1; }
+[ "$(hcode GET "x/food-search?q=a")" = 400 ] || { echo "one letter food search accepted"; exit 1; }
 curl -fsS -H "$(auth "$TA")" -X DELETE "$H/consent" >/dev/null
 [ "$(hcode GET water)" = 409 ] || { echo "withdrawn consent still reads"; exit 1; }
 hget export | jq -e '(.water|length)==1 and (.labs|length)==1' >/dev/null || { echo "health export wrong"; exit 1; }

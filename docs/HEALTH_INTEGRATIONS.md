@@ -1,5 +1,7 @@
 # Health integrations
-None are connected and none are simulated.
+One external data source is used: **Open Food Facts** (approved by the owner, 2026-12-23). The server sends only the search words or barcode, and only when the user asks; no user identifier. Data is ODbL, public user entries, and is shown with attribution. Limits are held below the published 10 searches and 15 product reads a minute. `FOOD_LOOKUP_ENABLED=false` turns it off. The build environment cannot reach the service, so it was tested against a stand-in. Open Food Facts also asks API users to fill in a usage form (not done).
+
+No other integration is connected and none are simulated.
 
 | Integration | Needs |
 |---|---|

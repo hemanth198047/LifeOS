@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/me/health/x")
 public class HealthPlusController {
-    private final JdbcClient jdbc; private final UserZone zones; private final HealthController core; private final AiGateway gateway;
-    public HealthPlusController(JdbcClient jdbc, UserZone zones, HealthController core, AiGateway gateway) { this.jdbc = jdbc; this.zones = zones; this.core = core; this.gateway = gateway; }
+    private final JdbcClient jdbc; private final UserZone zones; private final HealthController core; private final AiGateway gateway; private final FoodLookup food;
+    public HealthPlusController(JdbcClient jdbc, UserZone zones, HealthController core, AiGateway gateway, FoodLookup food) { this.jdbc = jdbc; this.zones = zones; this.core = core; this.gateway = gateway; this.food = food; }
     private static ApiException bad(String m) { return new ApiException(HttpStatus.BAD_REQUEST, m); }
     private static int num(Object o, int otherwise) { return o == null ? otherwise : ((Number) o).intValue(); }
 
@@ -30,13 +30,13 @@ public class HealthPlusController {
 
     @GetMapping("/workout")
     Map<String, Object> workout(@AuthenticationPrincipal Jwt j, @RequestParam(defaultValue = "20") int minutes, @RequestParam(defaultValue = "") String equipment,
-            @RequestParam(defaultValue = "true") boolean lowImpact, @RequestParam(required = false) String avoid, @RequestParam(defaultValue = "0") int variant) {
+            @RequestParam(defaultValue = "true") boolean lowImpact, @RequestParam(required = false) String avoid, @RequestParam(defaultValue = "0") int variant, @RequestParam(defaultValue = "false") boolean gentle) {
         UUID u = core.gate(j); LocalDate today = zones.today(u);
         Integer slept = (Integer) core.day(u, today).get("sleepMinutes"); boolean tired = slept != null && slept < 360;
         int m = Math.max(10, Math.min(minutes, 60)); if (tired) m = Math.min(m, 20);
         Map<String, Object> r = new LinkedHashMap<>(); r.put("minutes", m);
         r.put("why", tired ? "Kept short and gentle because you logged under 6 hours of sleep." : "Built from your time and equipment choices.");
-        r.put("exercises", ExerciseLibrary.session(m, Set.of(equipment.split(",")), lowImpact || tired, avoid, Math.floorMod(today.getDayOfYear() + variant, 1000)));
+        r.put("exercises", gentle ? ExerciseLibrary.gentle(avoid, Math.floorMod(today.getDayOfYear() + variant, 1000)) : ExerciseLibrary.session(m, Set.of(equipment.split(",")), lowImpact || tired, avoid, Math.floorMod(today.getDayOfYear() + variant, 1000)));
         r.put("note", "General exercise ideas. Stop if something hurts, you feel dizzy or your chest hurts. Ask a clinician first if you have a condition or injury.");
         return r;
     }
@@ -65,6 +65,48 @@ public class HealthPlusController {
             for (String i : line.split("[,\\n]")) if (!i.isBlank()) items.merge(i.strip(), 1, Integer::sum);
         return Map.of("items", items.entrySet().stream().map(e -> Map.of("name", e.getKey(), "meals", e.getValue())).toList());
     }
+
+    @GetMapping("/food-search") List<Map<String, Object>> foodSearch(@AuthenticationPrincipal Jwt j, @RequestParam String q) { core.gate(j); return food.search(q); }
+    @GetMapping("/barcode") List<Map<String, Object>> barcode(@AuthenticationPrincipal Jwt j, @RequestParam String code) { core.gate(j); return food.barcode(code); }
+
+    /** How often each symptom was logged in the last 90 days, as typed. Counts only; no interpretation. */
+    @GetMapping("/symptom-summary")
+    List<Map<String, Object>> symptomSummary(@AuthenticationPrincipal Jwt j) {
+        UUID u = core.gate(j);
+        return Crud.rows(jdbc.sql("select min(name) as name, count(*) entries, count(distinct log_date) days, round(avg(severity), 1) severity, max(log_date) last_date, string_agg(distinct nullif(trim(triggers), ''), '; ') triggers from health_symptoms where user_id = ? and log_date > ? group by lower(name) order by count(*) desc, 1").param(u).param(zones.today(u).minusDays(90)).query().listOfRows());
+    }
+
+    // ---- copy from the phone's Health Connect ----
+    /** Daily totals read on the phone. Sending the same day again replaces what was copied before and leaves typed entries alone. */
+    @PostMapping("/import")
+    @Transactional
+    Map<String, Object> importDays(@AuthenticationPrincipal Jwt j, @RequestBody Map<String, Object> b) {
+        UUID u = core.gate(j); LocalDate today = zones.today(u);
+        if (!(b.get("days") instanceof List<?> days) || days.size() > 31) throw bad("Send up to 31 days");
+        int n = 0;
+        for (Object o : days) {
+            if (!(o instanceof Map<?, ?> d)) throw bad("Invalid day");
+            LocalDate date; try { date = LocalDate.parse(String.valueOf(d.get("date"))); } catch (Exception e) { throw bad("Invalid date"); }
+            if (date.isAfter(today) || date.isBefore(today.minusDays(62))) continue;
+            Integer steps = whole(d.get("steps"), 200_000), sleep = whole(d.get("sleepMinutes"), 1440); BigDecimal km = decimal(d.get("distanceKm"), 500), kg = decimal(d.get("weightKg"), 500), bpm = decimal(d.get("restingHeartRate"), 250);
+            jdbc.sql("delete from health_activities where user_id = ? and log_date = ? and source = 'health_connect'").param(u).param(date).update();
+            if (steps != null && steps > 0) { jdbc.sql("insert into health_activities(user_id, log_date, kind, steps, distance_km, source) values (?,?,?,?,?,'health_connect')").param(u).param(date).param("steps").param(steps).param(km).update(); n++; }
+            if (sleep != null && sleep > 0) {
+                jdbc.sql("delete from health_sleep where user_id = ? and log_date = ? and source = 'health_connect'").param(u).param(date).update();
+                // a typed night wins over a copied one
+                if (jdbc.sql("select count(*) from health_sleep where user_id = ? and log_date = ?").param(u).param(date).query(Integer.class).single() == 0) { jdbc.sql("insert into health_sleep(user_id, log_date, minutes, source) values (?,?,?,'health_connect')").param(u).param(date).param(sleep).update(); n++; }
+            }
+            n += reading(u, date, "weight", kg, "kg", 2) + reading(u, date, "heart_rate", bpm, "bpm", 20);
+        }
+        return Map.of("saved", n);
+    }
+    private int reading(UUID u, LocalDate date, String kind, BigDecimal v, String unit, int min) {
+        jdbc.sql("delete from health_measurements where user_id = ? and log_date = ? and kind = ? and source = 'health_connect'").param(u).param(date).param(kind).update();
+        if (v == null || v.intValue() < min) return 0;
+        jdbc.sql("insert into health_measurements(user_id, log_date, kind, value, unit, source) values (?,?,?,?,?,'health_connect')").param(u).param(date).param(kind).param(v).param(unit).update(); return 1;
+    }
+    private static BigDecimal decimal(Object o, int max) { if (!(o instanceof Number x) || !(x.doubleValue() >= 0) || x.doubleValue() > max) return null; return BigDecimal.valueOf(x.doubleValue()).setScale(2, java.math.RoundingMode.HALF_UP); }
+    private static Integer whole(Object o, int max) { BigDecimal d = decimal(o, max); return d == null ? null : d.intValue(); }
 
     // ---- cycle, labs ----
     @GetMapping("/cycle")
@@ -174,8 +216,17 @@ public class HealthPlusController {
     private int count(String sql, UUID u, Object x) { var q = jdbc.sql(sql).param("u", u); if (x != null) q = q.param("x", x); return q.query(Integer.class).single(); }
 
     // ---- CSV ----
-    private static final Map<String, String> TABLES = Map.of("activities", "health_activities", "water", "health_water", "sleep", "health_sleep", "meals", "health_meals", "measurements", "health_measurements",
-        "symptoms", "health_symptoms", "sets", "health_sets", "labs", "health_labs", "records", "health_records", "sessions", "health_sessions");
+    private static final Map<String, String> TABLES = Map.ofEntries(Map.entry("activities", "health_activities"),
+        Map.entry("water", "health_water"),
+        Map.entry("sleep", "health_sleep"),
+        Map.entry("meals", "health_meals"),
+        Map.entry("measurements", "health_measurements"),
+        Map.entry("symptoms", "health_symptoms"),
+        Map.entry("checkins", "health_checkins"),
+        Map.entry("sets", "health_sets"),
+        Map.entry("labs", "health_labs"),
+        Map.entry("records", "health_records"),
+        Map.entry("sessions", "health_sessions"));
     @GetMapping(value = "/csv", produces = "text/csv;charset=UTF-8")
     String csv(@AuthenticationPrincipal Jwt j, @RequestParam String res, @RequestParam(required = false) LocalDate from, @RequestParam(required = false) LocalDate to) {
         UUID u = UUID.fromString(j.getSubject()); String t = TABLES.get(res); if (t == null) throw bad("Unknown list");

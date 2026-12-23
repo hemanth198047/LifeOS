@@ -40,6 +40,7 @@ public class HealthController {
         KINDS.put("labs", kind("health_labs", newest, true, "test,value", "log_date:date", "test:text", "value:numeric", "unit:text", "ref_low:numeric", "ref_high:numeric", "lab:text", "notes:text"));
         KINDS.put("records", kind("health_records", newest, true, "title", "log_date:date", "category:text", "title:text", "provider:text", "cost:numeric", "expires_on:date", "notes:text"));
         KINDS.put("cycles", kind("health_cycles", "start_date desc", false, "startDate", "start_date:date", "end_date:date", "flow:text", "notes:text"));
+        KINDS.put("checkins", kind("health_checkins", newest, true, "", "log_date:date", "energy:int", "soreness:int", "stress:int", "notes:text"));
         KINDS.put("sessions", kind("health_sessions", newest, true, "minutes", "log_date:date", "kind:text", "minutes:int", "notes:text"));
         KINDS.put("reminders", kind("health_reminders", "kind, times", false, "times", "kind:text", "times:text", "active:boolean"));
     }

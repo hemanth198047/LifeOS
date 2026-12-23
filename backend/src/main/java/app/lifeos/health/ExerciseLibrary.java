@@ -53,6 +53,12 @@ public final class ExerciseLibrary {
         out.addAll(pick(ok, "stretch", 2, seed));
         return out;
     }
+    /** A short, slow session for people who want support nearby: mobility, seated strength, balance and stretches. */
+    public static List<Exercise> gentle(String avoid, int seed) {
+        var ok = ALL.stream().filter(x -> x.lowImpact() && (x.equipment().equals("none") || x.equipment().equals("chair")) && !Set.of("Push-up", "Chair dip", "Reverse lunge", "Plank").contains(x.name())).filter(x -> avoid == null || !x.area().equalsIgnoreCase(avoid)).toList();
+        List<Exercise> out = new ArrayList<>(pick(ok, "warmup", 2, seed)); out.addAll(pick(ok, "strength", 2, seed)); out.addAll(pick(ok, "balance", 2, seed)); out.addAll(pick(ok, "mobility", 1, seed)); out.addAll(pick(ok, "stretch", 2, seed));
+        return out;
+    }
     private static List<Exercise> pick(List<Exercise> from, String type, int n, int seed) {
         var l = new ArrayList<>(from.stream().filter(x -> x.type().equals(type)).toList()); if (l.isEmpty()) return l;
         Collections.rotate(l, seed % l.size()); return l.subList(0, Math.min(n, l.size()));
