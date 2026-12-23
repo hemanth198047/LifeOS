@@ -231,3 +231,6 @@ ADR-048, V33. Food search, symptom summary, recovery check-in, gentle session, c
 
 ## 2026-12-23: health navigation redesign
 ADR-049. Phone Health screen: tiles home and section switches. Viewed in the browser harness, not on a phone.
+
+## 2026-12-23: health third increment, part B (branch health-native)
+App 1.1.0: Health Connect copy, barcode scan, Health screen lock, PDF summary. Not built or run. Do not merge before the owner has tried the APK.

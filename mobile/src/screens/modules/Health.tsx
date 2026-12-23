@@ -14,6 +14,7 @@ import { rescheduleReminders } from '../../platform/reminders';
 import { refreshHealthAlerts } from '../../platform/healthAlerts';
 import { Care, Coach, Fitness, Food, Mind, PlanView, Sharing, Suggestions } from './HealthMore';
 import { today } from '../../core/util';
+import { PhoneFeatures, useHealthLock } from './HealthDevice';
 
 const H = '/me/health';
 const DATE: Field = { key: 'logDate', label: 'Date', type: 'date' };
@@ -138,6 +139,7 @@ function Me({ profile, reload }: { profile: any; reload: () => void }) {
     <Stat><Text variant="titleSmall">Emergency card</Text><Text>Blood group: {profile.bloodGroup ?? 'not set'}</Text><Text>Allergies: {profile.allergies ?? 'none entered'}</Text><Text>Conditions: {profile.conditions ?? 'none entered'}</Text><Text>Medicines: {taking.length ? taking.join(', ') : 'none entered'}</Text>
       {profile.emergencyPhone ? <Button mode="contained" icon="phone" style={{ marginTop: 8 }} onPress={() => Linking.openURL(`tel:${profile.emergencyPhone}`)}>Call {profile.emergencyName ?? 'emergency contact'}</Button> : <Text variant="bodySmall">Add an emergency contact below.</Text>}
       <Button icon="phone-alert" textColor={th.colors.error} onPress={() => Linking.openURL('tel:112')}>Call 112</Button></Stat>
+    <PhoneFeatures />
     <Stat><Text variant="titleSmall">Your profile and goals</Text><Text variant="bodySmall">Everything here is optional.</Text>
       {profileFields.map((f) => <FieldInput key={f.key} f={f} value={v[f.key]} set={(x) => setV({ ...v, [f.key]: x })} />)}<Button mode="contained" onPress={save}>Save</Button></Stat>
     <Stat><Text variant="titleSmall">Your health data</Text>
@@ -159,6 +161,12 @@ function Insights({ rev, profile, reload }: { rev: number; profile: any; reload:
 }
 
 export function HealthScreen() {
+  const { open, tryUnlock } = useHealthLock();
+  if (open === null) return null;
+  return open ? <HealthBody /> : <View style={{ padding: 24 }}><Text variant="titleMedium">Health is locked</Text><Button mode="contained" icon="lock-open-outline" style={{ marginTop: 16 }} onPress={tryUnlock}>Unlock</Button></View>;
+}
+
+function HealthBody() {
   const { data: p, reload, error } = useGet<any>(`${H}/profile`); const { act, banner } = useAct(); const [section, setSection] = useState<Section | null>(null); const [rev, setRev] = useState(0); const [agree, setAgree] = useState(false);
   const reminders = useMedReminders(); const changed = () => setRev((x) => x + 1);
   const { data: summary } = useGet<any>(p?.consented && !section ? `${H}/summary` : null, [p?.consented, section, rev]);

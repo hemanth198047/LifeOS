@@ -9,6 +9,7 @@ import { useApp } from '../../app';
 import { shareText } from '../../platform/files';
 import { refreshHealthAlerts } from '../../platform/healthAlerts';
 import { today } from '../../core/util';
+import { Scanner } from './HealthDevice';
 
 const H = '/me/health';
 const NOTES: Field = { key: 'notes', label: 'Notes' };
@@ -73,10 +74,13 @@ export function Fitness() {
 // ---- food ----
 const planFields: Field[] = [{ key: 'name', label: 'Meal', required: true }, { key: 'planDate', label: 'Date', type: 'date', required: true }, { key: 'slot', label: 'When', type: 'select', options: ['breakfast', 'lunch', 'dinner', 'snack'] }, { key: 'ingredients', label: 'Ingredients, separated by commas', type: 'longtext' }];
 function Search() {
-  const [q, setQ] = useState(''); const [found, setFound] = useState<any[] | null>(null); const [busy, setBusy] = useState(false); const { act, banner } = useAct();
+  const [q, setQ] = useState(''); const [found, setFound] = useState<any[] | null>(null); const [busy, setBusy] = useState(false); const [scan, setScan] = useState(false); const { act, banner } = useAct();
+  const lookup = async (code: string) => { setScan(false); const r: any = await act('GET', `${H}/x/barcode?code=${code}`); setFound(Array.isArray(r) ? r : null); };
   const go = async () => { setBusy(true); const r: any = await act('GET', `${H}/x/food-search?q=${encodeURIComponent(q)}`); setFound(Array.isArray(r) ? r : null); setBusy(false); };
   return (<View>{banner}<Stat><TextInput mode="outlined" label="Food or brand" value={q} onChangeText={setQ} onSubmitEditing={go} /><Button mode="contained" loading={busy} disabled={busy || q.trim().length < 2} onPress={go} style={{ marginTop: 8 }}>Search</Button>
-    <Soft>Searches Open Food Facts (open data, ODbL). Only your search words are sent. Entries are typed in by the public, so check them against the label.</Soft></Stat>
+    <Button icon="barcode-scan" onPress={() => setScan(true)}>Scan a barcode</Button>
+    <Soft>Searches Open Food Facts (open data, ODbL). Only your search words or the barcode number are sent. Entries are typed in by the public, so check them against the label.</Soft></Stat>
+    {scan && <Scanner onCode={lookup} onClose={() => setScan(false)} />}
     {found && <FoodResults items={found} />}</View>);
 }
 export function FoodResults({ items }: { items: any[] }) {

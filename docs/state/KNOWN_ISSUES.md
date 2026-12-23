@@ -147,3 +147,5 @@ Checked with type-check, Android bundle export, unit tests for day-path and atte
 - KI-113 (open): the health coach safety checks are English keyword matches; AI output is not filtered and was not tried with a real provider.
 
 - KI-114 (open): Open Food Facts lookup was tested against a stand-in only; results are public entries and may be wrong; the service's usage form is not filled in.
+
+- KI-115 (open, branch health-native): native features are uncompiled; copied steps add to typed steps (possible double count); the screen lock covers the Health screen only and does not encrypt data.

@@ -3,7 +3,7 @@
     "name": "Livoriyo",
     "slug": "lifeos",
     "scheme": "lifeos",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -34,10 +34,11 @@
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.READ_RESTING_HEART_RATE"
       ]
     },
     "plugins": [
@@ -66,11 +67,21 @@
         "expo-build-properties",
         {
           "android": {
-            "usesCleartextTraffic": true
+            "usesCleartextTraffic": true,
+            "minSdkVersion": 26
           },
           "ios": {}
         }
-      ]
+      ],
+      "react-native-health-connect",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Livoriyo uses the camera only to read a food barcode.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-local-authentication"
     ],
     "runtimeVersion": {
       "policy": "appVersion"
