@@ -234,3 +234,6 @@ ADR-049. Phone Health screen: tiles home and section switches. Viewed in the bro
 
 ## 2026-12-23: health third increment, part B (branch health-native)
 App 1.1.0: Health Connect copy, barcode scan, Health screen lock, PDF summary. Not built or run. Do not merge before the owner has tried the APK.
+
+## 2026-12-23: health native features merged
+Owner asked to merge `health-native` into main before building. Android project generation (prebuild) succeeds; native code still not compiled.

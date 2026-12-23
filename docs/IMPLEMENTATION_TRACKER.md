@@ -157,4 +157,4 @@ Implemented, not Verified on a device. See ADR-038, KI-100. Stages 2 and 3 not s
 | H-2 | Health second increment (ADR-047, V32) | Implemented | Partial against spec; not tried on a phone |
 
 | H-3A | Health third increment, no new app build (ADR-048, V33) | Implemented | Not tried on a phone |
-| H-3B | New APK: Health Connect, barcode, screen lock, PDF | Implemented on `health-native`, not built | See `docs/HEALTH_APK_BUILD.md` |
+| H-3B | New APK: Health Connect, barcode, screen lock, PDF | Merged to main, APK not built | See `docs/HEALTH_APK_BUILD.md` |
