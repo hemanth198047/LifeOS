@@ -5,7 +5,9 @@ import { Button, List, ProgressBar, Switch, Text, TextInput, useTheme } from '..
 import { OnlineScreen, useAct, useGet, useOnline } from '../../online';
 import { Field, FieldInput, ResourceList } from '../../components/forms';
 import { Chips, Stat } from '../../components/ui';
-import { Purpose, TabPills } from '../../ui/kit';
+import { Purpose } from '../../ui/kit';
+import { usePreventRemove } from '@react-navigation/native';
+import { HealthHome, Section, SECTIONS, SectionTitle, Switcher } from './HealthNav';
 import { useApp } from '../../app';
 import { shareText } from '../../platform/files';
 import { rescheduleReminders } from '../../platform/reminders';
@@ -97,7 +99,7 @@ function Log({ kinds }: { kinds: { kind: string; unit: string }[] }) {
   const [part, setPart] = useState('activity');
   const list = (res: string, fields: Field[], empty: string) => <ResourceList key={res} path={`${H}/${res}`} fields={fields} defaults={{ logDate: today() }} empty={empty} />;
   return (<View>
-    <TabPills value={part} onChange={setPart} items={[{ value: 'activity', label: 'Activity' }, { value: 'sleep', label: 'Sleep' }, { value: 'water', label: 'Water' }, { value: 'meals', label: 'Meals' }, { value: 'vitals', label: 'Readings' }, { value: 'symptoms', label: 'Symptoms' }]} />
+    <Switcher value={part} onChange={setPart} hue={SECTIONS.log.hue} items={[{ value: 'activity', label: 'Activity' }, { value: 'sleep', label: 'Sleep' }, { value: 'water', label: 'Water' }, { value: 'meals', label: 'Meals' }, { value: 'vitals', label: 'Readings' }, { value: 'symptoms', label: 'Symptoms' }]} />
     {part === 'activity' && list('activities', activity, 'Log a walk, a workout or your step count.')}
     {part === 'sleep' && list('sleep', sleep, 'Add when you went to bed and woke up.')}
     {part === 'water' && list('water', water, 'No drinks logged yet.')}
@@ -111,7 +113,7 @@ const METRICS = [['steps', 'Steps'], ['activeMinutes', 'Active minutes'], ['slee
 function Trends({ rev }: { rev: number }) {
   const th = useTheme(); const [days, setDays] = useState('7'); const { data, error } = useGet<any[]>(`${H}/trends?days=${days}`, [rev, days]);
   return (<View>
-    <TabPills value={days} onChange={setDays} items={[{ value: '7', label: 'Week' }, { value: '30', label: 'Month' }, { value: '90', label: '3 months' }, { value: '365', label: 'Year' }]} />
+    <Switcher value={days} onChange={setDays} hue={SECTIONS.insights.hue} items={[{ value: '7', label: 'Week' }, { value: '30', label: 'Month' }, { value: '90', label: '3 months' }, { value: '365', label: 'Year' }]} />
     {!data ? <Text style={{ margin: 16 }}>{error ?? 'Loading…'}</Text> : METRICS.map(([k, label]) => {
       const v = data.map((d) => (d[k] == null ? null : Number(d[k]))); const logged = v.filter((x): x is number => x != null);
       if (!logged.length) return null;
@@ -146,10 +148,22 @@ function Me({ profile, reload }: { profile: any; reload: () => void }) {
   </View>);
 }
 
+function Insights({ rev, profile, reload }: { rev: number; profile: any; reload: () => void }) {
+  const [part, setPart] = useState('trends');
+  return (<View>
+    <Switcher value={part} onChange={setPart} hue={SECTIONS.insights.hue} items={[{ value: 'trends', label: 'Trends' }, { value: 'plan', label: 'Plan' }, { value: 'coach', label: 'Coach' }]} />
+    {part === 'trends' && <Trends rev={rev} />}
+    {part === 'plan' && <PlanView />}
+    {part === 'coach' && <Coach profile={profile} reload={reload} />}
+  </View>);
+}
+
 export function HealthScreen() {
-  const { data: p, reload, error } = useGet<any>(`${H}/profile`); const { act, banner } = useAct(); const [tab, setTab] = useState('today'); const [rev, setRev] = useState(0); const [agree, setAgree] = useState(false);
+  const { data: p, reload, error } = useGet<any>(`${H}/profile`); const { act, banner } = useAct(); const [section, setSection] = useState<Section | null>(null); const [rev, setRev] = useState(0); const [agree, setAgree] = useState(false);
   const reminders = useMedReminders(); const changed = () => setRev((x) => x + 1);
-  useEffect(() => { if (p?.consented) reminders(); }, [p?.consented, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const { data: summary } = useGet<any>(p?.consented && !section ? `${H}/summary` : null, [p?.consented, section, rev]);
+  usePreventRemove(section !== null, () => setSection(null));   // back goes to the tiles first
+  useEffect(() => { if (p?.consented) reminders(); }, [p?.consented, section]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (<OnlineScreen title="Health">
     {banner}
     {!p ? <Text style={{ margin: 16 }}>{error ?? 'Loading…'}</Text> : !p.consented ? (<View>
@@ -160,21 +174,17 @@ export function HealthScreen() {
         <Text style={{ marginTop: 8 }}>{p.disclaimer}</Text>
         <List.Item title="I agree to store my health records" right={() => <Switch value={agree} onValueChange={setAgree} />} />
         <Button mode="contained" disabled={!agree} onPress={async () => { if (await act('POST', `${H}/consent`, { agree: true })) reload(); }}>Start</Button></Stat>
-    </View>) : (<View>
-      <TabPills value={tab} onChange={setTab} items={[{ value: 'today', label: 'Today' }, { value: 'log', label: 'Log' }, { value: 'fitness', label: 'Fitness' }, { value: 'food', label: 'Food' }, { value: 'mind', label: 'Mind' }, { value: 'meds', label: 'Medicines' }, { value: 'care', label: 'Care' }, { value: 'trends', label: 'Trends' }, { value: 'plan', label: 'Plan' }, { value: 'coach', label: 'Coach' }, { value: 'share', label: 'Sharing' }, { value: 'me', label: 'Me' }]} />
-      {tab === 'today' && <Today rev={rev} changed={changed} />}
-      {tab === 'log' && <Log kinds={p.measures} />}
-      {tab === 'meds' && <><Stat><Text variant="bodySmall">Enter medicines exactly as prescribed. Livoriyo does not check doses or interactions; ask your doctor or pharmacist. Reminders ring daily at the times you list and stop after the end date.</Text></Stat>
-        <ResourceList path={`${H}/medications`} fields={meds} defaults={{ active: true }} empty="Add medicines and supplements to get reminders." /><Button onPress={reminders}>Update reminders</Button></>}
-      {tab === 'fitness' && <Fitness />}
-      {tab === 'food' && <Food />}
-      {tab === 'mind' && <Mind />}
-      {tab === 'care' && <Care visits={visits} changed={reminders} />}
-      {tab === 'plan' && <PlanView />}
-      {tab === 'coach' && <Coach profile={p} reload={reload} />}
-      {tab === 'share' && <Sharing />}
-      {tab === 'trends' && <Trends rev={rev} />}
-      {tab === 'me' && <Me profile={p} reload={reload} />}
+    </View>) : !section ? <HealthHome summary={summary} open={setSection} /> : (<View>
+      <SectionTitle section={section} onBack={() => setSection(null)} />
+      {section === 'today' && <Today rev={rev} changed={changed} />}
+      {section === 'log' && <Log kinds={p.measures} />}
+      {section === 'fitness' && <Fitness />}
+      {section === 'food' && <Food />}
+      {section === 'mind' && <Mind />}
+      {section === 'care' && <Care visits={visits} changed={reminders} share={<Sharing />} medicines={<><Stat><Text variant="bodySmall">Enter medicines exactly as prescribed. Livoriyo does not check doses or interactions; ask your doctor or pharmacist. Reminders ring daily at the times you list and stop after the end date.</Text></Stat>
+        <ResourceList path={`${H}/medications`} fields={meds} defaults={{ active: true }} empty="Add medicines and supplements to get reminders." /><Button onPress={reminders}>Update reminders</Button></>} />}
+      {section === 'insights' && <Insights rev={rev} profile={p} reload={reload} />}
+      {section === 'me' && <Me profile={p} reload={reload} />}
     </View>)}
   </OnlineScreen>);
 }

@@ -4,7 +4,7 @@ import { Button, List, ProgressBar, Switch, Text, TextInput, useTheme } from '..
 import { useAct, useGet, useOnline } from '../../online';
 import { Field, ResourceList } from '../../components/forms';
 import { Chips, Stat } from '../../components/ui';
-import { TabPills } from '../../ui/kit';
+import { SECTIONS as AREAS, Switcher } from './HealthNav';
 import { useApp } from '../../app';
 import { shareText } from '../../platform/files';
 import { refreshHealthAlerts } from '../../platform/healthAlerts';
@@ -55,7 +55,7 @@ export function Fitness() {
   const exercise = (e: any) => <List.Item key={e.name} title={e.name} description={open === e.name ? e.how : `${e.type} · ${e.area}${e.equipment !== 'none' ? ` · ${e.equipment}` : ''}`} descriptionNumberOfLines={6} onPress={() => setOpen(open === e.name ? null : e.name)} right={() => <Button compact onPress={() => log(e.name)}>Done</Button>} />;
   return (<View>
     {banner}
-    <TabPills value={part} onChange={setPart} items={[{ value: 'session', label: 'Session' }, { value: 'log', label: 'My sets' }, { value: 'routines', label: 'Routines' }, { value: 'progress', label: 'Progress' }, { value: 'library', label: 'Exercises' }, { value: 'recovery', label: 'Recovery' }]} />
+    <Switcher value={part} onChange={setPart} hue={AREAS.fitness.hue} items={[{ value: 'session', label: 'Session' }, { value: 'log', label: 'My sets' }, { value: 'routines', label: 'Routines' }, { value: 'progress', label: 'Progress' }, { value: 'library', label: 'Exercises' }, { value: 'recovery', label: 'Recovery' }]} />
     {part === 'session' && <><Stat><Text variant="titleSmall">Time</Text><Pick value={minutes} set={setMinutes} items={[['10', '10 min'], ['20', '20 min'], ['30', '30 min'], ['45', '45 min']]} />
       <Text variant="titleSmall" style={{ marginTop: 10 }}>Equipment</Text><Row>{['chair', 'dumbbell', 'band'].map((k) => <Button key={k} compact mode={kit.includes(k) ? 'contained' : 'outlined'} onPress={() => setKit(kit.includes(k) ? kit.filter((x) => x !== k) : [...kit, k])}>{k}</Button>)}</Row>
       <Text variant="titleSmall" style={{ marginTop: 10 }}>Rest an area</Text><Pick value={avoid} set={setAvoid} items={[['', 'none'], ['legs', 'legs'], ['back', 'back'], ['shoulders', 'shoulders'], ['chest', 'chest']]} />
@@ -83,7 +83,7 @@ export function FoodResults({ items }: { items: any[] }) {
   const { act, banner } = useAct(); const [open, setOpen] = useState<number | null>(null); const [grams, setGrams] = useState('100');
   const add = async (f: any) => { const g = Number(grams); if (!(g > 0 && g <= 3000)) return; const h = new Date().getHours(); const part = (v: number | null) => (v == null ? undefined : Math.round(v * g) / 100);
     if (await act('POST', `${H}/meals`, { name: f.name, slot: h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 19 ? 'snack' : 'dinner', kcal: f.kcal == null ? undefined : Math.round((f.kcal * g) / 100), proteinG: part(f.proteinG), carbsG: part(f.carbsG), fatG: part(f.fatG), fibreG: part(f.fibreG) }, `${f.name} added to today`)) setOpen(null); };
-  return (<Stat>{banner}{items.length === 0 && <Text>Nothing found. Add it by hand under Log → Meals.</Text>}{items.map((f, i) => <View key={i}>
+  return (<Stat>{banner}{items.length === 0 && <Text>Nothing found. Add it by hand in Health, Log, Meals.</Text>}{items.map((f, i) => <View key={i}>
     <List.Item title={f.name} titleNumberOfLines={2} description={`per 100 g: ${f.kcal ?? '?'} kcal, protein ${f.proteinG ?? '?'} g`} onPress={() => { setOpen(open === i ? null : i); setGrams(String(f.servingG ?? 100)); }} />
     {open === i && <Row><TextInput mode="outlined" dense label="Grams" keyboardType="numeric" value={grams} onChangeText={setGrams} style={{ width: 110 }} /><Button mode="contained" onPress={() => add(f)}>Add to today</Button></Row>}</View>)}</Stat>);
 }
@@ -93,9 +93,9 @@ export function Food() {
   const again = async (f: any) => { const h = new Date().getHours(); const { favourite, ...rest } = f; if (await act('POST', `${H}/meals`, { ...rest, favourite, slot: h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 19 ? 'snack' : 'dinner' }, `${f.name} added to today`)) reload(); };
   return (<View>
     {banner}
-    <TabPills value={part} onChange={setPart} items={[{ value: 'again', label: 'Log again' }, { value: 'search', label: 'Search' }, { value: 'plan', label: 'Meal plan' }, { value: 'shop', label: 'Shopping list' }]} />
+    <Switcher value={part} onChange={setPart} hue={AREAS.food.hue} items={[{ value: 'again', label: 'Log again' }, { value: 'search', label: 'Search' }, { value: 'plan', label: 'Meal plan' }, { value: 'shop', label: 'Shopping list' }]} />
     {part === 'search' && <Search />}
-    {part === 'again' && <Stat><Soft>Favourites first. Add new foods under Log → Meals.</Soft>{(foods ?? []).length === 0 && <Text>Nothing yet.</Text>}{(foods ?? []).map((f) => <List.Item key={f.name} title={`${f.favourite ? '★ ' : ''}${f.name}`} description={f.kcal ? `${f.kcal} kcal (your figure)` : undefined} right={() => <Button compact onPress={() => again(f)}>Add</Button>} />)}</Stat>}
+    {part === 'again' && <Stat><Soft>Favourites first. Add new foods in Health, Log, Meals.</Soft>{(foods ?? []).length === 0 && <Text>Nothing yet.</Text>}{(foods ?? []).map((f) => <List.Item key={f.name} title={`${f.favourite ? '★ ' : ''}${f.name}`} description={f.kcal ? `${f.kcal} kcal (your figure)` : undefined} right={() => <Button compact onPress={() => again(f)}>Add</Button>} />)}</Stat>}
     {part === 'plan' && <ResourceList path={`${H}/mealplan`} fields={planFields} defaults={{ planDate: today() }} empty="Plan meals for the week." />}
     {part === 'shop' && <Stat><Text variant="titleSmall">For planned meals, next 7 days</Text>{(g?.items ?? []).length === 0 && <Soft>Add ingredients to your meal plan.</Soft>}{(g?.items ?? []).map((i: any) => <Text key={i.name}>• {i.name}{i.meals > 1 ? ` (${i.meals} meals)` : ''}</Text>)}
       {(g?.items ?? []).length > 0 && <Button icon="share-variant" onPress={() => shareText('shopping-list.txt', g.items.map((i: any) => i.name).join('\n'), 'text/plain')}>Share list</Button>}</Stat>}
@@ -167,10 +167,12 @@ function Checkups() {
   return (<>{banner}<Stat><Soft>Ideas to discuss with your doctor, who can say which apply to you and how often.</Soft>{CHECKUPS.map(([t, k]) => <List.Item key={t} title={t} titleNumberOfLines={2} right={() => <Button compact onPress={() => plan(t, k)}>Plan</Button>} />)}</Stat></>);
 }
 
-export function Care({ visits, changed }: { visits: Field[]; changed: () => void }) {
-  const [part, setPart] = useState('visits'); useEffect(() => { changed(); }, [part]);   // eslint-disable-line react-hooks/exhaustive-deps
+export function Care({ visits, changed, medicines, share }: { visits: Field[]; changed: () => void; medicines: React.ReactNode; share: React.ReactNode }) {
+  const [part, setPart] = useState('meds'); useEffect(() => { changed(); }, [part]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (<View>
-    <TabPills value={part} onChange={setPart} items={[{ value: 'visits', label: 'Visits' }, { value: 'reminders', label: 'Reminders' }, { value: 'records', label: 'Records' }, { value: 'labs', label: 'Lab results' }, { value: 'cycle', label: 'Cycle' }, { value: 'checkups', label: 'Check-ups' }]} />
+    <Switcher value={part} onChange={setPart} hue={AREAS.care.hue} items={[{ value: 'meds', label: 'Medicines' }, { value: 'visits', label: 'Visits' }, { value: 'reminders', label: 'Reminders' }, { value: 'records', label: 'Records' }, { value: 'labs', label: 'Lab results' }, { value: 'cycle', label: 'Cycle' }, { value: 'checkups', label: 'Check-ups' }, { value: 'share', label: 'Sharing' }]} />
+    {part === 'meds' && medicines}
+    {part === 'share' && share}
     {part === 'visits' && <ResourceList path={`${H}/appointments`} fields={visits} empty="Doctor visits, check-ups, vaccinations and screenings. You get a reminder the evening before." />}
     {part === 'reminders' && <><Stat><Text>Water, movement, eye breaks, bedtime and more. Set up to 8 times a day.</Text><Button onPress={changed}>Update phone reminders</Button></Stat><ResourceList path={`${H}/reminders`} fields={reminderFields} defaults={{ active: true }} empty="No reminders yet." /></>}
     {part === 'records' && <><Stat><Soft>A list of your medical history. Keep the files themselves in More → Documents.</Soft></Stat><ResourceList path={`${H}/records`} fields={recordFields} defaults={{ logDate: today() }} empty="Visits, prescriptions, vaccinations, insurance, bills…" /></>}
@@ -184,7 +186,7 @@ export function Care({ visits, changed }: { visits: Field[]; changed: () => void
 export function PlanView() {
   const [days, setDays] = useState('7'); const { data: p } = useGet<any>(`${H}/x/plan?days=${days}`, [days]); const { data: a } = useGet<any>(`${H}/x/achievements`);
   return (<View>
-    <TabPills value={days} onChange={setDays} items={[{ value: '1', label: 'Today' }, { value: '7', label: 'Week' }, { value: '30', label: 'Month' }, { value: '90', label: 'Quarter' }, { value: '180', label: '6 months' }, { value: '365', label: 'Year' }]} />
+    <Switcher value={days} onChange={setDays} hue={AREAS.insights.hue} items={[{ value: '1', label: 'Today' }, { value: '7', label: 'Week' }, { value: '30', label: 'Month' }, { value: '90', label: 'Quarter' }, { value: '180', label: '6 months' }, { value: '365', label: 'Year' }]} />
     {p && <Stat><Text variant="titleSmall">Your plan</Text>{p.habits.map((h: string) => <Text key={h} style={{ marginTop: 4 }}>• {h}</Text>)}
       {p.appointments.map((x: any) => <Text key={x.title + x.onDate}>Visit {x.onDate}: {x.title}</Text>)}{p.expiring.map((x: any) => <Text key={x.title + x.expiresOn}>Renew by {x.expiresOn}: {x.title}</Text>)}<Soft>{p.note}</Soft></Stat>}
     {a && <Stat><Text variant="titleSmall">Your badges · {a.xp} points</Text><Chips items={a.badges.filter((b: any) => b.earned).map((b: any) => ({ key: b.name, label: b.name }))} />{a.badges.filter((b: any) => !b.earned).map((b: any) => <View key={b.name} style={{ marginTop: 6 }}><Text>{b.name} · {b.have}/{b.need}</Text><ProgressBar progress={b.have / b.need} /></View>)}<Soft>Private. Nothing is lost if you take a day off.</Soft></Stat>}

@@ -228,3 +228,6 @@ ADR-047, V32: workouts, food planning, mindfulness, lab and cycle tracking, reco
 
 ## 2026-12-23: health third increment, part A
 ADR-048, V33. Food search, symptom summary, recovery check-in, gentle session, check-up topics, everyday guides, measurement trend, import API for the coming APK. Implemented, not Verified.
+
+## 2026-12-23: health navigation redesign
+ADR-049. Phone Health screen: tiles home and section switches. Viewed in the browser harness, not on a phone.

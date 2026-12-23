@@ -198,3 +198,6 @@ V32. Sharing is between adult accounts by one-time code, not by email (addresses
 
 ## ADR-048: health third increment (2026-12-23)
 Owner: a new APK is fine, adults only, food data may be looked up when the user searches. Split in two so the installed app keeps getting updates: part A needs no new native code and follows the normal route; part B (Health Connect, barcode, screen lock, PDF) is built on a separate branch with app version 1.1.0 and is not merged until the APK has been tried. V33. Food lookup goes through the server (one User-Agent, rate caps, cache).
+
+## ADR-049: Health home is tiles, sections have one switch (2026-12-23)
+The owner found three rows of tab pills cluttered and chose a mix of the tiles and switch concepts. Phone only: a score card and six tiles, then one swipeable switch per section (Trends and Plan keep a range switch). Back returns to the tiles. Canva had no AI credits, so the concepts were drawn as a design canvas.
