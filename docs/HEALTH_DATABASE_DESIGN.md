@@ -1,0 +1,2 @@
+# Health database (Flyway V31, additive only)
+All tables are keyed by `user_id` (cascade on user delete): `health_profiles` (consent, profile, goals), `health_activities`, `health_water`, `health_sleep`, `health_meals`, `health_measurements`, `health_symptoms`, `health_medications`, `health_doses` (one per medicine, date and time), `health_appointments`. Definitions: `backend/src/main/resources/db/migration/V31__health.sql`. Nothing existing is altered.

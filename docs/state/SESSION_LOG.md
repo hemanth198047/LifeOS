@@ -219,3 +219,6 @@ ADR-044. Backend package, full smoke.sh on a fresh database, mobile contract tes
 
 ## 2026-12-23: personal finance module
 ADR-045, V30. Backend package with unit tests, full smoke.sh on a fresh database, mobile type check, four mobile test files, Android export and web build passed. Phone screens and web page looked at in a browser with sample data. Not tried on a phone; AI summary not run against a real provider.
+
+## 2026-12-23: health module, first increment
+ADR-046, V31. Server, web page and phone screens for consent, profile, activity, water, sleep, meals, readings, symptoms, medicines, visits, dashboard, trends, doctor summary, export and delete. Checks: `docs/HEALTH_TEST_REPORT.md`. Implemented, not Verified; most of the spec is not built.

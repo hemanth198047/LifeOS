@@ -1,5 +1,7 @@
 # Project State (single source for "where are we")
 
+**Latest (2026-12-23): health module first increment (ADR-046, migration V31). Implemented, not Verified; most of the health spec is not built. See `docs/HEALTH_IMPLEMENTATION_STATUS.md`.**
+
 **Latest (2026-12-23): personal finance module completed (ADR-045, migration V30). Implemented, not Verified on a phone. AI for finance is off unless the user opts in.**
 
 **Latest (2026-12-23), owner's decision, ADR-044:** there are no parent, child or guardian accounts and no age groups or age restrictions. Do not add them back unless the owner asks. Safe mode is an optional switch.

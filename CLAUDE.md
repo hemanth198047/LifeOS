@@ -50,3 +50,6 @@ See `docs/state/PROJECT_STATE.md` (single source for "where are we").
 ## Standing directive: story model
 Build and revamp the app around Who / What / When / Where / Why / How and link concepts to one another so the data tells a meaningful story (ADR-020, batch B6S). New features should expose the six facets and links where natural.
 
+
+## Health module
+Spec `docs/HEALTH_MASTER_PROMPT.md`; status `docs/HEALTH_IMPLEMENTATION_STATUS.md` and `docs/HEALTH_FEATURE_MATRIX.md`. Health data is per user (never workspace-shared), consent-gated, and not sent to AI. No diagnosis, dosing or weight-loss features (ADR-046).

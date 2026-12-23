@@ -33,6 +33,12 @@ export async function rescheduleReminders(store: Store) {
       await Notifications.scheduleNotificationAsync({ content: { title: String(t.title).slice(0, 80), body }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(when), channelId: CHANNEL } as any });
     }
   }
+  // Medicine times saved by the Health screen. The notification never names the medicine.
+  let meds: string[] = []; try { meds = JSON.parse((await store.kvGet('med_times')) || '[]'); } catch { /* ignore */ }
+  for (const t of meds) {
+    const [hh, mm] = String(t).split(':').map(Number);
+    await Notifications.scheduleNotificationAsync({ content: { title: 'Medicine reminder', body: 'Open Livoriyo to see what is due' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: hh || 0, minute: mm || 0, channelId: CHANNEL } });
+  }
   for (const h of await store.list('habits', { where: `${col('reminder_time')} is not null` })) {
     const [hh, mm] = String(h.reminder_time).split(':').map(Number);
     await Notifications.scheduleNotificationAsync({ content: { title: String(h.name).slice(0, 80), body: 'Habit reminder' }, trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: hh, minute: mm, channelId: CHANNEL } as any });

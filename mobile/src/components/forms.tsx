@@ -5,7 +5,7 @@ import { useAct, useGet, useOnline } from '../online';
 import { DateField, TimeField } from './ui';
 import { OnlineStory } from './OnlineStory';
 
-export type Field = { key: string; label: string; type?: 'text' | 'longtext' | 'number' | 'date' | 'datetime' | 'select' | 'bool' | 'tags' | 'ref'; options?: string[]; refPath?: string; refLabel?: string; table?: boolean; required?: boolean };
+export type Field = { key: string; label: string; type?: 'text' | 'longtext' | 'number' | 'date' | 'time' | 'datetime' | 'select' | 'bool' | 'tags' | 'ref'; options?: string[]; refPath?: string; refLabel?: string; table?: boolean; required?: boolean; unit?: string };
 
 /** Pick one option from a list (used for selects and references). */
 export function PickField({ label, value, options, onChange, clearable = true, onClose }: { label: string; value: string | null | undefined; options: { value: string; label: string }[]; onChange: (v: string | null) => void; clearable?: boolean; onClose?: () => void }) {
@@ -42,6 +42,7 @@ export function FieldInput({ f, value, set }: { f: Field; value: any; set: (v: a
     case 'longtext': return <TextInput label={label} multiline value={value ?? ''} onChangeText={set} style={{ marginVertical: 4 }} />;
     case 'number': return <TextInput label={label} keyboardType="decimal-pad" value={value == null ? '' : String(value)} onChangeText={(x) => set(x === '' ? null : x.replace(',', '.'))} style={{ marginVertical: 4 }} />;
     case 'date': return <DateField label={label} value={value} onChange={set} />;
+    case 'time': return <TimeField label={label} value={value} onChange={set} />;
     case 'datetime': return <DateTimeField label={label} value={value} onChange={set} />;
     case 'select': return <PickField label={label} value={value} onChange={set} options={(f.options ?? []).map((o) => ({ value: o, label: o.replace(/_/g, ' ') }))} />;
     case 'bool': return <List.Item title={label} right={() => <Switch value={!!value} onValueChange={set} />} />;
@@ -63,7 +64,7 @@ export function ResourceList({ path, fields, title, filter, defaults, storyType,
     const body: Record<string, unknown> = {}; for (const f of fields) { const v = edit[f.key]; if (v === undefined) continue; body[f.key] = v === '' ? null : f.type === 'number' && v != null ? Number(v) : v; }
     const r = isNew ? await act('POST', path, { ...defaults, ...body }) : await act('PATCH', `${path}/${edit.id}`, body); if (r) { setEdit(null); reload(); }
   };
-  const line = (r: any) => shown.slice(1, 4).map((f) => (f.type === 'bool' ? (r[f.key] ? f.label : '') : Array.isArray(r[f.key]) ? r[f.key].join(', ') : String(r[f.key] ?? ''))).filter(Boolean).join(' · ');
+  const line = (r: any) => shown.slice(1, 4).map((f) => (f.type === 'bool' ? (r[f.key] ? f.label : '') : Array.isArray(r[f.key]) ? r[f.key].join(', ') : f.unit && r[f.key] != null ? `${Number(r[f.key])} ${f.unit}` : String(r[f.key] ?? ''))).filter(Boolean).join(' · ');
   return (
     <View>
       {banner}

@@ -189,3 +189,6 @@ Owner chose: easier daily use, insights and planning, receipts and documents, st
 - Receipts reuse the encrypted Documents store (category `receipt`); no new native module, so the change can reach phones over the air.
 - AI: off by default (`fin_settings.ai_enabled`). Only monthly totals by category and budgets are sent, when the user asks for a summary. This narrows the earlier "finance is never sent to AI" rule.
 - Statement import is CSV/tab/semicolon text only. PDF and Excel statements are not read.
+
+## ADR-046: health module, first increment (2026-12-23)
+Spec in `docs/HEALTH_MASTER_PROMPT.md`. Built as user-owned records (not workspace data) behind explicit consent, inside the existing monolith, with no new dependency. No AI access, no calorie or weight targets, no interaction data, no child or guardian features (ADR-044 stands). Status: `docs/HEALTH_IMPLEMENTATION_STATUS.md`.

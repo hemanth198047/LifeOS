@@ -11,7 +11,7 @@ export function confirmSignOut(app: App, navigation: any) {
   Alert.alert('Sign out?', 'Keep your data if this phone is only yours. Remove it if someone else will sign in here: otherwise it is uploaded into their account.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Remove data', style: 'destructive', onPress: () => { removeAndSignOut(app, navigation); } },
-    { text: 'Sign out', onPress: async () => { await app.session.signOut(); await app.store.detach(); app.refreshAuth(); navigation.navigate('Settings'); } },
+    { text: 'Sign out', onPress: async () => { await app.store.kvSet('med_times', '[]'); await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {}); await app.session.signOut(); await app.store.detach(); app.refreshAuth(); navigation.navigate('Settings'); } },
   ]);
 }
 

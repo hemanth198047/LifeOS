@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ActionIcon, Button, Checkbox, Group, Modal, NumberInput, Paper, Select, Stack, Table, TagsInput, Text, TextInput, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
 import { api, ApiError } from '../api';
 import { StoryButton } from '../components/StoryPanel';
@@ -11,10 +11,10 @@ import { useBase, useList } from './common';
 export type Field = { key: string; label: string; type?: 'text' | 'longtext' | 'number' | 'date' | 'datetime' | 'select' | 'bool' | 'tags' | 'ref'; options?: string[]; refPath?: string; refLabel?: string; table?: boolean; required?: boolean; width?: number; render?: (row: any) => ReactNode };
 
 /** Generic list + add/edit modal over a `Res` endpoint (e.g. /family/chores). Avoids hand-writing a page per simple record type. */
-export function ResourceTable({ path, fields, title, extra, filter, defaults, rowActions, empty, storyType }: { storyType?: string; path: string; fields: Field[]; title?: string; extra?: ReactNode; filter?: string; defaults?: Record<string, unknown>; rowActions?: (row: any, refresh: () => void) => ReactNode; empty?: string }) {
-  const { base } = useBase(); const qc = useQueryClient();
+export function ResourceTable({ path, fields, title, extra, filter, defaults, rowActions, empty, storyType, root }: { root?: boolean; storyType?: string; path: string; fields: Field[]; title?: string; extra?: ReactNode; filter?: string; defaults?: Record<string, unknown>; rowActions?: (row: any, refresh: () => void) => ReactNode; empty?: string }) {
+  const ws = useBase(); const base = root ? '' : ws.base; const qc = useQueryClient();
   const full = `${path}${filter ? (path.includes('?') ? '&' : '?') + filter : ''}`;
-  const q = useList<any[]>('res:' + path, full); const rows = q.data ?? [];
+  const q = useQuery({ queryKey: ['res:' + path, base, full], enabled: root || ws.ready, queryFn: () => api<any[]>(`${base}${full}`) }); const rows = q.data ?? [];
   const [edit, setEdit] = useState<any | null>(null); const [isNew, setIsNew] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['res:' + path] });
   const fail = (e: unknown) => notifications.show({ color: 'red', message: (e as ApiError).message });

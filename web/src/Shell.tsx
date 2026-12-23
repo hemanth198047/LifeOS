@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ActionIcon, AppShell, ThemeIcon, Box, Burger, Group, NavLink, ScrollArea, Select, Text, Button, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { NavLink as RouterLink, useLocation } from 'react-router-dom';
-import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconChartDots } from '@tabler/icons-react';
+import { IconSun, IconCategory, IconLogout, IconInbox, IconChecklist, IconPlus, IconCalendar, IconLayoutList, IconFolders, IconTarget, IconSparkles, IconFlame, IconListCheck, IconClockPlay, IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconActivity, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch, IconHome, IconUsers, IconWallet, IconSchool, IconBriefcase, IconFileText, IconPlane, IconTopologyStar3, IconRobot, IconMessageChatbot, IconBolt, IconDatabase, IconPalette, IconUserCog, IconMoodSmile, IconSitemap, IconCalendarStats, IconPuzzle, IconHeartHandshake, IconBooks, IconUsersGroup, IconChartDots } from '@tabler/icons-react';
 import { useHotkeys } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api, auth } from './api';
@@ -32,6 +32,7 @@ const NAV = [
   { to: '/time', label: 'Time', icon: IconStopwatch, IconNotebook, IconBook2, IconHeartbeat, IconClipboardCheck, IconChartBar, IconTrophy, IconTemplate, IconSearch },
   { to: '/notes', label: 'Notes', icon: IconNotebook },
   { to: '/journal', label: 'Journal', icon: IconBook2 },
+  { to: '/health', label: 'Health', icon: IconActivity },
   { to: '/wellbeing', label: 'Wellbeing', icon: IconHeartbeat },
   { to: '/reviews', label: 'Reviews', icon: IconClipboardCheck },
   { to: '/analytics', label: 'Analytics', icon: IconChartBar },
@@ -66,7 +67,7 @@ const TOP = ['/', '/inbox', '/tasks', '/calendar'];
 const GROUPS: { id: string; label: string; color: string; icon: typeof IconSun; items: string[] }[] = [
   { id: 'plan', label: 'Plan & do', color: 'indigo', icon: IconLayoutList, items: ['/planner', '/projects', '/goals', '/vision', '/habits', '/routines', '/focus', '/time'] },
   { id: 'learn', label: 'Learn', color: 'teal', icon: IconSchool, items: ['/learning', '/curriculum', '/study-plan', '/games', '/visuals', '/rooms', '/library', '/insights', '/settings/learning-profile'] },
-  { id: 'life', label: 'Life & reflect', color: 'pink', icon: IconHeartbeat, items: ['/notes', '/journal', '/wellbeing', '/reviews', '/analytics', '/progress', '/life-areas', '/story', '/templates'] },
+  { id: 'life', label: 'Life & reflect', color: 'pink', icon: IconHeartbeat, items: ['/notes', '/journal', '/health', '/wellbeing', '/reviews', '/analytics', '/progress', '/life-areas', '/story', '/templates'] },
   { id: 'people', label: 'People & money', color: 'orange', icon: IconUsers, items: ['/family', '/people', '/finance', '/career', '/travel', '/documents'] },
   { id: 'ai', label: 'Companion & AI', color: 'violet', icon: IconMoodSmile, items: ['/companion', '/assistant', '/settings/ai', '/automations'] },
   { id: 'settings', label: 'Settings', color: 'gray', icon: IconUserCog, items: ['/settings/appearance', '/settings/data'] },

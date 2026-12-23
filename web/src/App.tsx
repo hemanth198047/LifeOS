@@ -25,6 +25,7 @@ const ProgressPage = lazy(() => import('./pages/ProgressPage').then((m) => ({ de
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 const FamilyPage = lazy(() => import('./pages/FamilyPage').then((m) => ({ default: m.FamilyPage })));
 const PeoplePage = lazy(() => import('./pages/PeoplePage').then((m) => ({ default: m.PeoplePage })));
+const HealthPage = lazy(() => import('./pages/HealthPage').then((m) => ({ default: m.HealthPage })));
 const FinancePage = lazy(() => import('./pages/FinancePage').then((m) => ({ default: m.FinancePage })));
 const LearningPage = lazy(() => import('./pages/LearningPage').then((m) => ({ default: m.LearningPage })));
 const CareerPage = lazy(() => import('./pages/CareerPage').then((m) => ({ default: m.CareerPage })));
@@ -76,6 +77,7 @@ export function App() {
           <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/family" element={<FamilyPage />} />
           <Route path="/people" element={<PeoplePage />} />
+          <Route path="/health" element={<HealthPage />} />
           <Route path="/finance" element={<FinancePage />} />
           <Route path="/learning" element={<LearningPage />} />
           <Route path="/career" element={<CareerPage />} />

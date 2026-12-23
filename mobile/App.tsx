@@ -41,6 +41,7 @@ import { AssistantScreen, AiSettingsScreen, AutomationsScreen, DataScreen } from
 import { NotificationsScreen, SearchScreen, ServerInboxScreen } from './src/screens/modules/Misc';
 import { FamilyScreen } from './src/screens/modules/Family';
 import { FinanceScreen } from './src/screens/modules/Finance';
+import { HealthScreen } from './src/screens/modules/Health';
 import { LearningScreen, PeopleHubScreen, CareerScreen, TravelScreen, DocumentsScreen } from './src/screens/modules/Life';
 import { RoutinesScreen } from './src/screens/modules/Routines';
 import { FocusScreen, TimeScreen } from './src/screens/modules/Time';
@@ -116,6 +117,7 @@ function Themed() {
             <Stack.Screen name="ServerInbox" component={ServerInboxScreen} />
             <Stack.Screen name="Family" component={FamilyScreen} />
             <Stack.Screen name="Finance" component={FinanceScreen} />
+            <Stack.Screen name="Health" component={HealthScreen} />
             <Stack.Screen name="Learning" component={LearningScreen} />
             <Stack.Screen name="StudyToday" component={StudyTodayScreen} /><Stack.Screen name="Insights" component={InsightsScreen} /><Stack.Screen name="LibraryM" component={LibraryMobileScreen} /><Stack.Screen name="Rooms" component={RoomsMobileScreen} /><Stack.Screen name="Room" component={RoomMobileScreen} />
             <Stack.Screen name="Companion" component={CompanionScreen} /><Stack.Screen name="Curriculum" component={CurriculumScreen} /><Stack.Screen name="StudyPlan" component={StudyPlanScreen} /><Stack.Screen name="Games" component={GamesScreen} /><Stack.Screen name="Visuals" component={VisualsScreen} /><Stack.Screen name="Appearance" component={AppearanceScreen} /><Stack.Screen name="LearnerProfile" component={LearnerProfileScreen} />

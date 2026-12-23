@@ -139,3 +139,7 @@ Checked with type-check, Android bundle export, unit tests for day-path and atte
 - KI-107 (open): statement import reads CSV-like text only, not PDF or Excel. Tested with made-up statements, not a real bank's file.
 - KI-108 (open): a statement with one unsigned amount column and no Dr/Cr marker (some card statements) is read as money received; check the preview.
 - KI-109 (open, by design): entries dated before the day an account balance was typed do not change that balance.
+
+- KI-110 (open): medicine reminders on the phone update only when the Health screen is opened; they repeat daily, even past an end date, until then.
+- KI-111 (open): health records are not field-encrypted; units are metric only; the emergency number shown is India's 112.
+- KI-112 (open): symptom warning text has not been clinically reviewed.

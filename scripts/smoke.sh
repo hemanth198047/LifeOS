@@ -266,6 +266,37 @@ get finance/categories | jq -e '.expense|index("Food")!=null' >/dev/null || { ec
 post finance/debt-plan '{"extra":1000}' | jq -e '.highestRateFirst.finishes and .highestRateFirst.months<12' >/dev/null || { echo "debt plan wrong"; exit 1; }
 get finance/settings | jq -e '.aiEnabled==false' >/dev/null || { echo "finance AI should be off by default"; exit 1; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$W/finance/ai-summary" -d '{}')" = 409 ] || { echo "finance AI ran without opt-in"; exit 1; }
+# health module: consent, records, dashboard, medicines, isolation, export and delete
+H="$BASE/api/v1/me/health"; hget() { curl -fsS -H "$(auth "$TA")" "$H/$1"; }; hpost() { curl -fsS -H "$(auth "$TA")" -H 'Content-Type: application/json' -X POST "$H/$1" -d "$2"; }
+hcode() { curl -s -o /dev/null -w '%{http_code}' -H "$(auth "${4:-$TA}")" -H 'Content-Type: application/json' -X "$1" "$H/$2" ${3:+-d "$3"}; }
+[ "$(hcode POST water '{"ml":250}')" = 409 ] || { echo "health logged without consent"; exit 1; }
+hpost consent '{"agree":true}' | jq -e '.consented==true' >/dev/null || { echo "health consent failed"; exit 1; }
+curl -fsS -H "$(auth "$TA")" -H 'Content-Type: application/json' -X PUT "$H/profile" -d '{"birthDate":"1990-05-01","heightCm":175,"goalWaterMl":2000}' | jq -e '.heightCm==175' >/dev/null || { echo "health profile failed"; exit 1; }
+hpost water '{"ml":500}' >/dev/null; hpost activities '{"kind":"walking","minutes":20,"steps":2500}' >/dev/null; hpost meals '{"slot":"lunch","name":"Dal and rice"}' >/dev/null
+SL=$(hpost sleep "{\"logDate\":\"$TODAY\",\"bedTime\":\"23:00\",\"wakeTime\":\"06:30\",\"quality\":4}" | jq -r .id)
+hpost measurements '{"kind":"weight","value":70}' >/dev/null; hpost measurements '{"kind":"blood_pressure","value":118,"value2":76}' >/dev/null
+[ "$(hcode POST measurements '{"kind":"blood_pressure","value":118}')" = 400 ] || { echo "half a blood pressure accepted"; exit 1; }
+hget 'measurements?kind=weight' | jq -e 'length==1' >/dev/null || { echo "measurement filter wrong"; exit 1; }
+[ "$(hcode POST water '{"ml":9000}')" = 400 ] || { echo "absurd water amount accepted"; exit 1; }
+[ "$(hcode POST symptoms '{"name":"Headache","severity":99}')" = 400 ] || { echo "bad severity accepted"; exit 1; }
+MD=$(hpost medications '{"name":"Vitamin D","kind":"supplement","times":"00:00","stock":10,"refillAt":9}' | jq -r .id)
+hpost doses "{\"medicationId\":\"$MD\",\"time\":\"00:00\",\"status\":\"taken\"}" | jq -e '.stock==9' >/dev/null || { echo "dose did not use stock"; exit 1; }
+hpost doses "{\"medicationId\":\"$MD\",\"time\":\"00:00\",\"status\":\"taken\"}" | jq -e '.stock==9' >/dev/null || { echo "repeated dose used stock twice"; exit 1; }
+hpost appointments "{\"kind\":\"dental\",\"title\":\"Dentist\",\"onDate\":\"$TODAY\"}" >/dev/null
+hget summary | jq -e '.waterMl==500 and .steps==2500 and .sleepMinutes==450 and .bmi==22.9 and .score.value!=null and (.doses[0].status=="taken") and (.refills|length)==1 and (.appointments|length)==1' >/dev/null || { echo "health summary wrong"; hget summary; exit 1; }
+hget trends?days=7 | jq -e 'length==7 and .[6].waterMl==500' >/dev/null || { echo "health trends wrong"; exit 1; }
+hget report | grep -q "blood pressure 118/76 mmHg" || { echo "health report wrong"; hget report; exit 1; }
+curl -fsS -H "$(auth "$TA")" -H 'Content-Type: application/json' -X PATCH "$H/sleep/$SL" -d '{"wakeTime":"07:00"}' >/dev/null; hget sleep | jq -e '.[0].minutes==480' >/dev/null || { echo "sleep edit wrong"; exit 1; }
+[ "$(hcode GET water '' "$TB")" = 409 ] || { echo "another user got health data without own consent"; exit 1; }
+curl -fsS -H "$(auth "$TB")" -H 'Content-Type: application/json' -X POST "$H/consent" -d '{"agree":true}' >/dev/null
+curl -fsS -H "$(auth "$TB")" "$H/water" | jq -e 'length==0' >/dev/null || { echo "health records leaked between users"; exit 1; }
+[ "$(hcode DELETE "sleep/$SL" '' "$TB")" = 404 ] || { echo "another user deleted a health record"; exit 1; }
+curl -fsS -H "$(auth "$TA")" "$W/export" | grep -q "Vitamin D" && { echo "health data in workspace export"; exit 1; }
+curl -fsS -H "$(auth "$TA")" -X DELETE "$H/consent" >/dev/null
+[ "$(hcode GET water)" = 409 ] || { echo "withdrawn consent still reads"; exit 1; }
+hget export | jq -e '.water|length==1' >/dev/null || { echo "health export wrong"; exit 1; }
+[ "$(hcode DELETE data)" != 200 ] || { echo "health delete without confirm"; exit 1; }
+curl -fsS -H "$(auth "$TA")" -X DELETE "$H/data?confirm=DELETE" >/dev/null; hget export | jq -e '(.water|length)==0 and (.medications|length)==0' >/dev/null || { echo "health delete failed"; exit 1; }
 
 DK=$(post learning/decks '{"name":"Spanish"}' | jq -r .id); CD=$(post learning/cards "{\"deckId\":\"$DK\",\"front\":\"hola\",\"back\":\"hello\"}" | jq -r .id)
 get learning/cards/due | jq -e 'length==1' >/dev/null || { echo "new card not due"; exit 1; }
